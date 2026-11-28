@@ -7,6 +7,8 @@ namespace Modules\Admin\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $key
@@ -19,6 +21,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['key', 'value', 'group', 'type'])]
 final class SystemSetting extends Model
 {
+    use LogsActivity;
+
     /**
      * Default system setting configurations.
      *
@@ -116,6 +120,20 @@ final class SystemSetting extends Model
         }
 
         return $result;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        $attributes = ['key', 'group', 'type'];
+
+        if (array_key_exists($this->key, self::DEFAULTS)) {
+            $attributes[] = 'value';
+        }
+
+        return LogOptions::defaults()
+            ->logOnly($attributes)
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /**

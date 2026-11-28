@@ -1,71 +1,105 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\AuditTrails\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Activitylog\Models\Activity;
 
-class AuditTrailsController extends Controller
+final readonly class AuditTrailsController
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return Inertia::render('AuditTrails/Index');
+        $requestedEvent = $request->query('event');
+        $event = is_string($requestedEvent)
+            && in_array($requestedEvent, ['created', 'updated', 'deleted', 'restored'], true)
+            ? $requestedEvent
+            : '';
+
+        $query = Activity::query()->with('causer');
+
+        if ($event !== '') {
+            $query->where('event', $event);
+        }
+
+        $activities = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Activity $activity): array => $this->serializeActivity($activity));
+
+        return Inertia::render('AuditTrails/Index', [
+            'activities' => $activities,
+            'filters' => ['event' => $event],
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): Response
+    public function show(Request $request, Activity $activity): Response
     {
-        return Inertia::render('AuditTrails/Create');
-    }
+        $activity->load('causer');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $requestedEvent = $request->query('event');
+        $event = is_string($requestedEvent)
+            && in_array($requestedEvent, ['created', 'updated', 'deleted', 'restored'], true)
+            ? $requestedEvent
+            : '';
+        $requestedPage = $request->query('page');
+        $page = (is_string($requestedPage) || is_int($requestedPage))
+            ? filter_var($requestedPage, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
 
-    /**
-     * Show the specified resource.
-     */
-    public function show($id): Response
-    {
+        $backParameters = [];
+
+        if ($event !== '') {
+            $backParameters['event'] = $event;
+        }
+
+        if (is_int($page)) {
+            $backParameters['page'] = $page;
+        }
+
         return Inertia::render('AuditTrails/Show', [
-            //
+            'activity' => $this->serializeActivity($activity),
+            'backUrl' => route('admin.audittrails.index', $backParameters),
         ]);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * @return array{
+     *     id: int|string,
+     *     log_name: string|null,
+     *     description: string,
+     *     event: string|null,
+     *     subject_type: string|null,
+     *     subject_id: string|null,
+     *     causer: array{name: string, type: string}|null,
+     *     attribute_changes: array<string, mixed>,
+     *     created_at: string|null
+     * }
      */
-    public function edit($id): Response
+    private function serializeActivity(Activity $activity): array
     {
-        return Inertia::render('AuditTrails/Edit', [
-            //
-        ]);
-    }
+        $causer = $activity->causer;
+        $causerName = $causer?->getAttribute('name');
+        $causerEmail = $causer?->getAttribute('email');
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
-    {
-        //
+        return [
+            'id' => $activity->getKey(),
+            'log_name' => $activity->log_name,
+            'description' => $activity->description,
+            'event' => $activity->event,
+            'subject_type' => $activity->subject_type,
+            'subject_id' => $activity->subject_id === null ? null : (string) $activity->subject_id,
+            'causer' => $causer === null ? null : [
+                'name' => $causerName ?: $causerEmail ?: class_basename($causer),
+                'type' => class_basename($causer),
+            ],
+            'attribute_changes' => $activity->attribute_changes?->toArray() ?? [],
+            'created_at' => $activity->created_at?->toIso8601String(),
+        ];
     }
 }

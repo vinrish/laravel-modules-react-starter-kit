@@ -15,6 +15,7 @@ import {
     ShieldCheck,
     KeyRound,
     Settings,
+    ClipboardList,
     X,
 } from 'lucide-react';
 
@@ -99,6 +100,16 @@ export default function AppSidebar() {
                         currentPath.startsWith('/settings') ||
                         currentPath.startsWith('/admin/settings'),
                 },
+                ...(isAdmin
+                    ? [
+                          {
+                              title: 'Audit Trails',
+                              href: '/admin/audit-trails',
+                              icon: ClipboardList,
+                              isActive: currentPath.startsWith('/admin/audit-trails'),
+                          },
+                      ]
+                    : []),
             ],
         },
     ];

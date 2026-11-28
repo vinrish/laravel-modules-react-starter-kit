@@ -28,6 +28,7 @@ pest()->extend(TestCase::class)
         __DIR__.'/../Modules/Auth/tests',
         __DIR__.'/../Modules/Role/tests',
         __DIR__.'/../Modules/Admin/tests',
+        __DIR__.'/../Modules/AuditTrails/tests',
     );
 
 pest()->tia()->defaultBranch('master');

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Modules\Auth\Models\User;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
@@ -28,6 +30,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
 final class WhitelistedIp extends Model
 {
     use HasUuids;
+    use LogsActivity;
 
     /**
      * Check if a given client IP address is allowed under active whitelist rules.
@@ -52,6 +55,14 @@ final class WhitelistedIp extends Model
         }
 
         return false;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['ip_address', 'label', 'description', 'is_active', 'created_by'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /**
