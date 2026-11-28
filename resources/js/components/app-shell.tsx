@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type PropsWithChildren } from 'react';
+import { useAppearance } from '@/hooks/use-appearance';
 
 interface SidebarContextType {
     isOpen: boolean;
@@ -27,6 +28,7 @@ export default function AppShell({
     children,
 }: PropsWithChildren<AppShellProps>) {
     const [isOpen, setIsOpen] = useState(false);
+    useAppearance();
 
     const toggleSidebar = () => setIsOpen((prev) => !prev);
 
@@ -34,7 +36,7 @@ export default function AppShell({
         <SidebarContext.Provider value={{ isOpen, setIsOpen, toggleSidebar }}>
             <div
                 data-variant={variant}
-                className={`flex min-h-screen flex-col bg-[#FDFDFC] text-[#1b1b18] dark:bg-[#0a0a0a] dark:text-[#EDEDEC] ${className}`}
+                className={`flex min-h-screen flex-col bg-background text-foreground transition-colors duration-150 ${className}`}
             >
                 {children}
             </div>

@@ -62,3 +62,55 @@ export interface UserFilters {
     role?: string | null;
     status?: string | null;
 }
+
+export interface WhitelistedIp {
+    id: string;
+    ip_address: string;
+    label: string;
+    description: string | null;
+    is_active: boolean;
+    last_accessed_at: string | null;
+    created_by: string | null;
+    created_at: string;
+    updated_at: string;
+    creator?: {
+        id: string;
+        name: string;
+        email: string;
+    } | null;
+}
+
+export interface SystemSettings {
+    theme: 'light' | 'dark' | 'system';
+    theme_color: string;
+    language: string;
+    fallback_language: string;
+    timezone: string;
+    date_format: string;
+    time_format: '12h' | '24h';
+    ip_whitelist_enabled: boolean;
+    ip_whitelist_mode: 'block' | 'monitor_only';
+    [key: string]: any;
+}
+
+export interface SettingStats {
+    total_ips: number;
+    active_ips: number;
+    inactive_ips: number;
+    whitelist_enabled: boolean;
+    whitelist_mode: string;
+    current_theme: string;
+    current_language: string;
+}
+
+export interface LanguageOption {
+    code: string;
+    name: string;
+    native: string;
+    dir: 'ltr' | 'rtl';
+}
+
+export interface SettingsFilters {
+    search?: string | null;
+    status?: string | null;
+}

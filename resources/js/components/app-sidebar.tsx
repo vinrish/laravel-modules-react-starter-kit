@@ -11,6 +11,7 @@ import type { NavGroup, NavItem, SharedData } from '@/types';
 import {
     LayoutDashboard,
     Users,
+    User,
     ShieldCheck,
     KeyRound,
     Settings,
@@ -24,6 +25,7 @@ export default function AppSidebar() {
     const user = auth?.user;
 
     const isAdmin = user?.roles?.includes('admin') ?? false;
+    const currentPath = url.split('?')[0].replace(/\/$/, '') || '/';
 
     const mainItems: NavItem[] = [
         ...(isAdmin
@@ -32,7 +34,10 @@ export default function AppSidebar() {
                       title: 'Admin Dashboard',
                       href: '/admin/dashboard',
                       icon: LayoutDashboard,
-                      isActive: url.startsWith('/admin/dashboard') || url === '/admin',
+                      isActive:
+                          currentPath === '/admin' ||
+                          currentPath === '/admin/dashboard' ||
+                          currentPath.startsWith('/admin/dashboard/'),
                   },
               ]
             : [
@@ -40,7 +45,7 @@ export default function AppSidebar() {
                       title: 'Dashboard',
                       href: '/',
                       icon: LayoutDashboard,
-                      isActive: url === '/',
+                      isActive: currentPath === '/',
                   },
               ]),
     ];
@@ -53,7 +58,17 @@ export default function AppSidebar() {
                     title: 'Users',
                     href: isAdmin ? '/admin/users' : '/users',
                     icon: Users,
-                    isActive: url.startsWith('/users') || url.startsWith('/admin/users'),
+                    isActive:
+                        currentPath.startsWith('/admin/users') ||
+                        currentPath.startsWith('/users'),
+                },
+                {
+                    title: 'My Profile',
+                    href: '/profile',
+                    icon: User,
+                    isActive:
+                        currentPath === '/profile' ||
+                        currentPath.startsWith('/profile/'),
                 },
             ],
         },
@@ -64,19 +79,25 @@ export default function AppSidebar() {
                     title: 'Roles',
                     href: '/roles',
                     icon: ShieldCheck,
-                    isActive: url.startsWith('/roles'),
+                    isActive:
+                        currentPath.startsWith('/roles') ||
+                        currentPath.startsWith('/admin/roles'),
                 },
                 {
                     title: 'Permissions',
                     href: '/permissions',
                     icon: KeyRound,
-                    isActive: url.startsWith('/permissions'),
+                    isActive:
+                        currentPath.startsWith('/permissions') ||
+                        currentPath.startsWith('/admin/permissions'),
                 },
                 {
                     title: 'System Settings',
                     href: '/settings',
                     icon: Settings,
-                    isActive: url.startsWith('/settings') || url.startsWith('/admin/settings'),
+                    isActive:
+                        currentPath.startsWith('/settings') ||
+                        currentPath.startsWith('/admin/settings'),
                 },
             ],
         },

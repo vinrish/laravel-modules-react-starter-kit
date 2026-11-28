@@ -119,12 +119,127 @@
     --chart-5: oklch(0.269 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.922 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* --- Brand & Accent Color Presets (Light Mode) --- */
+:root[data-theme-color="neutral"],
+[data-theme-color="neutral"] {
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.708 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+:root[data-theme-color="blue"],
+[data-theme-color="blue"] {
+    --primary: oklch(0.546 0.245 262.881);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.546 0.245 262.881);
+    --sidebar-primary: oklch(0.546 0.245 262.881);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+:root[data-theme-color="emerald"],
+[data-theme-color="emerald"] {
+    --primary: oklch(0.596 0.145 163.225);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.596 0.145 163.225);
+    --sidebar-primary: oklch(0.596 0.145 163.225);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+:root[data-theme-color="violet"],
+[data-theme-color="violet"] {
+    --primary: oklch(0.541 0.281 293.009);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.541 0.281 293.009);
+    --sidebar-primary: oklch(0.541 0.281 293.009);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+:root[data-theme-color="rose"],
+[data-theme-color="rose"] {
+    --primary: oklch(0.588 0.211 17.585);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.588 0.211 17.585);
+    --sidebar-primary: oklch(0.588 0.211 17.585);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+:root[data-theme-color="amber"],
+[data-theme-color="amber"] {
+    --primary: oklch(0.666 0.179 58.318);
+    --primary-foreground: oklch(0.145 0 0);
+    --ring: oklch(0.666 0.179 58.318);
+    --sidebar-primary: oklch(0.666 0.179 58.318);
+    --sidebar-primary-foreground: oklch(0.145 0 0);
+}
+
+/* --- Brand & Accent Color Presets (Dark Mode) --- */
+.dark[data-theme-color="neutral"],
+.dark [data-theme-color="neutral"],
+html.dark[data-theme-color="neutral"] {
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --ring: oklch(0.556 0 0);
+    --sidebar-primary: oklch(0.922 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
+}
+
+.dark[data-theme-color="blue"],
+.dark [data-theme-color="blue"],
+html.dark[data-theme-color="blue"] {
+    --primary: oklch(0.623 0.214 259.815);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.623 0.214 259.815);
+    --sidebar-primary: oklch(0.623 0.214 259.815);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+.dark[data-theme-color="emerald"],
+.dark [data-theme-color="emerald"],
+html.dark[data-theme-color="emerald"] {
+    --primary: oklch(0.696 0.17 162.48);
+    --primary-foreground: oklch(0.145 0 0);
+    --ring: oklch(0.696 0.17 162.48);
+    --sidebar-primary: oklch(0.696 0.17 162.48);
+    --sidebar-primary-foreground: oklch(0.145 0 0);
+}
+
+.dark[data-theme-color="violet"],
+.dark [data-theme-color="violet"],
+html.dark[data-theme-color="violet"] {
+    --primary: oklch(0.655 0.254 292.717);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.655 0.254 292.717);
+    --sidebar-primary: oklch(0.655 0.254 292.717);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+.dark[data-theme-color="rose"],
+.dark [data-theme-color="rose"],
+html.dark[data-theme-color="rose"] {
+    --primary: oklch(0.645 0.222 16.435);
+    --primary-foreground: oklch(0.985 0 0);
+    --ring: oklch(0.645 0.222 16.435);
+    --sidebar-primary: oklch(0.645 0.222 16.435);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+.dark[data-theme-color="amber"],
+.dark [data-theme-color="amber"],
+html.dark[data-theme-color="amber"] {
+    --primary: oklch(0.769 0.188 70.08);
+    --primary-foreground: oklch(0.145 0 0);
+    --ring: oklch(0.769 0.188 70.08);
+    --sidebar-primary: oklch(0.769 0.188 70.08);
+    --sidebar-primary-foreground: oklch(0.145 0 0);
 }
 
 @layer base {
