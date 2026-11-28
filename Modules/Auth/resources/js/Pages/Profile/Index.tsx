@@ -49,8 +49,8 @@ export default function Index({
 
     // Avatar state & ref
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+    const [avatarError, setAvatarError] = useState<string | null>(null);
 
     // Password visibility toggles
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -113,21 +113,16 @@ export default function Index({
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // Preview locally immediately
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            setAvatarPreview(event.target?.result as string);
-        };
-        reader.readAsDataURL(file);
-
         // Upload to backend
         const formData = new FormData();
         formData.append('avatar', file);
 
+        setAvatarError(null);
         setIsUploadingAvatar(true);
         router.post('/profile/avatar', formData, {
             preserveScroll: true,
             forceFormData: true,
+            onError: (errors) => setAvatarError(errors.avatar || 'Unable to upload the profile picture.'),
             onFinish: () => {
                 setIsUploadingAvatar(false);
                 if (fileInputRef.current) {
@@ -142,9 +137,6 @@ export default function Index({
         if (confirm('Are you sure you want to remove your profile picture?')) {
             router.delete('/profile/avatar', {
                 preserveScroll: true,
-                onSuccess: () => {
-                    setAvatarPreview(null);
-                },
             });
         }
     };
@@ -239,7 +231,7 @@ export default function Index({
         { id: 'amber', name: 'Amber', bg: 'bg-amber-600', border: 'border-amber-600' },
     ];
 
-    const currentAvatarUrl = avatarPreview || user?.avatar_url || (user?.avatar ? `/storage/${user.avatar}` : null);
+    const currentAvatarUrl = user?.avatar_url || (user?.avatar ? `/storage/${user.avatar}` : null);
 
     return (
         <AppLayout
@@ -272,6 +264,7 @@ export default function Index({
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
+                                    disabled={isUploadingAvatar}
                                     className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100 cursor-pointer"
                                     title="Change Photo"
                                 >
@@ -400,7 +393,7 @@ export default function Index({
                                         <span>{isUploadingAvatar ? 'Uploading...' : 'Upload Photo'}</span>
                                     </button>
 
-                                    {(user?.avatar || avatarPreview) && (
+                                    {user?.avatar && (
                                         <button
                                             type="button"
                                             onClick={handleRemoveAvatar}
@@ -412,6 +405,7 @@ export default function Index({
                                     )}
                                 </div>
                             </div>
+                            {avatarError && <p role="alert" className="mt-2 text-xs text-destructive">{avatarError}</p>}
                         </div>
 
                         {/* Account Details Form */}

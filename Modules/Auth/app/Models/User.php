@@ -85,7 +85,13 @@ final class User extends Authenticatable implements MustVerifyEmail
                     return $this->avatar;
                 }
 
-                return Storage::disk('public')->url($this->avatar);
+                $url = Storage::disk('public')->url($this->avatar);
+
+                if (config('filesystems.disks.public.driver') === 'local') {
+                    return parse_url($url, PHP_URL_PATH) ?: $url;
+                }
+
+                return $url;
             },
         );
     }

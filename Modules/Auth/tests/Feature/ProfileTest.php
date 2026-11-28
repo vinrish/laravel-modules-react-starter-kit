@@ -108,6 +108,26 @@ it('uploads and updates user profile avatar', function (): void {
     Storage::disk('public')->assertExists($user->avatar);
 });
 
+it('returns a same-origin avatar URL after uploading and revisiting the profile', function (): void {
+    $this->withoutVite();
+    config(['filesystems.disks.public.url' => 'http://localhost:8000/storage']);
+    Storage::forgetDisk('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('profile.avatar.upload'), [
+        'avatar' => UploadedFile::fake()->image('avatar.jpg'),
+    ])->assertSessionHasNoErrors();
+
+    $user->refresh();
+    Storage::disk('public')->assertExists($user->avatar);
+
+    $this->get(route('profile.edit'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('auth.user.avatar_url', '/storage/'.$user->avatar)
+        );
+});
+
 it('replaces old avatar when a new one is uploaded', function (): void {
     $user = User::factory()->create();
 
