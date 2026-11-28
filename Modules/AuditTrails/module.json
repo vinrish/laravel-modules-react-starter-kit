@@ -1,0 +1,11 @@
+{
+    "name": "AuditTrails",
+    "alias": "audittrails",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AuditTrails\\Providers\\AuditTrailsServiceProvider"
+    ],
+    "files": []
+}
