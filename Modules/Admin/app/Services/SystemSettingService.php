@@ -19,7 +19,10 @@ final readonly class SystemSettingService
      */
     public function getSettings(): array
     {
-        return SystemSetting::getAll();
+        return array_diff_key(
+            SystemSetting::getAll(),
+            array_flip([...SystemSetting::LANDING_PAGE_KEYS, SystemSetting::WEBSITE_PAGES_KEY])
+        );
     }
 
     /**
