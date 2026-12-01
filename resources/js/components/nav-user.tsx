@@ -57,8 +57,18 @@ export default function NavUser() {
                 aria-expanded={open}
                 aria-label="User menu"
             >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                    {user.name ? user.name.charAt(0).toUpperCase() : <User className="h-4 w-4" />}
+                <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                    {user.avatar_url || user.avatar ? (
+                        <img
+                            src={user.avatar_url || (user.avatar ? `/storage/${user.avatar}` : '')}
+                            alt={user.name}
+                            className="h-full w-full object-cover"
+                        />
+                    ) : user.name ? (
+                        user.name.charAt(0).toUpperCase()
+                    ) : (
+                        <User className="h-4 w-4" />
+                    )}
                 </div>
                 <div className="hidden flex-col text-left md:flex">
                     <span className="text-sm leading-none font-medium text-sidebar-foreground">
@@ -97,6 +107,14 @@ export default function NavUser() {
                             </div>
                         )}
                     </div>
+                    <Link
+                        href="/profile"
+                        onClick={() => setOpen(false)}
+                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-popover-foreground hover:bg-muted"
+                    >
+                        <User className="h-4 w-4" />
+                        <span>My Profile</span>
+                    </Link>
                     <button
                         type="button"
                         onClick={handleLogout}

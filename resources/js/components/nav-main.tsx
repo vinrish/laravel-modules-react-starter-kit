@@ -29,7 +29,7 @@ export default function NavMain({
             return (
                 <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center transition-colors ${
-                        isActive ? 'text-sidebar-accent-foreground' : 'text-muted-foreground'
+                        isActive ? 'text-sidebar-primary-foreground' : 'text-muted-foreground'
                     }`}
                 >
                     {icon}
@@ -38,7 +38,13 @@ export default function NavMain({
         }
 
         const IconComponent = icon as ComponentType<{ className?: string }>;
-        return <IconComponent className="h-4 w-4 shrink-0 transition-colors" />;
+        return (
+            <IconComponent
+                className={`h-4 w-4 shrink-0 transition-colors ${
+                    isActive ? 'text-sidebar-primary-foreground' : 'text-muted-foreground'
+                }`}
+            />
+        );
     };
 
     const renderItem = (item: NavItem) => {
@@ -52,14 +58,20 @@ export default function NavMain({
                     onClick={onItemClick}
                     className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none ${
                         active
-                            ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-xs'
-                            : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
+                            ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-xs'
+                            : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                     }`}
                 >
                     {renderIcon(item.icon, active)}
                     <span className="truncate">{title}</span>
                     {item.badge !== undefined && (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-sidebar-primary/10 px-1.5 text-[11px] font-semibold text-sidebar-primary">
+                        <span
+                            className={`ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold ${
+                                active
+                                    ? 'bg-sidebar-primary-foreground/20 text-sidebar-primary-foreground'
+                                    : 'bg-sidebar-primary/10 text-sidebar-primary'
+                            }`}
+                        >
                             {item.badge}
                         </span>
                     )}

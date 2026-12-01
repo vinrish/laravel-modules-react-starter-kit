@@ -177,7 +177,7 @@ export function SidebarMenuButton({
                 size === 'default' && 'h-9 px-3',
                 size === 'lg' && 'h-10 px-3.5 text-base',
                 isActive
-                    ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
+                    ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-xs'
                     : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                 className
             )}

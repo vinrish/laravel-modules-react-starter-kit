@@ -24,3 +24,11 @@ Route::middleware(['auth'])->get('/users', function (Request $request): Redirect
 
     return to_route('dashboard');
 })->name('users');
+
+Route::middleware(['auth'])->get('/settings', function (Request $request): RedirectResponse {
+    if ($request->user()?->hasRole(RoleName::Admin->value)) {
+        return to_route('admin.settings.index');
+    }
+
+    return to_route('home');
+})->name('settings');
