@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Modules\Admin\Models\SystemSetting;
 use Modules\Auth\Models\User;
 
 final class HandleInertiaRequests extends Middleware
@@ -49,6 +50,8 @@ final class HandleInertiaRequests extends Middleware
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'avatar' => $user->avatar,
+                    'avatar_url' => $user->avatar_url,
                     'email_verified_at' => $user->email_verified_at?->toISOString(),
                     'roles' => $user->getRoleNames()->toArray(),
                     'permissions' => $user->getAllPermissions()->pluck('name')->toArray(),
@@ -59,6 +62,15 @@ final class HandleInertiaRequests extends Middleware
                 'error' => fn (): mixed => $request->session()->get('error'),
                 'status' => fn (): mixed => $request->session()->get('status'),
             ],
+            'settings' => rescue(fn (): array => [
+                'theme' => (string) SystemSetting::get('theme', 'system'),
+                'theme_color' => (string) SystemSetting::get('theme_color', 'neutral'),
+                'language' => (string) SystemSetting::get('language', 'en'),
+            ], fn (): array => [
+                'theme' => 'system',
+                'theme_color' => 'neutral',
+                'language' => 'en',
+            ]),
         ];
     }
 }

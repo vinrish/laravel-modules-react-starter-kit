@@ -11,11 +11,15 @@ import type { NavGroup, NavItem, SharedData } from '@/types';
 import {
     LayoutDashboard,
     Users,
+    User,
     ShieldCheck,
     KeyRound,
     Settings,
+    ClipboardList,
+    Globe,
     X,
 } from 'lucide-react';
+import { index as adminWebsiteIndex } from '@/routes/admin/website';
 
 export default function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
@@ -24,26 +28,28 @@ export default function AppSidebar() {
     const user = auth?.user;
 
     const isAdmin = user?.roles?.includes('admin') ?? false;
+    const currentPath = url.split('?')[0].replace(/\/$/, '') || '/';
 
-    const mainItems: NavItem[] = [
-        ...(isAdmin
-            ? [
-                  {
-                      title: 'Admin Dashboard',
-                      href: '/admin/dashboard',
-                      icon: LayoutDashboard,
-                      isActive: url.startsWith('/admin/dashboard') || url === '/admin',
-                  },
-              ]
-            : [
-                  {
-                      title: 'Dashboard',
-                      href: '/',
-                      icon: LayoutDashboard,
-                      isActive: url === '/',
-                  },
-              ]),
-    ];
+    const mainItems: NavItem[] = isAdmin
+        ? [
+              {
+                  title: 'Admin Dashboard',
+                  href: '/admin/dashboard',
+                  icon: LayoutDashboard,
+                  isActive:
+                      currentPath === '/admin' ||
+                      currentPath === '/admin/dashboard' ||
+                      currentPath.startsWith('/admin/dashboard/'),
+              },
+          ]
+        : [
+              {
+                  title: 'Dashboard',
+                  href: '/',
+                  icon: LayoutDashboard,
+                  isActive: currentPath === '/',
+              },
+          ];
 
     const navGroups: NavGroup[] = [
         {
@@ -51,9 +57,19 @@ export default function AppSidebar() {
             items: [
                 {
                     title: 'Users',
-                    href: '/users',
+                    href: isAdmin ? '/admin/users' : '/users',
                     icon: Users,
-                    isActive: url.startsWith('/users') || url.startsWith('/admin/users'),
+                    isActive:
+                        currentPath.startsWith('/admin/users') ||
+                        currentPath.startsWith('/users'),
+                },
+                {
+                    title: 'My Profile',
+                    href: '/profile',
+                    icon: User,
+                    isActive:
+                        currentPath === '/profile' ||
+                        currentPath.startsWith('/profile/'),
                 },
             ],
         },
@@ -64,22 +80,56 @@ export default function AppSidebar() {
                     title: 'Roles',
                     href: '/roles',
                     icon: ShieldCheck,
-                    isActive: url.startsWith('/roles'),
+                    isActive:
+                        currentPath.startsWith('/roles') ||
+                        currentPath.startsWith('/admin/roles'),
                 },
                 {
                     title: 'Permissions',
                     href: '/permissions',
                     icon: KeyRound,
-                    isActive: url.startsWith('/permissions'),
+                    isActive:
+                        currentPath.startsWith('/permissions') ||
+                        currentPath.startsWith('/admin/permissions'),
                 },
                 {
                     title: 'System Settings',
                     href: '/settings',
                     icon: Settings,
-                    isActive: url.startsWith('/settings') || url.startsWith('/admin/settings'),
+                    isActive:
+                        currentPath.startsWith('/settings') ||
+                        currentPath.startsWith('/admin/settings'),
                 },
+                ...(isAdmin
+                    ? [
+                          {
+                              title: 'Audit Trails',
+                              href: '/admin/audit-trails',
+                              icon: ClipboardList,
+                              isActive: currentPath.startsWith(
+                                  '/admin/audit-trails',
+                              ),
+                          },
+                      ]
+                    : []),
             ],
         },
+        ...(isAdmin
+            ? [
+                  {
+                      heading: 'Website',
+                      items: [
+                          {
+                              title: 'Website editor',
+                              href: adminWebsiteIndex.url(),
+                              icon: Globe,
+                              isActive:
+                                  currentPath.startsWith('/admin/website'),
+                          },
+                      ],
+                  },
+              ]
+            : []),
     ];
 
     return (
@@ -94,7 +144,7 @@ export default function AppSidebar() {
 
             {/* Sidebar Navigation */}
             <Sidebar
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col pt-16 transition-transform duration-200 ease-in-out lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:pt-0 lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col pt-16 transition-transform duration-200 ease-in-out lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 lg:pt-0 ${
                     isOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >

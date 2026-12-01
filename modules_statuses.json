@@ -1,5 +1,7 @@
 {
     "Auth": true,
     "Role": true,
-    "Admin": true
+    "Admin": true,
+    "AuditTrails": true,
+    "LandingPage": true
 }

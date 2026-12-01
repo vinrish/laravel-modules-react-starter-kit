@@ -1,4 +1,4 @@
-import type { Auth, User } from './auth';
+import type { Auth } from './auth';
 import type { ComponentType, ReactNode } from 'react';
 
 export type * from './auth';
@@ -31,10 +31,18 @@ export interface FlashMessages {
     status?: string | null;
 }
 
+export interface SystemSettingsShared {
+    theme?: 'light' | 'dark' | 'system';
+    theme_color?: string;
+    language?: string;
+    [key: string]: unknown;
+}
+
 export interface SharedData {
     name?: string;
     auth: Auth;
     flash?: FlashMessages;
+    settings?: SystemSettingsShared;
     [key: string]: unknown;
 }
 
