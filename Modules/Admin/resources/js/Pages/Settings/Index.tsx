@@ -94,6 +94,7 @@ export default function Index({
         time_format: settings.time_format || '24h',
     });
 
+
     const handleCopyIp = (ip: string) => {
         navigator.clipboard.writeText(ip);
         setCopiedIp(ip);
@@ -224,6 +225,7 @@ export default function Index({
         });
     };
 
+
     const themeColors = [
         { id: 'neutral', name: 'Neutral', bg: 'bg-zinc-900', border: 'border-zinc-500' },
         { id: 'blue', name: 'Ocean Blue', bg: 'bg-blue-600', border: 'border-blue-500' },
@@ -236,7 +238,7 @@ export default function Index({
     return (
         <AppLayout
             title="System Settings"
-            subtitle="Configure security IP access whitelists, interface theme presets, and localization preferences."
+            subtitle="Manage access controls, appearance, and localization."
             breadcrumbs={[
                 { label: 'Admin', href: '/admin/dashboard' },
                 { label: 'System Settings' },
@@ -247,7 +249,7 @@ export default function Index({
             <div className="space-y-6">
                 {/* Tabs Navigation Header */}
                 <div className="border-b border-border">
-                    <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                    <nav className="-mb-px flex min-w-max gap-6" aria-label="Tabs">
                         <button
                             type="button"
                             onClick={() => setActiveTab('ips')}
@@ -293,6 +295,7 @@ export default function Index({
                             <Languages className="h-4 w-4" />
                             <span>Language & Region</span>
                         </button>
+
                     </nav>
                 </div>
 
@@ -915,6 +918,7 @@ export default function Index({
                         </form>
                     </div>
                 )}
+
             </div>
 
             {/* ADD / EDIT IP MODAL DIALOG */}

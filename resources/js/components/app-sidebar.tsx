@@ -16,8 +16,10 @@ import {
     KeyRound,
     Settings,
     ClipboardList,
+    Globe,
     X,
 } from 'lucide-react';
+import { index as adminWebsiteIndex } from '@/routes/admin/website';
 
 export default function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
@@ -112,6 +114,19 @@ export default function AppSidebar() {
                     : []),
             ],
         },
+        ...(isAdmin
+            ? [{
+                  heading: 'Website',
+                  items: [
+                      {
+                          title: 'Website editor',
+                          href: adminWebsiteIndex.url(),
+                          icon: Globe,
+                          isActive: currentPath.startsWith('/admin/website'),
+                      },
+                  ],
+              }]
+            : []),
     ];
 
     return (

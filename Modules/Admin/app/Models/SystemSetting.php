@@ -38,6 +38,47 @@ final class SystemSetting extends Model
         'time_format' => ['value' => '24h', 'group' => 'localization', 'type' => 'string'],
         'ip_whitelist_enabled' => ['value' => false, 'group' => 'security', 'type' => 'boolean'],
         'ip_whitelist_mode' => ['value' => 'block', 'group' => 'security', 'type' => 'string'],
+        'site_name' => ['value' => 'CampusFlow', 'group' => 'landing', 'type' => 'string'],
+        'site_tagline' => ['value' => 'One connected campus. A thousand little wins.', 'group' => 'landing', 'type' => 'string'],
+        'hero_eyebrow' => ['value' => 'A better kind of school day', 'group' => 'landing', 'type' => 'string'],
+        'hero_title' => ['value' => 'Make room for what matters.', 'group' => 'landing', 'type' => 'string'],
+        'hero_description' => ['value' => 'CampusFlow brings admissions, academics, family communication, and campus operations into one thoughtful workspace—so your people can focus on the moments that move students forward.', 'group' => 'landing', 'type' => 'string'],
+        'hero_primary_label' => ['value' => 'Explore the platform', 'group' => 'landing', 'type' => 'string'],
+        'hero_secondary_label' => ['value' => 'Meet CampusFlow', 'group' => 'landing', 'type' => 'string'],
+        'features_title' => ['value' => 'The whole school, moving together.', 'group' => 'landing', 'type' => 'string'],
+        'features_description' => ['value' => 'Less juggling between tools. More clarity for every person who makes a school run.', 'group' => 'landing', 'type' => 'string'],
+        'about_title' => ['value' => 'Good school days don’t happen by accident.', 'group' => 'landing', 'type' => 'string'],
+        'about_description' => ['value' => 'They come from educators who know their students, families who feel connected, and teams that have the right information at the right moment. CampusFlow helps make space for all of it.', 'group' => 'landing', 'type' => 'string'],
+        'contact_title' => ['value' => 'Let’s make your next school day better.', 'group' => 'landing', 'type' => 'string'],
+        'contact_description' => ['value' => 'Tell us what your school is working toward. We’ll show you what a calmer, more connected campus can look like.', 'group' => 'landing', 'type' => 'string'],
+        'contact_email' => ['value' => 'hello@campusflow.school', 'group' => 'landing', 'type' => 'string'],
+        'contact_phone' => ['value' => '+1 (555) 014-2026', 'group' => 'landing', 'type' => 'string'],
+        'website_pages' => ['value' => [], 'group' => 'website', 'type' => 'json'],
+    ];
+
+    public const WEBSITE_PAGES_KEY = 'website_pages';
+
+    /**
+     * Settings that are safe to expose on public landing pages.
+     *
+     * @var array<int, string>
+     */
+    public const LANDING_PAGE_KEYS = [
+        'site_name',
+        'site_tagline',
+        'hero_eyebrow',
+        'hero_title',
+        'hero_description',
+        'hero_primary_label',
+        'hero_secondary_label',
+        'features_title',
+        'features_description',
+        'about_title',
+        'about_description',
+        'contact_title',
+        'contact_description',
+        'contact_email',
+        'contact_phone',
     ];
 
     /**
@@ -122,6 +163,52 @@ final class SystemSetting extends Model
         return $result;
     }
 
+    /**
+     * Get only the public landing page settings with default fallbacks.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getLandingPageSettings(): array
+    {
+        $stored = self::query()
+            ->whereIn('key', self::LANDING_PAGE_KEYS)
+            ->get()
+            ->keyBy('key');
+        $result = [];
+
+        foreach (self::LANDING_PAGE_KEYS as $key) {
+            $setting = $stored->get($key);
+            $result[$key] = $setting === null
+                ? self::DEFAULTS[$key]['value']
+                : self::castValue($setting->value, $setting->type);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Get public website branding and editable page content, with legacy content as defaults.
+     *
+     * @return array{site_name: string, site_tagline: string, contact_email: string, contact_phone: string, pages: array<int, array<string, mixed>>}
+     */
+    public static function getWebsiteSettings(): array
+    {
+        $landingSettings = self::getLandingPageSettings();
+        $pages = self::get(self::WEBSITE_PAGES_KEY, []);
+
+        if (! is_array($pages) || $pages === []) {
+            $pages = self::defaultWebsitePages($landingSettings);
+        }
+
+        return [
+            'site_name' => (string) $landingSettings['site_name'],
+            'site_tagline' => (string) $landingSettings['site_tagline'],
+            'contact_email' => (string) $landingSettings['contact_email'],
+            'contact_phone' => (string) $landingSettings['contact_phone'],
+            'pages' => array_values($pages),
+        ];
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         $attributes = ['key', 'group', 'type'];
@@ -134,6 +221,79 @@ final class SystemSetting extends Model
             ->logOnly($attributes)
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings
+     * @return array<int, array<string, mixed>>
+     */
+    private static function defaultWebsitePages(array $settings): array
+    {
+        return [
+            [
+                'slug' => 'home',
+                'label' => 'Home',
+                'eyebrow' => $settings['hero_eyebrow'],
+                'title' => $settings['hero_title'],
+                'description' => $settings['hero_description'],
+                'body' => '',
+                'sections' => [
+                    ['title' => 'Keep every learner in view', 'body' => 'Bring attendance, learning milestones, and student support into a picture your whole team can understand.'],
+                    ['title' => 'Bring people closer', 'body' => 'Share the right updates with families and staff, without another inbox to keep track of.'],
+                    ['title' => 'Make the day flow', 'body' => 'Coordinate campus routines, calendars, and daily work in one place that feels easy to use.'],
+                ],
+                'cta_label' => $settings['hero_primary_label'],
+                'cta_url' => '/features',
+                'show_in_navigation' => true,
+            ],
+            [
+                'slug' => 'features',
+                'label' => 'Platform',
+                'eyebrow' => 'The CampusFlow platform',
+                'title' => $settings['features_title'],
+                'description' => $settings['features_description'],
+                'body' => '',
+                'sections' => [
+                    ['title' => 'A fuller picture of every learner', 'body' => 'Bring attendance, academic progress, and student support together so no important detail gets lost between systems.'],
+                    ['title' => 'Family communication that connects', 'body' => 'Give families a clear, welcoming place to stay close to classroom moments, school news, and the details of the day.'],
+                    ['title' => 'A calendar everyone can count on', 'body' => 'Keep events, schedules, and campus routines easy to find, share, and coordinate across your community.'],
+                    ['title' => 'Less busywork, more good work', 'body' => 'Make everyday workflows feel simpler for the people who welcome, guide, and support students.'],
+                    ['title' => 'Clear signals for your whole team', 'body' => 'Turn school-wide information into useful insights that help staff spot patterns and plan their next step.'],
+                    ['title' => 'Updates that reach the right people', 'body' => 'Keep announcements and reminders relevant, timely, and easy for families and staff to follow up on.'],
+                ],
+                'cta_label' => 'See it in action',
+                'cta_url' => '/contact',
+                'show_in_navigation' => true,
+            ],
+            [
+                'slug' => 'about',
+                'label' => 'Our story',
+                'eyebrow' => 'A little more human',
+                'title' => $settings['about_title'],
+                'description' => $settings['about_description'],
+                'body' => 'CampusFlow is a shared space for the people who teach, learn, care, and keep a school moving. It brings everyday school life into focus without losing sight of what makes it meaningful: people showing up for one another.',
+                'sections' => [
+                    ['title' => 'People before process', 'body' => 'Technology should make the human part of school easier to protect.'],
+                    ['title' => 'Clarity creates possibility', 'body' => 'When everyone has the right context, small decisions get better.'],
+                    ['title' => 'Progress, made together', 'body' => 'The best school days are built by a whole community, not a single tool.'],
+                ],
+                'cta_label' => $settings['hero_secondary_label'],
+                'cta_url' => '/features',
+                'show_in_navigation' => true,
+            ],
+            [
+                'slug' => 'contact',
+                'label' => 'Contact',
+                'eyebrow' => 'Let’s start a conversation',
+                'title' => $settings['contact_title'],
+                'description' => $settings['contact_description'],
+                'body' => 'Reach out in the way that works for you. We’d love to hear what your school is building toward.',
+                'sections' => [],
+                'cta_label' => 'Explore the platform',
+                'cta_url' => '/features',
+                'show_in_navigation' => true,
+            ],
+        ];
     }
 
     /**

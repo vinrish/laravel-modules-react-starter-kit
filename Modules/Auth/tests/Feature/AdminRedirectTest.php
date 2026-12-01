@@ -42,19 +42,23 @@ test('non-admin user is redirected to home upon logging in', function (): void {
     $response->assertRedirect('/');
 });
 
-test('authenticated admin visiting home route is redirected to admin dashboard', function (): void {
+test('authenticated admin can visit the public home page', function (): void {
     $admin = User::factory()->create();
     $admin->assignRole(RoleName::Admin->value);
 
+    $this->withoutVite();
+    config(['inertia.ssr.enabled' => false]);
     $response = $this->actingAs($admin)->get('/');
 
-    $response->assertRedirect('/admin/dashboard');
+    $response->assertOk();
 });
 
-test('authenticated non-admin visiting home route renders welcome', function (): void {
+test('authenticated non-admin visiting home route renders the landing page', function (): void {
     $student = User::factory()->create();
     $student->assignRole(RoleName::Student->value);
 
+    $this->withoutVite();
+    config(['inertia.ssr.enabled' => false]);
     $response = $this->actingAs($student)->get('/');
 
     $response->assertOk();
