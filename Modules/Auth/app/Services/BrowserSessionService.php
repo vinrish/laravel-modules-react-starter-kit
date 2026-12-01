@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Auth\Services;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Auth\Models\User;
@@ -37,7 +37,7 @@ final class BrowserSessionService
                     'agent' => $agent,
                     'ip_address' => $session->ip_address,
                     'is_current_device' => (string) $session->id === (string) $request->session()->getId(),
-                    'last_active' => Carbon::createFromTimestamp((int) $session->last_activity)->diffForHumans(),
+                    'last_active' => Date::createFromTimestamp((int) $session->last_activity)->diffForHumans(),
                     'last_active_timestamp' => (int) $session->last_activity,
                 ];
             })

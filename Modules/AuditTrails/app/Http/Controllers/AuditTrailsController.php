@@ -25,8 +25,7 @@ final readonly class AuditTrailsController
             $query->where('event', $event);
         }
 
-        $activities = $query
-            ->orderByDesc('created_at')
+        $activities = $query->latest()
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString()

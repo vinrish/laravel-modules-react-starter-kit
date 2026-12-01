@@ -15,7 +15,10 @@ export default function NavUser() {
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(event.target as Node)
+            ) {
                 setOpen(false);
             }
         }
@@ -60,7 +63,10 @@ export default function NavUser() {
                 <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-sm font-semibold text-primary">
                     {user.avatar_url || user.avatar ? (
                         <img
-                            src={user.avatar_url || (user.avatar ? `/storage/${user.avatar}` : '')}
+                            src={
+                                user.avatar_url ||
+                                (user.avatar ? `/storage/${user.avatar}` : '')
+                            }
                             alt={user.name}
                             className="h-full w-full object-cover"
                         />

@@ -7,16 +7,16 @@ namespace Modules\Auth\Actions;
 use Illuminate\Http\UploadedFile;
 use Modules\Auth\Models\User;
 
-final class UpdateProfileInformationAction
+final readonly class UpdateProfileInformationAction
 {
     public function __construct(
-        private readonly UploadAvatarAction $uploadAvatarAction,
+        private UploadAvatarAction $uploadAvatarAction,
     ) {}
 
     /**
      * Update the given verified user's profile information.
      *
-     * @param array{name: string, email: string, avatar?: UploadedFile|null} $input
+     * @param  array{name: string, email: string, avatar?: UploadedFile|null}  $input
      */
     public function execute(User $user, array $input): void
     {

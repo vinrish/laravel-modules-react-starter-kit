@@ -45,7 +45,7 @@ final readonly class SystemSettingService
                         ->orWhere('description', 'like', "%{$search}%");
                 });
             })
-            ->when($status !== null && $status !== '' && $status !== 'all', function (Builder $query) use ($status): void {
+            ->when(! in_array($status, [null, '', 'all'], true), function (Builder $query) use ($status): void {
                 if ($status === 'active') {
                     $query->where('is_active', true);
                 } elseif ($status === 'inactive') {

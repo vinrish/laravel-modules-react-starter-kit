@@ -8,10 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Auth\Models\User;
 
-final class DeleteUserAccountAction
+final readonly class DeleteUserAccountAction
 {
     public function __construct(
-        private readonly DeleteAvatarAction $deleteAvatarAction,
+        private DeleteAvatarAction $deleteAvatarAction,
     ) {}
 
     /**

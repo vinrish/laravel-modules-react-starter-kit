@@ -16,7 +16,7 @@ final readonly class StoreWhitelistedIpAction
     public function handle(WhitelistedIpData $data, ?User $user = null): WhitelistedIp
     {
         /** @var WhitelistedIp $whitelistedIp */
-        $whitelistedIp = WhitelistedIp::create([
+        $whitelistedIp = WhitelistedIp::query()->create([
             'ip_address' => $data->ipAddress,
             'label' => $data->label,
             'description' => $data->description,

@@ -1,5 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, ClipboardList, Clock3, UserRound } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    ClipboardList,
+    Clock3,
+    UserRound,
+} from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 
 interface AuditActor {
@@ -41,15 +47,32 @@ const eventStyles: Record<string, string> = {
 };
 
 function displayValue(value: unknown): string {
-    if (value === null || value === '') {
+    if (value === null || value === undefined || value === '') {
         return 'Empty';
     }
 
     if (typeof value === 'object') {
-        return JSON.stringify(value) ?? String(value);
+        try {
+            return JSON.stringify(value) ?? 'Empty';
+        } catch {
+            return 'Unable to display value';
+        }
     }
 
-    return String(value);
+    if (
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        typeof value === 'bigint'
+    ) {
+        return String(value);
+    }
+
+    if (typeof value === 'symbol') {
+        return value.toString();
+    }
+
+    return 'Unable to display value';
 }
 
 function subjectName(subjectType: string | null): string {
@@ -63,7 +86,9 @@ function subjectName(subjectType: string | null): string {
 export default function Show({ activity, backUrl }: ShowProps) {
     const oldValues = activity.attribute_changes.old ?? {};
     const newValues = activity.attribute_changes.attributes ?? {};
-    const changedKeys = [...new Set([...Object.keys(oldValues), ...Object.keys(newValues)])];
+    const changedKeys = [
+        ...new Set([...Object.keys(oldValues), ...Object.keys(newValues)]),
+    ];
     const event = activity.event ?? 'activity';
 
     return (
@@ -88,10 +113,13 @@ export default function Show({ activity, backUrl }: ShowProps) {
                 </Link>
 
                 <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-[#161615]">
-                    <div className="flex flex-col gap-5 border-b border-gray-100 bg-gradient-to-br from-white via-white to-rose-50 p-5 dark:border-gray-800 dark:from-[#161615] dark:via-[#161615] dark:to-rose-950/20 sm:flex-row sm:items-start sm:justify-between sm:p-7">
+                    <div className="flex flex-col gap-5 border-b border-gray-100 bg-gradient-to-br from-white via-white to-rose-50 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7 dark:border-gray-800 dark:from-[#161615] dark:via-[#161615] dark:to-rose-950/20">
                         <div className="flex min-w-0 items-start gap-4">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f9322c]/10 text-[#f9322c]">
-                                <ClipboardList className="h-5 w-5" aria-hidden="true" />
+                                <ClipboardList
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                />
                             </div>
                             <div className="min-w-0 space-y-3">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +135,7 @@ export default function Show({ activity, backUrl }: ShowProps) {
                                     )}
                                 </div>
                                 <div>
-                                    <h1 className="break-words text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
+                                    <h1 className="text-xl font-bold break-words text-gray-900 sm:text-2xl dark:text-white">
                                         {activity.description}
                                     </h1>
                                     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -117,7 +145,7 @@ export default function Show({ activity, backUrl }: ShowProps) {
                             </div>
                         </div>
                         <time
-                            className="inline-flex shrink-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400 sm:pt-1"
+                            className="inline-flex shrink-0 items-center gap-2 text-sm text-gray-500 sm:pt-1 dark:text-gray-400"
                             dateTime={activity.created_at ?? undefined}
                         >
                             <Clock3 className="h-4 w-4" aria-hidden="true" />
@@ -127,14 +155,18 @@ export default function Show({ activity, backUrl }: ShowProps) {
                         </time>
                     </div>
 
-                    <dl className="grid gap-px bg-gray-100 dark:bg-gray-800 sm:grid-cols-2">
+                    <dl className="grid gap-px bg-gray-100 sm:grid-cols-2 dark:bg-gray-800">
                         <div className="space-y-1 bg-white p-5 dark:bg-[#161615]">
                             <dt className="text-xs font-semibold tracking-wide text-gray-400 uppercase">
                                 Actor
                             </dt>
                             <dd className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200">
-                                <UserRound className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
-                                {activity.causer?.name ?? 'Deleted user or system action'}
+                                <UserRound
+                                    className="h-4 w-4 shrink-0 text-gray-400"
+                                    aria-hidden="true"
+                                />
+                                {activity.causer?.name ??
+                                    'Deleted user or system action'}
                                 {activity.causer && (
                                     <span className="text-xs font-normal text-gray-400">
                                         ({activity.causer.type})
@@ -146,16 +178,18 @@ export default function Show({ activity, backUrl }: ShowProps) {
                             <dt className="text-xs font-semibold tracking-wide text-gray-400 uppercase">
                                 Subject
                             </dt>
-                            <dd className="break-all text-sm font-medium text-gray-800 dark:text-gray-200">
+                            <dd className="text-sm font-medium break-all text-gray-800 dark:text-gray-200">
                                 {subjectName(activity.subject_type)}
-                                {activity.subject_id ? ` #${activity.subject_id}` : ''}
+                                {activity.subject_id
+                                    ? ` #${activity.subject_id}`
+                                    : ''}
                             </dd>
                         </div>
                     </dl>
                 </section>
 
                 <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-[#161615]">
-                    <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-800 sm:px-6">
+                    <div className="border-b border-gray-100 px-5 py-4 sm:px-6 dark:border-gray-800">
                         <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                             Recorded changes
                         </h2>
@@ -177,9 +211,9 @@ export default function Show({ activity, backUrl }: ShowProps) {
                                     {changedKeys.map((key) => (
                                         <div
                                             key={key}
-                                            className="grid gap-2 rounded-xl bg-gray-50 px-4 py-4 text-sm dark:bg-gray-900/70 sm:grid-cols-[minmax(7rem,0.8fr)_minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-start sm:gap-3 sm:px-3"
+                                            className="grid gap-2 rounded-xl bg-gray-50 px-4 py-4 text-sm sm:grid-cols-[minmax(7rem,0.8fr)_minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-start sm:gap-3 sm:px-3 dark:bg-gray-900/70"
                                         >
-                                            <dt className="break-words font-semibold text-gray-700 dark:text-gray-300">
+                                            <dt className="font-semibold break-words text-gray-700 dark:text-gray-300">
                                                 {key.replaceAll('_', ' ')}
                                             </dt>
                                             <dd className="min-w-0 break-words text-gray-500 dark:text-gray-400">
@@ -187,19 +221,23 @@ export default function Show({ activity, backUrl }: ShowProps) {
                                                     Previous value
                                                 </span>
                                                 {key in oldValues
-                                                    ? displayValue(oldValues[key])
+                                                    ? displayValue(
+                                                          oldValues[key],
+                                                      )
                                                     : 'Not set'}
                                             </dd>
                                             <ArrowRight
-                                                className="hidden h-4 w-4 text-gray-300 dark:text-gray-600 sm:block"
+                                                className="hidden h-4 w-4 text-gray-300 sm:block dark:text-gray-600"
                                                 aria-hidden="true"
                                             />
-                                            <dd className="min-w-0 break-words font-medium text-gray-900 dark:text-gray-100">
+                                            <dd className="min-w-0 font-medium break-words text-gray-900 dark:text-gray-100">
                                                 <span className="mb-1 block text-[10px] font-semibold tracking-wide text-gray-400 uppercase sm:hidden">
                                                     New value
                                                 </span>
                                                 {key in newValues
-                                                    ? displayValue(newValues[key])
+                                                    ? displayValue(
+                                                          newValues[key],
+                                                      )
                                                     : 'Removed'}
                                             </dd>
                                         </div>
@@ -212,7 +250,8 @@ export default function Show({ activity, backUrl }: ShowProps) {
                                     No tracked field changes
                                 </p>
                                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                    This event was recorded without before-and-after values.
+                                    This event was recorded without
+                                    before-and-after values.
                                 </p>
                             </div>
                         )}

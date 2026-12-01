@@ -12,7 +12,7 @@ export default function AppFooter({ className = '' }: AppFooterProps) {
 
     return (
         <footer
-            className={`border-t border-border bg-background/50 px-4 py-4 sm:px-6 lg:px-8 text-xs text-muted-foreground ${className}`}
+            className={`border-t border-border bg-background/50 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8 ${className}`}
         >
             <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
                 <p>

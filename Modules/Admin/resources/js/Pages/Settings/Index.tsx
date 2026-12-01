@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
-import { applyTheme } from '@/lib/appearance';
+import { applyTheme, type ThemeColor } from '@/lib/appearance';
 import type {
     LanguageOption,
     PaginatedData,
@@ -19,8 +19,6 @@ import {
     Trash2,
     Edit3,
     CheckCircle,
-    XCircle,
-    AlertTriangle,
     Laptop,
     Sun,
     Moon,
@@ -31,9 +29,7 @@ import {
     Copy,
     Check,
     Sparkles,
-    RotateCcw,
     X,
-    Filter,
 } from 'lucide-react';
 
 interface IndexProps {
@@ -49,13 +45,15 @@ interface IndexProps {
 export default function Index({
     settings,
     whitelistedIps,
-    stats,
+    // stats,
     languages,
     timezones,
     currentIp,
     filters,
 }: IndexProps) {
-    const [activeTab, setActiveTab] = useState<'ips' | 'theme' | 'language'>('ips');
+    const [activeTab, setActiveTab] = useState<'ips' | 'theme' | 'language'>(
+        'ips',
+    );
     const [search, setSearch] = useState(filters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
     const [copiedIp, setCopiedIp] = useState<string | null>(null);
@@ -94,9 +92,8 @@ export default function Index({
         time_format: settings.time_format || '24h',
     });
 
-
-    const handleCopyIp = (ip: string) => {
-        navigator.clipboard.writeText(ip);
+    const handleCopyIp = async (ip: string) => {
+        await navigator.clipboard.writeText(ip);
         setCopiedIp(ip);
         setTimeout(() => setCopiedIp(null), 2000);
     };
@@ -149,13 +146,21 @@ export default function Index({
     };
 
     const handleToggleIpStatus = (ip: WhitelistedIp) => {
-        router.patch(`/admin/settings/ips/${ip.id}/toggle`, {}, {
-            preserveScroll: true,
-        });
+        router.patch(
+            `/admin/settings/ips/${ip.id}/toggle`,
+            {},
+            {
+                preserveScroll: true,
+            },
+        );
     };
 
     const handleDeleteIp = (ip: WhitelistedIp) => {
-        if (window.confirm(`Are you sure you want to remove "${ip.ip_address}" from the whitelist?`)) {
+        if (
+            window.confirm(
+                `Are you sure you want to remove "${ip.ip_address}" from the whitelist?`,
+            )
+        ) {
             router.delete(`/admin/settings/ips/${ip.id}`, {
                 preserveScroll: true,
             });
@@ -169,19 +174,30 @@ export default function Index({
             : 'Disabling IP whitelisting will allow traffic from any IP address. Proceed?';
 
         if (window.confirm(confirmMsg)) {
-            router.post('/admin/settings/ips/toggle-whitelist', {
-                enabled: nextState,
-            }, {
-                preserveScroll: true,
-            });
+            router.post(
+                '/admin/settings/ips/toggle-whitelist',
+                {
+                    enabled: nextState,
+                },
+                {
+                    preserveScroll: true,
+                },
+            );
         }
     };
 
-    const handleFilterChange = (newFilters: { search?: string; status?: string }) => {
+    const handleFilterChange = (newFilters: {
+        search?: string;
+        status?: string;
+    }) => {
         const query: Record<string, string> = {};
 
-        const searchVal = newFilters.search !== undefined ? newFilters.search : search;
-        const statusVal = newFilters.status !== undefined ? newFilters.status : selectedStatus;
+        const searchVal =
+            newFilters.search !== undefined ? newFilters.search : search;
+        const statusVal =
+            newFilters.status !== undefined
+                ? newFilters.status
+                : selectedStatus;
 
         if (searchVal) query.search = searchVal;
         if (statusVal && statusVal !== 'all') query.status = statusVal;
@@ -200,10 +216,10 @@ export default function Index({
 
     const handleSelectTheme = (newTheme: 'light' | 'dark' | 'system') => {
         themeForm.setData('theme', newTheme);
-        applyTheme(newTheme, themeForm.data.theme_color);
+        applyTheme(newTheme, themeForm.data.theme_color as ThemeColor);
     };
 
-    const handleSelectThemeColor = (newColor: string) => {
+    const handleSelectThemeColor = (newColor: ThemeColor) => {
         themeForm.setData('theme_color', newColor);
         applyTheme(themeForm.data.theme, newColor);
     };
@@ -213,7 +229,10 @@ export default function Index({
         themeForm.post('/admin/settings', {
             preserveScroll: true,
             onSuccess: () => {
-                applyTheme(themeForm.data.theme, themeForm.data.theme_color);
+                applyTheme(
+                    themeForm.data.theme,
+                    themeForm.data.theme_color as ThemeColor,
+                );
             },
         });
     };
@@ -225,14 +244,48 @@ export default function Index({
         });
     };
 
-
-    const themeColors = [
-        { id: 'neutral', name: 'Neutral', bg: 'bg-zinc-900', border: 'border-zinc-500' },
-        { id: 'blue', name: 'Ocean Blue', bg: 'bg-blue-600', border: 'border-blue-500' },
-        { id: 'emerald', name: 'Emerald', bg: 'bg-emerald-600', border: 'border-emerald-500' },
-        { id: 'violet', name: 'Violet', bg: 'bg-violet-600', border: 'border-violet-500' },
-        { id: 'rose', name: 'Rose', bg: 'bg-rose-600', border: 'border-rose-500' },
-        { id: 'amber', name: 'Amber', bg: 'bg-amber-600', border: 'border-amber-500' },
+    const themeColors: {
+        id: ThemeColor;
+        name: string;
+        bg: string;
+        border: string;
+    }[] = [
+        {
+            id: 'neutral',
+            name: 'Neutral',
+            bg: 'bg-zinc-900',
+            border: 'border-zinc-500',
+        },
+        {
+            id: 'blue',
+            name: 'Ocean Blue',
+            bg: 'bg-blue-600',
+            border: 'border-blue-500',
+        },
+        {
+            id: 'emerald',
+            name: 'Emerald',
+            bg: 'bg-emerald-600',
+            border: 'border-emerald-500',
+        },
+        {
+            id: 'violet',
+            name: 'Violet',
+            bg: 'bg-violet-600',
+            border: 'border-violet-500',
+        },
+        {
+            id: 'rose',
+            name: 'Rose',
+            bg: 'bg-rose-600',
+            border: 'border-rose-500',
+        },
+        {
+            id: 'amber',
+            name: 'Amber',
+            bg: 'bg-amber-600',
+            border: 'border-amber-500',
+        },
     ];
 
     return (
@@ -249,11 +302,14 @@ export default function Index({
             <div className="space-y-6">
                 {/* Tabs Navigation Header */}
                 <div className="border-b border-border">
-                    <nav className="-mb-px flex min-w-max gap-6" aria-label="Tabs">
+                    <nav
+                        className="-mb-px flex min-w-max gap-6"
+                        aria-label="Tabs"
+                    >
                         <button
                             type="button"
                             onClick={() => setActiveTab('ips')}
-                            className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-medium transition-colors ${
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
                                 activeTab === 'ips'
                                     ? 'border-primary text-primary'
                                     : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
@@ -261,11 +317,13 @@ export default function Index({
                         >
                             <ShieldCheck className="h-4 w-4" />
                             <span>IP Whitelist</span>
-                            <span className={`ml-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                settings.ip_whitelist_enabled
-                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
-                                    : 'bg-muted text-muted-foreground'
-                            }`}>
+                            <span
+                                className={`ml-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                                    settings.ip_whitelist_enabled
+                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                        : 'bg-muted text-muted-foreground'
+                                }`}
+                            >
                                 {whitelistedIps.total}
                             </span>
                         </button>
@@ -273,7 +331,7 @@ export default function Index({
                         <button
                             type="button"
                             onClick={() => setActiveTab('theme')}
-                            className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-medium transition-colors ${
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
                                 activeTab === 'theme'
                                     ? 'border-primary text-primary'
                                     : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
@@ -286,7 +344,7 @@ export default function Index({
                         <button
                             type="button"
                             onClick={() => setActiveTab('language')}
-                            className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-medium transition-colors ${
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
                                 activeTab === 'language'
                                     ? 'border-primary text-primary'
                                     : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
@@ -295,7 +353,6 @@ export default function Index({
                             <Languages className="h-4 w-4" />
                             <span>Language & Region</span>
                         </button>
-
                     </nav>
                 </div>
 
@@ -306,13 +363,15 @@ export default function Index({
                         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                             {/* Enforcement Status Banner */}
                             <div className="rounded-xl border border-border bg-card p-5 shadow-xs lg:col-span-2">
-                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="flex items-start gap-3.5">
-                                        <div className={`mt-0.5 rounded-lg p-2.5 ${
-                                            settings.ip_whitelist_enabled
-                                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-                                                : 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400'
-                                        }`}>
+                                        <div
+                                            className={`mt-0.5 rounded-lg p-2.5 ${
+                                                settings.ip_whitelist_enabled
+                                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
+                                                    : 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400'
+                                            }`}
+                                        >
                                             {settings.ip_whitelist_enabled ? (
                                                 <Lock className="h-5 w-5" />
                                             ) : (
@@ -324,12 +383,16 @@ export default function Index({
                                                 <h3 className="text-base font-semibold text-foreground">
                                                     IP Whitelist Enforcement
                                                 </h3>
-                                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                                                    settings.ip_whitelist_enabled
-                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                                                }`}>
-                                                    {settings.ip_whitelist_enabled ? 'Active & Enforced' : 'Disabled (Open)'}
+                                                <span
+                                                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                                        settings.ip_whitelist_enabled
+                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                                                    }`}
+                                                >
+                                                    {settings.ip_whitelist_enabled
+                                                        ? 'Active & Enforced'
+                                                        : 'Disabled (Open)'}
                                                 </span>
                                             </div>
                                             <p className="mt-1 text-sm text-muted-foreground">
@@ -349,7 +412,9 @@ export default function Index({
                                                 : 'bg-primary text-primary-foreground hover:bg-primary/90'
                                         }`}
                                     >
-                                        {settings.ip_whitelist_enabled ? 'Disable Restriction' : 'Enable Restriction'}
+                                        {settings.ip_whitelist_enabled
+                                            ? 'Disable Restriction'
+                                            : 'Enable Restriction'}
                                     </button>
                                 </div>
                             </div>
@@ -369,7 +434,9 @@ export default function Index({
                                         </code>
                                         <button
                                             type="button"
-                                            onClick={() => handleCopyIp(currentIp)}
+                                            onClick={() =>
+                                                handleCopyIp(currentIp)
+                                            }
                                             className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                                             title="Copy IP Address"
                                         >
@@ -381,14 +448,20 @@ export default function Index({
                                         </button>
                                     </div>
                                     <p className="mt-1.5 text-xs text-muted-foreground">
-                                        Add your current IP to prevent lockout before enabling enforcement.
+                                        Add your current IP to prevent lockout
+                                        before enabling enforcement.
                                     </p>
                                 </div>
 
                                 <div className="mt-4">
                                     <button
                                         type="button"
-                                        onClick={() => handleOpenAddIp(currentIp, 'My Current Session IP')}
+                                        onClick={() =>
+                                            handleOpenAddIp(
+                                                currentIp,
+                                                'My Current Session IP',
+                                            )
+                                        }
                                         className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                                     >
                                         <Plus className="h-3.5 w-3.5" />
@@ -400,28 +473,37 @@ export default function Index({
 
                         {/* Whitelisted IPs Listing Header & Search */}
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <form onSubmit={handleSearchSubmit} className="flex flex-1 items-center gap-2 max-w-md">
+                            <form
+                                onSubmit={handleSearchSubmit}
+                                className="flex max-w-md flex-1 items-center gap-2"
+                            >
                                 <div className="relative flex-1">
-                                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                    <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                     <input
                                         type="text"
                                         placeholder="Search by IP, CIDR, or label..."
                                         value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        className="w-full rounded-lg border border-input bg-background pl-9 pr-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-input bg-background py-2 pr-4 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                     />
                                 </div>
                                 <select
                                     value={selectedStatus}
                                     onChange={(e) => {
                                         setSelectedStatus(e.target.value);
-                                        handleFilterChange({ status: e.target.value });
+                                        handleFilterChange({
+                                            status: e.target.value,
+                                        });
                                     }}
-                                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                 >
                                     <option value="all">All Statuses</option>
                                     <option value="active">Active Only</option>
-                                    <option value="inactive">Inactive Only</option>
+                                    <option value="inactive">
+                                        Inactive Only
+                                    </option>
                                 </select>
                                 <button
                                     type="submit"
@@ -434,7 +516,7 @@ export default function Index({
                             <button
                                 type="button"
                                 onClick={() => handleOpenAddIp()}
-                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 shadow-xs"
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
                             >
                                 <Plus className="h-4 w-4" />
                                 Add IP Address
@@ -445,35 +527,54 @@ export default function Index({
                         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="border-b border-border bg-muted/40 text-xs font-semibold uppercase text-muted-foreground">
+                                    <thead className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase">
                                         <tr>
-                                            <th className="px-5 py-3.5">IP Address / CIDR</th>
-                                            <th className="px-5 py-3.5">Label & Details</th>
-                                            <th className="px-5 py-3.5">Status</th>
-                                            <th className="px-5 py-3.5">Last Accessed</th>
-                                            <th className="px-5 py-3.5">Created Date</th>
-                                            <th className="px-5 py-3.5 text-right">Actions</th>
+                                            <th className="px-5 py-3.5">
+                                                IP Address / CIDR
+                                            </th>
+                                            <th className="px-5 py-3.5">
+                                                Label & Details
+                                            </th>
+                                            <th className="px-5 py-3.5">
+                                                Status
+                                            </th>
+                                            <th className="px-5 py-3.5">
+                                                Last Accessed
+                                            </th>
+                                            <th className="px-5 py-3.5">
+                                                Created Date
+                                            </th>
+                                            <th className="px-5 py-3.5 text-right">
+                                                Actions
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border">
                                         {whitelistedIps.data.length === 0 ? (
                                             <tr>
-                                                <td colSpan={6} className="px-5 py-12 text-center">
+                                                <td
+                                                    colSpan={6}
+                                                    className="px-5 py-12 text-center"
+                                                >
                                                     <div className="mx-auto flex max-w-sm flex-col items-center">
                                                         <div className="rounded-full bg-muted p-3 text-muted-foreground">
                                                             <ShieldCheck className="h-6 w-6" />
                                                         </div>
                                                         <h4 className="mt-3 text-sm font-semibold text-foreground">
-                                                            No Whitelisted IPs Found
+                                                            No Whitelisted IPs
+                                                            Found
                                                         </h4>
                                                         <p className="mt-1 text-xs text-muted-foreground">
-                                                            {search || selectedStatus
+                                                            {search ||
+                                                            selectedStatus
                                                                 ? 'No IP addresses match your current filter query.'
                                                                 : 'Get started by whitelisting trusted IP addresses or CIDR blocks for your organization.'}
                                                         </p>
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleOpenAddIp()}
+                                                            onClick={() =>
+                                                                handleOpenAddIp()
+                                                            }
                                                             className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                                                         >
                                                             <Plus className="h-3.5 w-3.5" />
@@ -484,7 +585,10 @@ export default function Index({
                                             </tr>
                                         ) : (
                                             whitelistedIps.data.map((ip) => (
-                                                <tr key={ip.id} className="hover:bg-muted/30 transition-colors">
+                                                <tr
+                                                    key={ip.id}
+                                                    className="transition-colors hover:bg-muted/30"
+                                                >
                                                     <td className="px-5 py-3.5 font-medium">
                                                         <div className="flex items-center gap-2">
                                                             <code className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
@@ -492,11 +596,16 @@ export default function Index({
                                                             </code>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => handleCopyIp(ip.ip_address)}
+                                                                onClick={() =>
+                                                                    handleCopyIp(
+                                                                        ip.ip_address,
+                                                                    )
+                                                                }
                                                                 className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                                                                 title="Copy IP"
                                                             >
-                                                                {copiedIp === ip.ip_address ? (
+                                                                {copiedIp ===
+                                                                ip.ip_address ? (
                                                                     <Check className="h-3.5 w-3.5 text-emerald-600" />
                                                                 ) : (
                                                                     <Copy className="h-3.5 w-3.5" />
@@ -510,8 +619,10 @@ export default function Index({
                                                                 {ip.label}
                                                             </div>
                                                             {ip.description && (
-                                                                <div className="text-xs text-muted-foreground line-clamp-1">
-                                                                    {ip.description}
+                                                                <div className="line-clamp-1 text-xs text-muted-foreground">
+                                                                    {
+                                                                        ip.description
+                                                                    }
                                                                 </div>
                                                             )}
                                                         </div>
@@ -519,7 +630,11 @@ export default function Index({
                                                     <td className="px-5 py-3.5">
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleToggleIpStatus(ip)}
+                                                            onClick={() =>
+                                                                handleToggleIpStatus(
+                                                                    ip,
+                                                                )
+                                                            }
                                                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                                                                 ip.is_active
                                                                     ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
@@ -542,21 +657,35 @@ export default function Index({
                                                     </td>
                                                     <td className="px-5 py-3.5 text-xs text-muted-foreground">
                                                         {ip.last_accessed_at ? (
-                                                            <span title={new Date(ip.last_accessed_at).toLocaleString()}>
-                                                                {new Date(ip.last_accessed_at).toLocaleDateString()}
+                                                            <span
+                                                                title={new Date(
+                                                                    ip.last_accessed_at,
+                                                                ).toLocaleString()}
+                                                            >
+                                                                {new Date(
+                                                                    ip.last_accessed_at,
+                                                                ).toLocaleDateString()}
                                                             </span>
                                                         ) : (
-                                                            <span className="italic text-muted-foreground/60">Never</span>
+                                                            <span className="text-muted-foreground/60 italic">
+                                                                Never
+                                                            </span>
                                                         )}
                                                     </td>
                                                     <td className="px-5 py-3.5 text-xs text-muted-foreground">
-                                                        {new Date(ip.created_at).toLocaleDateString()}
+                                                        {new Date(
+                                                            ip.created_at,
+                                                        ).toLocaleDateString()}
                                                     </td>
                                                     <td className="px-5 py-3.5 text-right">
                                                         <div className="flex items-center justify-end gap-1">
                                                             <button
                                                                 type="button"
-                                                                onClick={() => handleOpenEditIp(ip)}
+                                                                onClick={() =>
+                                                                    handleOpenEditIp(
+                                                                        ip,
+                                                                    )
+                                                                }
                                                                 className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                                                                 title="Edit IP Details"
                                                             >
@@ -564,7 +693,11 @@ export default function Index({
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => handleDeleteIp(ip)}
+                                                                onClick={() =>
+                                                                    handleDeleteIp(
+                                                                        ip,
+                                                                    )
+                                                                }
                                                                 className="rounded-lg p-1.5 text-destructive/70 hover:bg-destructive/10 hover:text-destructive"
                                                                 title="Delete IP"
                                                             >
@@ -584,7 +717,7 @@ export default function Index({
 
                 {/* TAB 2: SYSTEM THEME */}
                 {activeTab === 'theme' && (
-                    <div className="space-y-6 max-w-4xl">
+                    <div className="max-w-4xl space-y-6">
                         <form onSubmit={handleSaveTheme} className="space-y-8">
                             {/* Theme Mode Selection */}
                             <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
@@ -592,7 +725,8 @@ export default function Index({
                                     Interface Appearance Mode
                                 </h3>
                                 <p className="mt-1 text-sm text-muted-foreground">
-                                    Select the default appearance theme applied to users and system portals.
+                                    Select the default appearance theme applied
+                                    to users and system portals.
                                 </p>
 
                                 <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -600,7 +734,7 @@ export default function Index({
                                     <label
                                         className={`relative flex cursor-pointer flex-col rounded-xl border p-4 shadow-xs transition-all ${
                                             themeForm.data.theme === 'light'
-                                                ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
+                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                                                 : 'border-border bg-background hover:bg-muted/40'
                                         }`}
                                     >
@@ -608,22 +742,31 @@ export default function Index({
                                             type="radio"
                                             name="theme"
                                             value="light"
-                                            checked={themeForm.data.theme === 'light'}
-                                            onChange={() => handleSelectTheme('light')}
+                                            checked={
+                                                themeForm.data.theme === 'light'
+                                            }
+                                            onChange={() =>
+                                                handleSelectTheme('light')
+                                            }
                                             className="sr-only"
                                         />
                                         <div className="flex items-center justify-between">
                                             <div className="rounded-lg bg-amber-100 p-2 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
                                                 <Sun className="h-5 w-5" />
                                             </div>
-                                            {themeForm.data.theme === 'light' && (
+                                            {themeForm.data.theme ===
+                                                'light' && (
                                                 <CheckCircle className="h-5 w-5 text-primary" />
                                             )}
                                         </div>
                                         <div className="mt-4">
-                                            <div className="font-semibold text-foreground">Light Mode</div>
+                                            <div className="font-semibold text-foreground">
+                                                Light Mode
+                                            </div>
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                Crisp, high-contrast light backgrounds optimal for daytime environments.
+                                                Crisp, high-contrast light
+                                                backgrounds optimal for daytime
+                                                environments.
                                             </p>
                                         </div>
                                         <div className="mt-4 h-12 rounded-lg border border-zinc-200 bg-white p-2">
@@ -639,7 +782,7 @@ export default function Index({
                                     <label
                                         className={`relative flex cursor-pointer flex-col rounded-xl border p-4 shadow-xs transition-all ${
                                             themeForm.data.theme === 'dark'
-                                                ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
+                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                                                 : 'border-border bg-background hover:bg-muted/40'
                                         }`}
                                     >
@@ -647,22 +790,31 @@ export default function Index({
                                             type="radio"
                                             name="theme"
                                             value="dark"
-                                            checked={themeForm.data.theme === 'dark'}
-                                            onChange={() => handleSelectTheme('dark')}
+                                            checked={
+                                                themeForm.data.theme === 'dark'
+                                            }
+                                            onChange={() =>
+                                                handleSelectTheme('dark')
+                                            }
                                             className="sr-only"
                                         />
                                         <div className="flex items-center justify-between">
                                             <div className="rounded-lg bg-indigo-100 p-2 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
                                                 <Moon className="h-5 w-5" />
                                             </div>
-                                            {themeForm.data.theme === 'dark' && (
+                                            {themeForm.data.theme ===
+                                                'dark' && (
                                                 <CheckCircle className="h-5 w-5 text-primary" />
                                             )}
                                         </div>
                                         <div className="mt-4">
-                                            <div className="font-semibold text-foreground">Dark Mode</div>
+                                            <div className="font-semibold text-foreground">
+                                                Dark Mode
+                                            </div>
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                Deep dark aesthetic engineered to reduce glare and optical fatigue.
+                                                Deep dark aesthetic engineered
+                                                to reduce glare and optical
+                                                fatigue.
                                             </p>
                                         </div>
                                         <div className="mt-4 h-12 rounded-lg border border-zinc-800 bg-zinc-950 p-2">
@@ -678,7 +830,7 @@ export default function Index({
                                     <label
                                         className={`relative flex cursor-pointer flex-col rounded-xl border p-4 shadow-xs transition-all ${
                                             themeForm.data.theme === 'system'
-                                                ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
+                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                                                 : 'border-border bg-background hover:bg-muted/40'
                                         }`}
                                     >
@@ -686,25 +838,35 @@ export default function Index({
                                             type="radio"
                                             name="theme"
                                             value="system"
-                                            checked={themeForm.data.theme === 'system'}
-                                            onChange={() => handleSelectTheme('system')}
+                                            checked={
+                                                themeForm.data.theme ===
+                                                'system'
+                                            }
+                                            onChange={() =>
+                                                handleSelectTheme('system')
+                                            }
                                             className="sr-only"
                                         />
                                         <div className="flex items-center justify-between">
                                             <div className="rounded-lg bg-sky-100 p-2 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
                                                 <Laptop className="h-5 w-5" />
                                             </div>
-                                            {themeForm.data.theme === 'system' && (
+                                            {themeForm.data.theme ===
+                                                'system' && (
                                                 <CheckCircle className="h-5 w-5 text-primary" />
                                             )}
                                         </div>
                                         <div className="mt-4">
-                                            <div className="font-semibold text-foreground">System Dynamic</div>
+                                            <div className="font-semibold text-foreground">
+                                                System Dynamic
+                                            </div>
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                Synchronizes automatically with each user's operating system preferences.
+                                                Synchronizes automatically with
+                                                each user's operating system
+                                                preferences.
                                             </p>
                                         </div>
-                                        <div className="mt-4 flex h-12 rounded-lg border border-border overflow-hidden">
+                                        <div className="mt-4 flex h-12 overflow-hidden rounded-lg border border-border">
                                             <div className="w-1/2 bg-white p-2">
                                                 <div className="h-2 w-8 rounded bg-zinc-200" />
                                             </div>
@@ -722,7 +884,9 @@ export default function Index({
                                     Brand & Accent Color
                                 </h3>
                                 <p className="mt-1 text-sm text-muted-foreground">
-                                    Select the primary accent color applied across buttons, focus rings, and active states.
+                                    Select the primary accent color applied
+                                    across buttons, focus rings, and active
+                                    states.
                                 </p>
 
                                 <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-6">
@@ -730,14 +894,19 @@ export default function Index({
                                         <button
                                             type="button"
                                             key={color.id}
-                                            onClick={() => handleSelectThemeColor(color.id)}
+                                            onClick={() =>
+                                                handleSelectThemeColor(color.id)
+                                            }
                                             className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all ${
-                                                themeForm.data.theme_color === color.id
-                                                    ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
+                                                themeForm.data.theme_color ===
+                                                color.id
+                                                    ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                                                     : 'border-border bg-background hover:bg-muted/40'
                                             }`}
                                         >
-                                            <div className={`h-6 w-6 rounded-full ${color.bg} shadow-xs ring-2 ring-background`} />
+                                            <div
+                                                className={`h-6 w-6 rounded-full ${color.bg} shadow-xs ring-2 ring-background`}
+                                            />
                                             <span className="text-xs font-medium text-foreground">
                                                 {color.name}
                                             </span>
@@ -751,10 +920,12 @@ export default function Index({
                                 <button
                                     type="submit"
                                     disabled={themeForm.processing}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 shadow-xs disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
                                 >
                                     <Sparkles className="h-4 w-4" />
-                                    {themeForm.processing ? 'Saving...' : 'Save Theme Preferences'}
+                                    {themeForm.processing
+                                        ? 'Saving...'
+                                        : 'Save Theme Preferences'}
                                 </button>
                             </div>
                         </form>
@@ -763,8 +934,11 @@ export default function Index({
 
                 {/* TAB 3: LANGUAGE & LOCALIZATION */}
                 {activeTab === 'language' && (
-                    <div className="space-y-6 max-w-4xl">
-                        <form onSubmit={handleSaveLanguage} className="space-y-8">
+                    <div className="max-w-4xl space-y-6">
+                        <form
+                            onSubmit={handleSaveLanguage}
+                            className="space-y-8"
+                        >
                             {/* Language Configuration */}
                             <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
                                 <div className="flex items-center gap-3">
@@ -776,7 +950,9 @@ export default function Index({
                                             Language Settings
                                         </h3>
                                         <p className="text-sm text-muted-foreground">
-                                            Choose default application languages and text direction for localized content.
+                                            Choose default application languages
+                                            and text direction for localized
+                                            content.
                                         </p>
                                     </div>
                                 </div>
@@ -789,17 +965,28 @@ export default function Index({
                                         </label>
                                         <select
                                             value={languageForm.data.language}
-                                            onChange={(e) => languageForm.setData('language', e.target.value)}
-                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                            onChange={(e) =>
+                                                languageForm.setData(
+                                                    'language',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                         >
                                             {languages.map((lang) => (
-                                                <option key={lang.code} value={lang.code}>
-                                                    {lang.name} ({lang.native}) — {lang.dir.toUpperCase()}
+                                                <option
+                                                    key={lang.code}
+                                                    value={lang.code}
+                                                >
+                                                    {lang.name} ({lang.native})
+                                                    — {lang.dir.toUpperCase()}
                                                 </option>
                                             ))}
                                         </select>
                                         <p className="mt-1.5 text-xs text-muted-foreground">
-                                            Primary default language loaded for new visitors and email communication.
+                                            Primary default language loaded for
+                                            new visitors and email
+                                            communication.
                                         </p>
                                     </div>
 
@@ -809,18 +996,30 @@ export default function Index({
                                             Fallback Language
                                         </label>
                                         <select
-                                            value={languageForm.data.fallback_language}
-                                            onChange={(e) => languageForm.setData('fallback_language', e.target.value)}
-                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                            value={
+                                                languageForm.data
+                                                    .fallback_language
+                                            }
+                                            onChange={(e) =>
+                                                languageForm.setData(
+                                                    'fallback_language',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                         >
                                             {languages.map((lang) => (
-                                                <option key={lang.code} value={lang.code}>
+                                                <option
+                                                    key={lang.code}
+                                                    value={lang.code}
+                                                >
                                                     {lang.name} ({lang.native})
                                                 </option>
                                             ))}
                                         </select>
                                         <p className="mt-1.5 text-xs text-muted-foreground">
-                                            Used whenever a translated key is missing in the primary language.
+                                            Used whenever a translated key is
+                                            missing in the primary language.
                                         </p>
                                     </div>
                                 </div>
@@ -837,7 +1036,8 @@ export default function Index({
                                             Date, Time & Regional Formatting
                                         </h3>
                                         <p className="text-sm text-muted-foreground">
-                                            Standardize timestamp formats and server calculation timezones.
+                                            Standardize timestamp formats and
+                                            server calculation timezones.
                                         </p>
                                     </div>
                                 </div>
@@ -850,17 +1050,25 @@ export default function Index({
                                         </label>
                                         <select
                                             value={languageForm.data.timezone}
-                                            onChange={(e) => languageForm.setData('timezone', e.target.value)}
-                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                            onChange={(e) =>
+                                                languageForm.setData(
+                                                    'timezone',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                         >
-                                            {timezones.slice(0, 100).map((tz) => (
-                                                <option key={tz} value={tz}>
-                                                    {tz}
-                                                </option>
-                                            ))}
+                                            {timezones
+                                                .slice(0, 100)
+                                                .map((tz) => (
+                                                    <option key={tz} value={tz}>
+                                                        {tz}
+                                                    </option>
+                                                ))}
                                         </select>
                                         <p className="mt-1.5 text-xs text-muted-foreground">
-                                            Current base timezone for scheduler tasks and timestamps.
+                                            Current base timezone for scheduler
+                                            tasks and timestamps.
                                         </p>
                                     </div>
 
@@ -870,17 +1078,33 @@ export default function Index({
                                             Date Display Format
                                         </label>
                                         <select
-                                            value={languageForm.data.date_format}
-                                            onChange={(e) => languageForm.setData('date_format', e.target.value)}
-                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                            value={
+                                                languageForm.data.date_format
+                                            }
+                                            onChange={(e) =>
+                                                languageForm.setData(
+                                                    'date_format',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                         >
-                                            <option value="YYYY-MM-DD">YYYY-MM-DD (2026-10-29)</option>
-                                            <option value="DD/MM/YYYY">DD/MM/YYYY (29/10/2026)</option>
-                                            <option value="MM/DD/YYYY">MM/DD/YYYY (10/29/2026)</option>
-                                            <option value="DD-MM-YYYY">DD-MM-YYYY (29-10-2026)</option>
+                                            <option value="YYYY-MM-DD">
+                                                YYYY-MM-DD (2026-10-29)
+                                            </option>
+                                            <option value="DD/MM/YYYY">
+                                                DD/MM/YYYY (29/10/2026)
+                                            </option>
+                                            <option value="MM/DD/YYYY">
+                                                MM/DD/YYYY (10/29/2026)
+                                            </option>
+                                            <option value="DD-MM-YYYY">
+                                                DD-MM-YYYY (29-10-2026)
+                                            </option>
                                         </select>
                                         <p className="mt-1.5 text-xs text-muted-foreground">
-                                            Format used for table columns and activity logs.
+                                            Format used for table columns and
+                                            activity logs.
                                         </p>
                                     </div>
 
@@ -890,15 +1114,29 @@ export default function Index({
                                             Time Format
                                         </label>
                                         <select
-                                            value={languageForm.data.time_format}
-                                            onChange={(e) => languageForm.setData('time_format', e.target.value as '12h' | '24h')}
-                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                            value={
+                                                languageForm.data.time_format
+                                            }
+                                            onChange={(e) =>
+                                                languageForm.setData(
+                                                    'time_format',
+                                                    e.target.value as
+                                                        | '12h'
+                                                        | '24h',
+                                                )
+                                            }
+                                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                         >
-                                            <option value="24h">24-Hour (14:30:00)</option>
-                                            <option value="12h">12-Hour (02:30:00 PM)</option>
+                                            <option value="24h">
+                                                24-Hour (14:30:00)
+                                            </option>
+                                            <option value="12h">
+                                                12-Hour (02:30:00 PM)
+                                            </option>
                                         </select>
                                         <p className="mt-1.5 text-xs text-muted-foreground">
-                                            Format for clock representations and logs.
+                                            Format for clock representations and
+                                            logs.
                                         </p>
                                     </div>
                                 </div>
@@ -909,29 +1147,32 @@ export default function Index({
                                 <button
                                     type="submit"
                                     disabled={languageForm.processing}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 shadow-xs disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
                                 >
                                     <Languages className="h-4 w-4" />
-                                    {languageForm.processing ? 'Saving...' : 'Save Localization Settings'}
+                                    {languageForm.processing
+                                        ? 'Saving...'
+                                        : 'Save Localization Settings'}
                                 </button>
                             </div>
                         </form>
                     </div>
                 )}
-
             </div>
 
             {/* ADD / EDIT IP MODAL DIALOG */}
             {isIpModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-                    <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
-                        <div className="flex items-center justify-between pb-4 border-b border-border">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+                    <div className="relative w-full max-w-lg animate-in rounded-2xl border border-border bg-card p-6 shadow-xl duration-200 zoom-in-95 fade-in">
+                        <div className="flex items-center justify-between border-b border-border pb-4">
                             <div className="flex items-center gap-2.5">
                                 <div className="rounded-lg bg-primary/10 p-2 text-primary">
                                     <ShieldCheck className="h-5 w-5" />
                                 </div>
                                 <h3 className="text-base font-semibold text-foreground">
-                                    {editingIp ? 'Edit Whitelisted IP' : 'Whitelist New IP Address'}
+                                    {editingIp
+                                        ? 'Edit Whitelisted IP'
+                                        : 'Whitelist New IP Address'}
                                 </h3>
                             </div>
                             <button
@@ -943,18 +1184,27 @@ export default function Index({
                             </button>
                         </div>
 
-                        <form onSubmit={handleIpFormSubmit} className="mt-5 space-y-4">
+                        <form
+                            onSubmit={handleIpFormSubmit}
+                            className="mt-5 space-y-4"
+                        >
                             {/* IP Address Field */}
                             <div>
                                 <label className="block text-sm font-medium text-foreground">
-                                    IP Address or CIDR Block <span className="text-destructive">*</span>
+                                    IP Address or CIDR Block{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     placeholder="e.g. 192.168.1.1 or 10.0.0.0/24"
                                     value={ipForm.data.ip_address}
-                                    onChange={(e) => ipForm.setData('ip_address', e.target.value)}
-                                    className={`mt-1.5 w-full rounded-lg border bg-background px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 ${
+                                    onChange={(e) =>
+                                        ipForm.setData(
+                                            'ip_address',
+                                            e.target.value,
+                                        )
+                                    }
+                                    className={`mt-1.5 w-full rounded-lg border bg-background px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:outline-hidden ${
                                         ipForm.errors.ip_address
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-ring focus:ring-ring'
@@ -967,21 +1217,25 @@ export default function Index({
                                     </p>
                                 )}
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                    Supports single IPv4/IPv6 addresses or CIDR subnet notation.
+                                    Supports single IPv4/IPv6 addresses or CIDR
+                                    subnet notation.
                                 </p>
                             </div>
 
                             {/* Label Field */}
                             <div>
                                 <label className="block text-sm font-medium text-foreground">
-                                    Label / Identifier <span className="text-destructive">*</span>
+                                    Label / Identifier{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     placeholder="e.g. Headquarters Office, VPN Gateway"
                                     value={ipForm.data.label}
-                                    onChange={(e) => ipForm.setData('label', e.target.value)}
-                                    className={`mt-1.5 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 ${
+                                    onChange={(e) =>
+                                        ipForm.setData('label', e.target.value)
+                                    }
+                                    className={`mt-1.5 w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:outline-hidden ${
                                         ipForm.errors.label
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-ring focus:ring-ring'
@@ -1004,8 +1258,13 @@ export default function Index({
                                     rows={2}
                                     placeholder="Optional notes regarding team ownership or firewall rules..."
                                     value={ipForm.data.description}
-                                    onChange={(e) => ipForm.setData('description', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-hidden focus:ring-1 focus:ring-ring"
+                                    onChange={(e) =>
+                                        ipForm.setData(
+                                            'description',
+                                            e.target.value,
+                                        )
+                                    }
+                                    className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-1 focus:ring-ring focus:outline-hidden"
                                 />
                             </div>
 
@@ -1015,16 +1274,24 @@ export default function Index({
                                     type="checkbox"
                                     id="is_active_toggle"
                                     checked={ipForm.data.is_active}
-                                    onChange={(e) => ipForm.setData('is_active', e.target.checked)}
+                                    onChange={(e) =>
+                                        ipForm.setData(
+                                            'is_active',
+                                            e.target.checked,
+                                        )
+                                    }
                                     className="h-4 w-4 rounded border-input text-primary focus:ring-ring"
                                 />
-                                <label htmlFor="is_active_toggle" className="text-sm font-medium text-foreground cursor-pointer">
+                                <label
+                                    htmlFor="is_active_toggle"
+                                    className="cursor-pointer text-sm font-medium text-foreground"
+                                >
                                     Enable this IP address immediately
                                 </label>
                             </div>
 
                             {/* Modal Action Buttons */}
-                            <div className="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-border">
+                            <div className="mt-6 flex items-center justify-end gap-3 border-t border-border pt-4">
                                 <button
                                     type="button"
                                     onClick={handleCloseIpModal}
@@ -1035,13 +1302,13 @@ export default function Index({
                                 <button
                                     type="submit"
                                     disabled={ipForm.processing}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 shadow-xs disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
                                 >
                                     {ipForm.processing
                                         ? 'Saving...'
                                         : editingIp
-                                        ? 'Update Whitelist'
-                                        : 'Add to Whitelist'}
+                                          ? 'Update Whitelist'
+                                          : 'Add to Whitelist'}
                                 </button>
                             </div>
                         </form>

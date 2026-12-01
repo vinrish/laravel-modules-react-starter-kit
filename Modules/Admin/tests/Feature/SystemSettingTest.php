@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Admin\Tests\Feature;
 
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -79,7 +81,7 @@ test('visiting /settings redirects authenticated admin to /admin/settings', func
 test('admin can view system settings index with settings, ips, and options', function (): void {
     $this->withoutVite();
 
-    WhitelistedIp::create([
+    WhitelistedIp::query()->create([
         'ip_address' => '192.168.1.50',
         'label' => 'Primary Gateway',
         'is_active' => true,
@@ -148,6 +150,7 @@ test('system settings no longer accepts website content changes', function (): v
     ]);
 
     $response->assertRedirect();
+
     expect(SystemSetting::get('site_name'))->toBe('CampusFlow');
 });
 
@@ -335,8 +338,7 @@ test('additional website section groups are optional for existing website conten
         ->assertSessionHasNoErrors();
 
     $savedPages = SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY);
-    expect($savedPages[0])->not->toHaveKey('additional_section_groups');
-    expect($savedPages[0])->not->toHaveKey('sections_theme');
+    expect($savedPages[0])->not->toHaveKey('additional_section_groups')->not->toHaveKey('sections_theme');
 
     $this->withoutVite();
     config(['inertia.ssr.enabled' => false]);
@@ -666,7 +668,7 @@ test('it validates and rejects invalid IP address formats', function (): void {
 });
 
 test('admin can update a whitelisted IP entry', function (): void {
-    $ip = WhitelistedIp::create([
+    $ip = WhitelistedIp::query()->create([
         'ip_address' => '172.16.0.1',
         'label' => 'Old Label',
         'is_active' => true,
@@ -689,7 +691,7 @@ test('admin can update a whitelisted IP entry', function (): void {
 });
 
 test('admin can toggle active status of whitelisted IP', function (): void {
-    $ip = WhitelistedIp::create([
+    $ip = WhitelistedIp::query()->create([
         'ip_address' => '192.168.1.99',
         'label' => 'Test IP',
         'is_active' => true,
@@ -698,6 +700,7 @@ test('admin can toggle active status of whitelisted IP', function (): void {
     $response = $this->actingAs($this->admin)->patch(route('admin.settings.ips.toggle', $ip));
 
     $response->assertRedirect();
+
     $ip->refresh();
     expect($ip->is_active)->toBeFalse();
 
@@ -707,7 +710,7 @@ test('admin can toggle active status of whitelisted IP', function (): void {
 });
 
 test('admin can delete a whitelisted IP address', function (): void {
-    $ip = WhitelistedIp::create([
+    $ip = WhitelistedIp::query()->create([
         'ip_address' => '192.168.1.88',
         'label' => 'Temporary IP',
         'is_active' => true,
@@ -727,11 +730,12 @@ test('admin can toggle global IP whitelist enforcement', function (): void {
     ]);
 
     $response->assertRedirect();
+
     expect(SystemSetting::get('ip_whitelist_enabled'))->toBeTrue();
 });
 
 test('IP whitelist middleware allows authorized IPs and denies unauthorized IPs when active', function (): void {
-    Route::middleware(['web', 'ip.whitelist'])->get('/_test-ip-protected', fn () => response('Protected Area'));
+    Route::middleware(['web', 'ip.whitelist'])->get('/_test-ip-protected', fn (): ResponseFactory|Response => response('Protected Area'));
 
     // 1. When whitelist is disabled, any IP is permitted
     SystemSetting::set('ip_whitelist_enabled', false);
@@ -742,13 +746,13 @@ test('IP whitelist middleware allows authorized IPs and denies unauthorized IPs 
     SystemSetting::set('ip_whitelist_enabled', true);
 
     // Whitelist a specific IP and subnet
-    WhitelistedIp::create([
+    WhitelistedIp::query()->create([
         'ip_address' => '203.0.113.50',
         'label' => 'Authorized IP',
         'is_active' => true,
     ]);
 
-    WhitelistedIp::create([
+    WhitelistedIp::query()->create([
         'ip_address' => '198.51.100.0/24',
         'label' => 'Authorized Subnet',
         'is_active' => true,

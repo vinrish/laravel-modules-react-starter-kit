@@ -5,7 +5,13 @@ export interface WebsiteSection {
     image_alt?: string | null;
 }
 
-export type WebsiteSectionTheme = 'default' | 'primary' | 'ocean' | 'forest' | 'violet' | 'sunset';
+export type WebsiteSectionTheme =
+    | 'default'
+    | 'primary'
+    | 'ocean'
+    | 'forest'
+    | 'violet'
+    | 'sunset';
 
 export interface WebsiteSectionGroup {
     heading: string;

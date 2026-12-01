@@ -24,7 +24,10 @@ export default function NavFooter() {
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary">
                     {user.avatar_url || user.avatar ? (
                         <img
-                            src={user.avatar_url || (user.avatar ? `/storage/${user.avatar}` : '')}
+                            src={
+                                user.avatar_url ||
+                                (user.avatar ? `/storage/${user.avatar}` : '')
+                            }
                             alt={user.name}
                             className="h-full w-full object-cover"
                         />
@@ -47,7 +50,7 @@ export default function NavFooter() {
             <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
             >
                 <LogOut className="h-4 w-4 shrink-0" />
                 <span>Sign out</span>

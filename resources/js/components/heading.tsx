@@ -17,12 +17,19 @@ export default function Heading({
     breadcrumbs,
     className = '',
 }: HeadingProps) {
-    if (!title && !subtitle && !action && (!breadcrumbs || breadcrumbs.length === 0)) {
+    if (
+        !title &&
+        !subtitle &&
+        !action &&
+        (!breadcrumbs || breadcrumbs.length === 0)
+    ) {
         return null;
     }
 
     return (
-        <div className={`flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
+        <div
+            className={`flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${className}`}
+        >
             <div>
                 {breadcrumbs && breadcrumbs.length > 0 && (
                     <Breadcrumbs breadcrumbs={breadcrumbs} className="mb-1" />

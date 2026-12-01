@@ -50,6 +50,14 @@ final class User extends Authenticatable implements MustVerifyEmail
     protected string $guard_name = 'web';
 
     /**
+     * Create a new factory instance for the model.
+     */
+    public static function newFactory(): UserFactory
+    {
+        return UserFactory::new();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -69,14 +77,6 @@ final class User extends Authenticatable implements MustVerifyEmail
             ->logOnly(['name', 'email', 'avatar', 'email_verified_at', 'is_active'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
-    }
-
-    /**
-     * Create a new factory instance for the model.
-     */
-    protected static function newFactory(): UserFactory
-    {
-        return UserFactory::new();
     }
 
     /**

@@ -36,7 +36,7 @@ final readonly class UserService
             ->when($role, function (Builder $query, string $role): void {
                 $query->role($role);
             })
-            ->when($status !== null && $status !== '' && $status !== 'all', function (Builder $query) use ($status): void {
+            ->when(! in_array($status, [null, '', 'all'], true), function (Builder $query) use ($status): void {
                 if ($status === 'active') {
                     $query->where('is_active', true);
                 } elseif ($status === 'inactive') {

@@ -6,7 +6,10 @@ interface BreadcrumbsProps {
     className?: string;
 }
 
-export default function Breadcrumbs({ breadcrumbs, className = '' }: BreadcrumbsProps) {
+export default function Breadcrumbs({
+    breadcrumbs,
+    className = '',
+}: BreadcrumbsProps) {
     if (!breadcrumbs || breadcrumbs.length === 0) {
         return null;
     }

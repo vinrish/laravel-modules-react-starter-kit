@@ -12,7 +12,6 @@ import {
     CheckCircle,
     XCircle,
     Power,
-    UserCheck,
 } from 'lucide-react';
 
 interface ShowProps {
@@ -22,7 +21,11 @@ interface ShowProps {
 export default function Show({ user }: ShowProps) {
     const handleToggleStatus = () => {
         const actionText = user.is_active ? 'deactivate' : 'activate';
-        if (window.confirm(`Are you sure you want to ${actionText} ${user.name}?`)) {
+        if (
+            window.confirm(
+                `Are you sure you want to ${actionText} ${user.name}?`,
+            )
+        ) {
             const url = user.is_active
                 ? `/admin/users/${user.id}/deactivate`
                 : `/admin/users/${user.id}/activate`;
@@ -34,7 +37,7 @@ export default function Show({ user }: ShowProps) {
     const handleDelete = () => {
         if (
             window.confirm(
-                `Are you sure you want to delete ${user.name}? This action cannot be undone.`
+                `Are you sure you want to delete ${user.name}? This action cannot be undone.`,
             )
         ) {
             router.delete(`/admin/users/${user.id}`);
@@ -63,7 +66,7 @@ export default function Show({ user }: ShowProps) {
     ];
     // Deduplicate permissions by name
     const uniquePermissions = Array.from(
-        new Map(allPermissions.map((p) => [p.name, p])).values()
+        new Map(allPermissions.map((p) => [p.name, p])).values(),
     );
 
     return (
@@ -94,7 +97,9 @@ export default function Show({ user }: ShowProps) {
                         }`}
                     >
                         <Power className="h-4 w-4" />
-                        <span>{user.is_active ? 'Deactivate' : 'Activate'}</span>
+                        <span>
+                            {user.is_active ? 'Deactivate' : 'Activate'}
+                        </span>
                     </button>
                     <Link
                         href={`/admin/users/${user.id}/edit`}
@@ -156,7 +161,10 @@ export default function Show({ user }: ShowProps) {
                                     </span>
                                     <span className="flex items-center gap-1">
                                         <Calendar className="h-3.5 w-3.5" />
-                                        Joined {new Date(user.created_at).toLocaleDateString()}
+                                        Joined{' '}
+                                        {new Date(
+                                            user.created_at,
+                                        ).toLocaleDateString()}
                                     </span>
                                 </div>
                             </div>
@@ -168,7 +176,7 @@ export default function Show({ user }: ShowProps) {
                                     <span
                                         key={r.id || r.name}
                                         className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold capitalize ${getRoleBadgeClass(
-                                            r.name
+                                            r.name,
                                         )}`}
                                     >
                                         {r.name}
@@ -194,7 +202,8 @@ export default function Show({ user }: ShowProps) {
                             </h3>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Roles determine the overall level of access and administrative duties for this user.
+                            Roles determine the overall level of access and
+                            administrative duties for this user.
                         </p>
 
                         <div className="space-y-2">
@@ -205,7 +214,7 @@ export default function Show({ user }: ShowProps) {
                                         className="flex items-center justify-between rounded-lg border border-border bg-muted/20 p-3"
                                     >
                                         <div>
-                                            <p className="text-sm font-medium capitalize text-foreground">
+                                            <p className="text-sm font-medium text-foreground capitalize">
                                                 {r.name}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
@@ -214,7 +223,7 @@ export default function Show({ user }: ShowProps) {
                                         </div>
                                         <span
                                             className={`rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${getRoleBadgeClass(
-                                                r.name
+                                                r.name,
                                             )}`}
                                         >
                                             {r.name}
@@ -223,7 +232,8 @@ export default function Show({ user }: ShowProps) {
                                 ))
                             ) : (
                                 <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                                    No roles have been assigned to this user yet.
+                                    No roles have been assigned to this user
+                                    yet.
                                 </div>
                             )}
                         </div>
@@ -238,7 +248,8 @@ export default function Show({ user }: ShowProps) {
                             </h3>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            All permissions granted to this user directly or through assigned roles.
+                            All permissions granted to this user directly or
+                            through assigned roles.
                         </p>
 
                         {uniquePermissions.length > 0 ? (
@@ -254,7 +265,8 @@ export default function Show({ user }: ShowProps) {
                             </div>
                         ) : (
                             <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                                No direct or inherited permissions associated with this account.
+                                No direct or inherited permissions associated
+                                with this account.
                             </div>
                         )}
                     </div>
@@ -267,15 +279,25 @@ export default function Show({ user }: ShowProps) {
                     </h3>
                     <div className="mt-4 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
                         <div className="rounded-lg border border-border bg-muted/20 p-3">
-                            <p className="text-muted-foreground">User ID (UUID)</p>
-                            <p className="mt-1 font-mono text-foreground">{user.id}</p>
+                            <p className="text-muted-foreground">
+                                User ID (UUID)
+                            </p>
+                            <p className="mt-1 font-mono text-foreground">
+                                {user.id}
+                            </p>
                         </div>
                         <div className="rounded-lg border border-border bg-muted/20 p-3">
-                            <p className="text-muted-foreground">Email Verification</p>
+                            <p className="text-muted-foreground">
+                                Email Verification
+                            </p>
                             <p className="mt-1 font-semibold text-foreground">
                                 {user.email_verified_at ? (
                                     <span className="text-emerald-600 dark:text-emerald-400">
-                                        Verified ({new Date(user.email_verified_at).toLocaleDateString()})
+                                        Verified (
+                                        {new Date(
+                                            user.email_verified_at,
+                                        ).toLocaleDateString()}
+                                        )
                                     </span>
                                 ) : (
                                     <span className="text-amber-600 dark:text-amber-400">
@@ -291,7 +313,9 @@ export default function Show({ user }: ShowProps) {
                             </p>
                         </div>
                         <div className="rounded-lg border border-border bg-muted/20 p-3">
-                            <p className="text-muted-foreground">Last Updated</p>
+                            <p className="text-muted-foreground">
+                                Last Updated
+                            </p>
                             <p className="mt-1 text-foreground">
                                 {new Date(user.updated_at).toLocaleString()}
                             </p>

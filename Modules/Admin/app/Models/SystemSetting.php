@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Admin\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -19,8 +21,11 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['key', 'value', 'group', 'type'])]
+#[WithoutIncrementing]
 final class SystemSetting extends Model
 {
+    use HasFactory;
+    use HasFactory;
     use LogsActivity;
 
     /**
@@ -28,7 +33,7 @@ final class SystemSetting extends Model
      *
      * @var array<string, array{value: mixed, group: string, type: string}>
      */
-    public const DEFAULTS = [
+    public const array DEFAULTS = [
         'theme' => ['value' => 'system', 'group' => 'appearance', 'type' => 'string'],
         'theme_color' => ['value' => 'neutral', 'group' => 'appearance', 'type' => 'string'],
         'language' => ['value' => 'en', 'group' => 'localization', 'type' => 'string'],
@@ -56,14 +61,14 @@ final class SystemSetting extends Model
         'website_pages' => ['value' => [], 'group' => 'website', 'type' => 'json'],
     ];
 
-    public const WEBSITE_PAGES_KEY = 'website_pages';
+    public const string WEBSITE_PAGES_KEY = 'website_pages';
 
     /**
      * Settings that are safe to expose on public landing pages.
      *
      * @var array<int, string>
      */
-    public const LANDING_PAGE_KEYS = [
+    public const array LANDING_PAGE_KEYS = [
         'site_name',
         'site_tagline',
         'hero_eyebrow',
@@ -80,11 +85,6 @@ final class SystemSetting extends Model
         'contact_email',
         'contact_phone',
     ];
-
-    /**
-     * Indicates if the IDs are auto-incrementing.
-     */
-    public $incrementing = false;
 
     /**
      * The primary key associated with the table.
@@ -155,9 +155,7 @@ final class SystemSetting extends Model
 
         // Include any additional dynamic settings not in defaults
         foreach ($stored as $key => $item) {
-            if (! isset($result[$key])) {
-                $result[$key] = self::castValue($item->value, $item->type);
-            }
+            $result[$key] ??= self::castValue($item->value, $item->type);
         }
 
         return $result;

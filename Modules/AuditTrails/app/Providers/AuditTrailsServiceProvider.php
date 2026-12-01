@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\AuditTrails\Providers;
 
 use Nwidart\Modules\Support\ModuleServiceProvider;
-use Illuminate\Console\Scheduling\Schedule;
 
-class AuditTrailsServiceProvider extends ModuleServiceProvider
+final class AuditTrailsServiceProvider extends ModuleServiceProvider
 {
     /**
      * The name of the module.
@@ -36,8 +37,8 @@ class AuditTrailsServiceProvider extends ModuleServiceProvider
 
     /**
      * Define module schedules.
-     * 
-     * @param $schedule
+     *
+     * @param  $schedule
      */
     // protected function configureSchedules(Schedule $schedule): void
     // {

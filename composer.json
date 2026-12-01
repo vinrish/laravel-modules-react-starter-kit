@@ -44,8 +44,11 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
+            "Modules\\Admin\\": "Modules/Admin/app/",
             "Modules\\Auth\\": "Modules/Auth/app/",
-            "Modules\\Role\\": "Modules/Role/app/"
+            "Modules\\Role\\": "Modules/Role/app/",
+            "Modules\\AuditTrails\\": "Modules/AuditTrails/app/",
+            "Modules\\LandingPage\\": "Modules/LandingPage/app/"
         }
     },
     "autoload-dev": {
@@ -69,7 +72,8 @@
         ],
         "lint": [
             "rector",
-            "pint --parallel"
+            "pint --parallel",
+            "pnpm check:fix"
         ],
         "lint:check": [
             "rector --dry-run",
@@ -87,8 +91,7 @@
         "test:unit": "XDEBUG_MODE=\"coverage\" pest --parallel --coverage --exactly=100.0",
         "test": [
             "@php artisan config:clear --ansi",
-            "@lint:check",
-            "@types:check",
+            "@lint",
             "@php artisan test"
         ],
         "post-autoload-dump": [

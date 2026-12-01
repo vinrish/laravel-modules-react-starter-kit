@@ -1,7 +1,16 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type ThemeColor = 'neutral' | 'blue' | 'emerald' | 'violet' | 'rose' | 'amber' | string;
+export type ThemeColor =
+    | 'neutral'
+    | 'blue'
+    | 'emerald'
+    | 'violet'
+    | 'rose'
+    | 'amber';
 
-export function applyTheme(theme: ThemeMode = 'system', themeColor: ThemeColor = 'neutral'): void {
+export function applyTheme(
+    theme: ThemeMode = 'system',
+    themeColor: ThemeColor = 'neutral',
+): void {
     if (typeof window === 'undefined') {
         return;
     }
@@ -9,7 +18,8 @@ export function applyTheme(theme: ThemeMode = 'system', themeColor: ThemeColor =
     const root = document.documentElement;
     const isDark =
         theme === 'dark' ||
-        (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        (theme === 'system' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     if (isDark) {
         root.classList.add('dark');

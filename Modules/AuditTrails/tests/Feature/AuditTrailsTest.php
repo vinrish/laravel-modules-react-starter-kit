@@ -116,6 +116,7 @@ test('guests are redirected from an audit record', function (): void {
 test('non-admin users are forbidden from viewing an audit record', function (): void {
     $teacher = User::factory()->create(['email_verified_at' => now()]);
     $teacher->assignRole(RoleName::Teacher->value);
+
     $activity = Activity::query()->create([
         'description' => 'system event',
     ]);
@@ -215,7 +216,7 @@ test('system settings retain safe value diffs but redact values for unknown keys
 });
 
 test('whitelisted IP access timestamps do not create audit entries', function (): void {
-    $ip = WhitelistedIp::create([
+    $ip = WhitelistedIp::query()->create([
         'ip_address' => '192.0.2.10',
         'label' => 'Office',
         'is_active' => true,

@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
-import type { AdminUser, PaginatedData, Role, UserFilters, UserStats } from '../../types';
+import type {
+    AdminUser,
+    PaginatedData,
+    Role,
+    UserFilters,
+    UserStats,
+} from '../../types';
 import {
     Users,
     UserCheck,
@@ -10,7 +16,6 @@ import {
     Plus,
     Search,
     Filter,
-    MoreVertical,
     Eye,
     Edit3,
     Trash2,
@@ -30,14 +35,25 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
     const [search, setSearch] = useState(filters.search || '');
     const [selectedRole, setSelectedRole] = useState(filters.role || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
-    const [activeMenuId, setActiveMenuId] = useState<string | number | null>(null);
+    // const [activeMenuId, setActiveMenuId] = useState<string | number | null>(
+    //     null,
+    // );
 
-    const handleFilterChange = (newFilters: { search?: string; role?: string; status?: string }) => {
+    const handleFilterChange = (newFilters: {
+        search?: string;
+        role?: string;
+        status?: string;
+    }) => {
         const query: Record<string, string> = {};
 
-        const searchVal = newFilters.search !== undefined ? newFilters.search : search;
-        const roleVal = newFilters.role !== undefined ? newFilters.role : selectedRole;
-        const statusVal = newFilters.status !== undefined ? newFilters.status : selectedStatus;
+        const searchVal =
+            newFilters.search !== undefined ? newFilters.search : search;
+        const roleVal =
+            newFilters.role !== undefined ? newFilters.role : selectedRole;
+        const statusVal =
+            newFilters.status !== undefined
+                ? newFilters.status
+                : selectedStatus;
 
         if (searchVal) query.search = searchVal;
         if (roleVal && roleVal !== 'all') query.role = roleVal;
@@ -64,19 +80,31 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
     const handleToggleStatus = (user: AdminUser) => {
         const actionText = user.is_active ? 'deactivate' : 'activate';
-        if (window.confirm(`Are you sure you want to ${actionText} ${user.name}?`)) {
+        if (
+            window.confirm(
+                `Are you sure you want to ${actionText} ${user.name}?`,
+            )
+        ) {
             const url = user.is_active
                 ? `/admin/users/${user.id}/deactivate`
                 : `/admin/users/${user.id}/activate`;
 
-            router.patch(url, {}, {
-                preserveScroll: true,
-            });
+            router.patch(
+                url,
+                {},
+                {
+                    preserveScroll: true,
+                },
+            );
         }
     };
 
     const handleDeleteUser = (user: AdminUser) => {
-        if (window.confirm(`Are you sure you want to permanently delete ${user.name}? This action cannot be undone.`)) {
+        if (
+            window.confirm(
+                `Are you sure you want to permanently delete ${user.name}? This action cannot be undone.`,
+            )
+        ) {
             router.delete(`/admin/users/${user.id}`, {
                 preserveScroll: true,
             });
@@ -109,7 +137,7 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
             action={
                 <Link
                     href="/admin/users/create"
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:outline-hidden focus:ring-2 focus:ring-primary"
+                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden"
                 >
                     <Plus className="h-4 w-4" />
                     <span>Create User</span>
@@ -137,7 +165,7 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                     <div className="flex items-center justify-between rounded-xl border border-border bg-card p-5 shadow-xs">
                         <div>
-                            <p className="text-xs font-semibold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">
+                            <p className="text-xs font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
                                 Active Users
                             </p>
                             <p className="mt-1.5 text-2xl font-bold text-foreground">
@@ -165,7 +193,7 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                     <div className="flex items-center justify-between rounded-xl border border-border bg-card p-5 shadow-xs">
                         <div>
-                            <p className="text-xs font-semibold tracking-wider text-purple-600 dark:text-purple-400 uppercase">
+                            <p className="text-xs font-semibold tracking-wider text-purple-600 uppercase dark:text-purple-400">
                                 Administrators
                             </p>
                             <p className="mt-1.5 text-2xl font-bold text-foreground">
@@ -180,7 +208,10 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                 {/* Filters and Controls */}
                 <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
-                    <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <form
+                        onSubmit={handleSearchSubmit}
+                        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
                         <div className="relative flex-1">
                             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <input
@@ -188,7 +219,7 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search users by name or email..."
-                                className="w-full rounded-lg border border-input bg-background py-2 pr-4 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                className="w-full rounded-lg border border-input bg-background py-2 pr-4 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary focus:outline-hidden"
                             />
                         </div>
 
@@ -199,9 +230,11 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                     value={selectedRole}
                                     onChange={(e) => {
                                         setSelectedRole(e.target.value);
-                                        handleFilterChange({ role: e.target.value });
+                                        handleFilterChange({
+                                            role: e.target.value,
+                                        });
                                     }}
-                                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary focus:outline-hidden"
                                 >
                                     <option value="">All Roles</option>
                                     {roles.map((role) => (
@@ -218,9 +251,11 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                     value={selectedStatus}
                                     onChange={(e) => {
                                         setSelectedStatus(e.target.value);
-                                        handleFilterChange({ status: e.target.value });
+                                        handleFilterChange({
+                                            status: e.target.value,
+                                        });
                                     }}
-                                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                    className="rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary focus:outline-hidden"
                                 >
                                     <option value="">All Statuses</option>
                                     <option value="active">Active</option>
@@ -236,7 +271,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                 <span>Filter</span>
                             </button>
 
-                            {(filters.search || filters.role || filters.status) && (
+                            {(filters.search ||
+                                filters.role ||
+                                filters.status) && (
                                 <button
                                     type="button"
                                     onClick={handleResetFilters}
@@ -260,7 +297,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                     <th className="px-6 py-3.5">Roles</th>
                                     <th className="px-6 py-3.5">Status</th>
                                     <th className="px-6 py-3.5">Joined</th>
-                                    <th className="px-6 py-3.5 text-right">Actions</th>
+                                    <th className="px-6 py-3.5 text-right">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -273,7 +312,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-3">
                                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                                                        {user.name.charAt(0).toUpperCase()}
+                                                        {user.name
+                                                            .charAt(0)
+                                                            .toUpperCase()}
                                                     </div>
                                                     <div className="min-w-0">
                                                         <Link
@@ -291,12 +332,16 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-wrap gap-1.5">
-                                                    {user.roles && user.roles.length > 0 ? (
+                                                    {user.roles &&
+                                                    user.roles.length > 0 ? (
                                                         user.roles.map((r) => (
                                                             <span
-                                                                key={r.id || r.name}
-                                                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${getRoleBadgeClass(
+                                                                key={
+                                                                    r.id ||
                                                                     r.name
+                                                                }
+                                                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${getRoleBadgeClass(
+                                                                    r.name,
                                                                 )}`}
                                                             >
                                                                 {r.name}
@@ -313,7 +358,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                             <td className="px-6 py-4">
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleToggleStatus(user)}
+                                                    onClick={() =>
+                                                        handleToggleStatus(user)
+                                                    }
                                                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-80 ${
                                                         user.is_active
                                                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
@@ -329,18 +376,25 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                     ) : (
                                                         <>
                                                             <XCircle className="h-3.5 w-3.5" />
-                                                            <span>Inactive</span>
+                                                            <span>
+                                                                Inactive
+                                                            </span>
                                                         </>
                                                     )}
                                                 </button>
                                             </td>
 
-                                            <td className="px-6 py-4 text-xs text-muted-foreground whitespace-nowrap">
-                                                {new Date(user.created_at).toLocaleDateString(undefined, {
-                                                    year: 'numeric',
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                })}
+                                            <td className="px-6 py-4 text-xs whitespace-nowrap text-muted-foreground">
+                                                {new Date(
+                                                    user.created_at,
+                                                ).toLocaleDateString(
+                                                    undefined,
+                                                    {
+                                                        year: 'numeric',
+                                                        month: 'short',
+                                                        day: 'numeric',
+                                                    },
+                                                )}
                                             </td>
 
                                             <td className="px-6 py-4 text-right">
@@ -363,7 +417,11 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleDeleteUser(user)}
+                                                        onClick={() =>
+                                                            handleDeleteUser(
+                                                                user,
+                                                            )
+                                                        }
                                                         className="rounded-md p-1.5 text-destructive transition-colors hover:bg-destructive/10"
                                                         title="Delete user"
                                                     >
@@ -375,7 +433,10 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
+                                        <td
+                                            colSpan={5}
+                                            className="px-6 py-12 text-center text-muted-foreground"
+                                        >
                                             <div className="mx-auto flex max-w-sm flex-col items-center justify-center">
                                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                                                     <Users className="h-6 w-6 text-muted-foreground" />
@@ -384,7 +445,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                     No users found
                                                 </h3>
                                                 <p className="mt-1 text-sm text-muted-foreground">
-                                                    {filters.search || filters.role || filters.status
+                                                    {filters.search ||
+                                                    filters.role ||
+                                                    filters.status
                                                         ? 'Try adjusting your search or filters to find what you are looking for.'
                                                         : 'Get started by creating your first system user.'}
                                                 </p>
@@ -407,9 +470,19 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                     {users.links && users.links.length > 3 && (
                         <div className="flex items-center justify-between border-t border-border bg-muted/20 px-6 py-4">
                             <p className="text-xs text-muted-foreground">
-                                Showing <span className="font-semibold text-foreground">{users.from || 0}</span> to{' '}
-                                <span className="font-semibold text-foreground">{users.to || 0}</span> of{' '}
-                                <span className="font-semibold text-foreground">{users.total}</span> users
+                                Showing{' '}
+                                <span className="font-semibold text-foreground">
+                                    {users.from || 0}
+                                </span>{' '}
+                                to{' '}
+                                <span className="font-semibold text-foreground">
+                                    {users.to || 0}
+                                </span>{' '}
+                                of{' '}
+                                <span className="font-semibold text-foreground">
+                                    {users.total}
+                                </span>{' '}
+                                users
                             </p>
                             <div className="flex items-center gap-1">
                                 {users.links.map((link, idx) => {
@@ -418,7 +491,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                             <span
                                                 key={idx}
                                                 className="rounded-md px-3 py-1.5 text-xs text-muted-foreground opacity-50"
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                                dangerouslySetInnerHTML={{
+                                                    __html: link.label,
+                                                }}
                                             />
                                         );
                                     }
@@ -432,7 +507,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                     ? 'bg-primary text-primary-foreground'
                                                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                                             }`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            dangerouslySetInnerHTML={{
+                                                __html: link.label,
+                                            }}
                                         />
                                     );
                                 })}

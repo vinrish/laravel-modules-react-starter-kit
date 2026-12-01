@@ -26,7 +26,7 @@ it('renders each public information page', function (string $path, string $compo
     $this->get($path)
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('PublicSite/Page')
+            ->component('LandingPage/Page')
             ->where('website.page.slug', $component)
         );
 })->with([

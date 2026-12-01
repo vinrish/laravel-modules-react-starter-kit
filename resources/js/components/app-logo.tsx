@@ -6,7 +6,10 @@ interface AppLogoProps {
     className?: string;
 }
 
-export default function AppLogo({ name = 'School LMS', className = '' }: AppLogoProps) {
+export default function AppLogo({
+    name = 'School LMS',
+    className = '',
+}: AppLogoProps) {
     return (
         <Link
             href="/"

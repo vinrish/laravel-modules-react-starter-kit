@@ -254,7 +254,7 @@ it('deletes user account when valid password is provided', function (): void {
 
     $response->assertRedirect('/');
     $this->assertGuest();
-    expect(User::where('id', $user->id)->exists())->toBeFalse();
+    expect(User::query()->where('id', $user->id)->exists())->toBeFalse();
 });
 
 it('prevents account deletion when password is wrong', function (): void {
@@ -269,5 +269,5 @@ it('prevents account deletion when password is wrong', function (): void {
 
     $response->assertSessionHasErrors('password');
     $this->assertAuthenticatedAs($user);
-    expect(User::where('id', $user->id)->exists())->toBeTrue();
+    expect(User::query()->where('id', $user->id)->exists())->toBeTrue();
 });

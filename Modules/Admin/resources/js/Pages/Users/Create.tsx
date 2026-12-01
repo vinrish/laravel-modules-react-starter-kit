@@ -21,7 +21,7 @@ export default function Create({ roles }: CreateProps) {
         if (data.roles.includes(roleName)) {
             setData(
                 'roles',
-                data.roles.filter((r) => r !== roleName)
+                data.roles.filter((r) => r !== roleName),
             );
         } else {
             setData('roles', [...data.roles, roleName]);
@@ -65,7 +65,8 @@ export default function Create({ roles }: CreateProps) {
                             Account Information
                         </h3>
                         <p className="text-xs text-muted-foreground">
-                            Enter the basic identification and login details for this user.
+                            Enter the basic identification and login details for
+                            this user.
                         </p>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -75,23 +76,28 @@ export default function Create({ roles }: CreateProps) {
                                     htmlFor="name"
                                     className="text-xs font-medium text-foreground"
                                 >
-                                    Full Name <span className="text-destructive">*</span>
+                                    Full Name{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     id="name"
                                     type="text"
                                     value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('name', e.target.value)
+                                    }
                                     placeholder="e.g. Jane Doe"
                                     required
-                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                         errors.name
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-primary focus:ring-primary'
                                     }`}
                                 />
                                 {errors.name && (
-                                    <p className="text-xs text-destructive">{errors.name}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.name}
+                                    </p>
                                 )}
                             </div>
 
@@ -101,23 +107,28 @@ export default function Create({ roles }: CreateProps) {
                                     htmlFor="email"
                                     className="text-xs font-medium text-foreground"
                                 >
-                                    Email Address <span className="text-destructive">*</span>
+                                    Email Address{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     id="email"
                                     type="email"
                                     value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('email', e.target.value)
+                                    }
                                     placeholder="e.g. jane@example.com"
                                     required
-                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                         errors.email
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-primary focus:ring-primary'
                                     }`}
                                 />
                                 {errors.email && (
-                                    <p className="text-xs text-destructive">{errors.email}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.email}
+                                    </p>
                                 )}
                             </div>
                         </div>
@@ -129,23 +140,28 @@ export default function Create({ roles }: CreateProps) {
                                     htmlFor="password"
                                     className="text-xs font-medium text-foreground"
                                 >
-                                    Password <span className="text-destructive">*</span>
+                                    Password{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     id="password"
                                     type="password"
                                     value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
                                     placeholder="Minimum 8 characters"
                                     required
-                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                         errors.password
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-primary focus:ring-primary'
                                     }`}
                                 />
                                 {errors.password && (
-                                    <p className="text-xs text-destructive">{errors.password}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.password}
+                                    </p>
                                 )}
                             </div>
 
@@ -155,18 +171,22 @@ export default function Create({ roles }: CreateProps) {
                                     htmlFor="password_confirmation"
                                     className="text-xs font-medium text-foreground"
                                 >
-                                    Confirm Password <span className="text-destructive">*</span>
+                                    Confirm Password{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     id="password_confirmation"
                                     type="password"
                                     value={data.password_confirmation}
                                     onChange={(e) =>
-                                        setData('password_confirmation', e.target.value)
+                                        setData(
+                                            'password_confirmation',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="Repeat password"
                                     required
-                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                         errors.password_confirmation
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-primary focus:ring-primary'
@@ -192,12 +212,15 @@ export default function Create({ roles }: CreateProps) {
                             </h3>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Select one or more roles to define system permissions for this user.
+                            Select one or more roles to define system
+                            permissions for this user.
                         </p>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {roles.map((role) => {
-                                const isChecked = data.roles.includes(role.name);
+                                const isChecked = data.roles.includes(
+                                    role.name,
+                                );
                                 return (
                                     <label
                                         key={role.id}
@@ -211,11 +234,13 @@ export default function Create({ roles }: CreateProps) {
                                             <input
                                                 type="checkbox"
                                                 checked={isChecked}
-                                                onChange={() => handleRoleToggle(role.name)}
+                                                onChange={() =>
+                                                    handleRoleToggle(role.name)
+                                                }
                                                 className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
                                             />
                                             <div>
-                                                <p className="text-sm font-medium capitalize text-foreground">
+                                                <p className="text-sm font-medium text-foreground capitalize">
                                                     {role.name}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
@@ -223,13 +248,17 @@ export default function Create({ roles }: CreateProps) {
                                                 </p>
                                             </div>
                                         </div>
-                                        {isChecked && <Check className="h-4 w-4 text-primary" />}
+                                        {isChecked && (
+                                            <Check className="h-4 w-4 text-primary" />
+                                        )}
                                     </label>
                                 );
                             })}
                         </div>
                         {errors.roles && (
-                            <p className="text-xs text-destructive">{errors.roles}</p>
+                            <p className="text-xs text-destructive">
+                                {errors.roles}
+                            </p>
                         )}
                     </div>
 
@@ -244,7 +273,9 @@ export default function Create({ roles }: CreateProps) {
                             <input
                                 type="checkbox"
                                 checked={data.is_active}
-                                onChange={(e) => setData('is_active', e.target.checked)}
+                                onChange={(e) =>
+                                    setData('is_active', e.target.checked)
+                                }
                                 className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
                             />
                             <div>
@@ -252,7 +283,8 @@ export default function Create({ roles }: CreateProps) {
                                     Active Account
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    When active, the user will be able to log in and use system features immediately.
+                                    When active, the user will be able to log in
+                                    and use system features immediately.
                                 </p>
                             </div>
                         </label>
@@ -269,10 +301,12 @@ export default function Create({ roles }: CreateProps) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:outline-hidden focus:ring-2 focus:ring-primary disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden disabled:opacity-50"
                         >
                             <UserPlus className="h-4 w-4" />
-                            <span>{processing ? 'Creating...' : 'Create User'}</span>
+                            <span>
+                                {processing ? 'Creating...' : 'Create User'}
+                            </span>
                         </button>
                     </div>
                 </form>

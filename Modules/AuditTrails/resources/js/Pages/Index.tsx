@@ -1,5 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowUpRight, ClipboardList, Clock3, Filter, History, UserRound } from 'lucide-react';
+import {
+    ArrowUpRight,
+    ClipboardList,
+    Clock3,
+    Filter,
+    History,
+    UserRound,
+} from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 
@@ -54,15 +61,32 @@ const eventStyles: Record<string, string> = {
 };
 
 function displayValue(value: unknown): string {
-    if (value === null || value === '') {
+    if (value === null || value === undefined || value === '') {
         return 'Empty';
     }
 
     if (typeof value === 'object') {
-        return JSON.stringify(value) ?? String(value);
+        try {
+            return JSON.stringify(value) ?? 'Empty';
+        } catch {
+            return 'Unable to display value';
+        }
     }
 
-    return String(value);
+    if (
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        typeof value === 'bigint'
+    ) {
+        return String(value);
+    }
+
+    if (typeof value === 'symbol') {
+        return value.toString();
+    }
+
+    return 'Unable to display value';
 }
 
 function subjectName(subjectType: string | null): string {
@@ -73,7 +97,11 @@ function subjectName(subjectType: string | null): string {
     return subjectType.split('\\').at(-1) ?? subjectType;
 }
 
-function activityDetailsUrl(activityId: number, event: string, page: number): string {
+function activityDetailsUrl(
+    activityId: number,
+    event: string,
+    page: number,
+): string {
     const query = new URLSearchParams({ page: String(page) });
 
     if (event) {
@@ -83,15 +111,23 @@ function activityDetailsUrl(activityId: number, event: string, page: number): st
     return `/admin/audit-trails/${activityId}?${query.toString()}`;
 }
 
-function ActivityCard({ activity, detailsUrl }: { activity: AuditActivity; detailsUrl: string }) {
+function ActivityCard({
+    activity,
+    detailsUrl,
+}: {
+    activity: AuditActivity;
+    detailsUrl: string;
+}) {
     const oldValues = activity.attribute_changes.old ?? {};
     const newValues = activity.attribute_changes.attributes ?? {};
-    const changedKeys = [...new Set([...Object.keys(oldValues), ...Object.keys(newValues)])];
+    const changedKeys = [
+        ...new Set([...Object.keys(oldValues), ...Object.keys(newValues)]),
+    ];
     const event = activity.event ?? 'activity';
 
     return (
         <article className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs transition-shadow hover:shadow-sm dark:border-gray-800 dark:bg-[#161615]">
-            <div className="flex flex-col gap-4 border-b border-gray-100 p-5 dark:border-gray-800 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+            <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6 dark:border-gray-800">
                 <div className="flex min-w-0 items-start gap-4">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f9322c]/10 text-[#f9322c]">
                         <ClipboardList className="h-5 w-5" aria-hidden="true" />
@@ -109,19 +145,25 @@ function ActivityCard({ activity, detailsUrl }: { activity: AuditActivity; detai
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                             <span className="inline-flex items-center gap-1.5">
-                                <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-                                {activity.causer?.name ?? 'Deleted user or system action'}
+                                <UserRound
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                                {activity.causer?.name ??
+                                    'Deleted user or system action'}
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>
                                 {subjectName(activity.subject_type)}
-                                {activity.subject_id ? ` #${activity.subject_id}` : ''}
+                                {activity.subject_id
+                                    ? ` #${activity.subject_id}`
+                                    : ''}
                             </span>
                         </div>
                     </div>
                 </div>
                 <time
-                    className="inline-flex shrink-0 items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 sm:pt-1"
+                    className="inline-flex shrink-0 items-center gap-1.5 text-xs text-gray-500 sm:pt-1 dark:text-gray-400"
                     dateTime={activity.created_at ?? undefined}
                 >
                     <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -144,9 +186,9 @@ function ActivityCard({ activity, detailsUrl }: { activity: AuditActivity; detai
                             {changedKeys.map((key) => (
                                 <div
                                     key={key}
-                                    className="grid grid-cols-[minmax(5rem,0.7fr)_minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 rounded-xl bg-gray-50 px-3 py-3 text-xs dark:bg-gray-900/70 sm:grid-cols-[minmax(7rem,0.8fr)_minmax(0,1fr)_auto_minmax(0,1fr)]"
+                                    className="grid grid-cols-[minmax(5rem,0.7fr)_minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 rounded-xl bg-gray-50 px-3 py-3 text-xs sm:grid-cols-[minmax(7rem,0.8fr)_minmax(0,1fr)_auto_minmax(0,1fr)] dark:bg-gray-900/70"
                                 >
-                                    <dt className="break-words font-medium text-gray-700 dark:text-gray-300">
+                                    <dt className="font-medium break-words text-gray-700 dark:text-gray-300">
                                         {key.replaceAll('_', ' ')}
                                     </dt>
                                     <dd className="min-w-0 break-words text-gray-500 dark:text-gray-400">
@@ -154,10 +196,13 @@ function ActivityCard({ activity, detailsUrl }: { activity: AuditActivity; detai
                                             ? displayValue(oldValues[key])
                                             : 'Not set'}
                                     </dd>
-                                    <span className="pt-0.5 text-gray-300 dark:text-gray-600" aria-hidden="true">
+                                    <span
+                                        className="pt-0.5 text-gray-300 dark:text-gray-600"
+                                        aria-hidden="true"
+                                    >
                                         →
                                     </span>
-                                    <dd className="min-w-0 break-words font-medium text-gray-900 dark:text-gray-100">
+                                    <dd className="min-w-0 font-medium break-words text-gray-900 dark:text-gray-100">
                                         {key in newValues
                                             ? displayValue(newValues[key])
                                             : 'Removed'}
@@ -173,7 +218,7 @@ function ActivityCard({ activity, detailsUrl }: { activity: AuditActivity; detai
                 )}
             </div>
 
-            <div className="flex justify-end border-t border-gray-100 px-5 py-3 dark:border-gray-800 sm:px-6">
+            <div className="flex justify-end border-t border-gray-100 px-5 py-3 sm:px-6 dark:border-gray-800">
                 <Link
                     href={detailsUrl}
                     className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-[#d82a24] transition-colors hover:bg-[#f9322c]/10 dark:text-rose-300"
@@ -190,7 +235,12 @@ export default function Index({ activities, filters }: IndexProps) {
     const handleEventChange = (event: ChangeEvent<HTMLSelectElement>) => {
         router.get(
             '/admin/audit-trails',
-            { event: event.target.value === 'all' ? undefined : event.target.value },
+            {
+                event:
+                    event.target.value === 'all'
+                        ? undefined
+                        : event.target.value,
+            },
             { preserveScroll: true, replace: true },
         );
     };
@@ -204,23 +254,30 @@ export default function Index({ activities, filters }: IndexProps) {
             <Head title="Audit Trails" />
 
             <div className="space-y-6">
-                <section className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white via-white to-rose-50 p-5 shadow-xs dark:border-gray-800 dark:from-[#161615] dark:via-[#161615] dark:to-rose-950/20 sm:p-7">
+                <section className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white via-white to-rose-50 p-5 shadow-xs sm:p-7 dark:border-gray-800 dark:from-[#161615] dark:via-[#161615] dark:to-rose-950/20">
                     <div className="absolute -top-14 -right-10 h-48 w-48 rounded-full bg-[#f9322c]/5 blur-3xl" />
                     <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                         <div className="max-w-2xl space-y-3">
                             <div className="inline-flex items-center gap-2 rounded-full bg-[#f9322c]/10 px-3 py-1.5 text-xs font-semibold text-[#d82a24] dark:text-rose-300">
-                                <History className="h-3.5 w-3.5" aria-hidden="true" />
+                                <History
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
                                 Retained activity history
                             </div>
                             <p className="text-sm leading-6 text-gray-600 dark:text-gray-300">
-                                Every entry keeps its original before-and-after values for reference.
-                                History starts when audit logging is enabled; older changes are not
+                                Every entry keeps its original before-and-after
+                                values for reference. History starts when audit
+                                logging is enabled; older changes are not
                                 backfilled.
                             </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-3 rounded-xl border border-gray-200 bg-white/80 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/70">
                             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                                <ClipboardList
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
                             </div>
                             <div>
                                 <p className="text-xl leading-none font-bold text-gray-900 dark:text-white">
@@ -245,8 +302,11 @@ export default function Index({ activities, filters }: IndexProps) {
                                 : `Showing ${activities.data.length} of ${activities.total.toLocaleString()} events`}
                         </p>
                     </div>
-                    <label className="flex w-full items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-xs dark:border-gray-700 dark:bg-[#161615] dark:text-gray-300 sm:w-auto">
-                        <Filter className="h-4 w-4 text-gray-400" aria-hidden="true" />
+                    <label className="flex w-full items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-xs sm:w-auto dark:border-gray-700 dark:bg-[#161615] dark:text-gray-300">
+                        <Filter
+                            className="h-4 w-4 text-gray-400"
+                            aria-hidden="true"
+                        />
                         <span className="sr-only">Filter by event</span>
                         <select
                             value={filters.event || 'all'}
@@ -286,7 +346,8 @@ export default function Index({ activities, filters }: IndexProps) {
                             Nothing to show yet
                         </h3>
                         <p className="mx-auto mt-1 max-w-md text-sm text-gray-500 dark:text-gray-400">
-                            New account, settings, and IP allowlist changes will appear here as they happen.
+                            New account, settings, and IP allowlist changes will
+                            appear here as they happen.
                         </p>
                     </div>
                 )}
@@ -304,10 +365,13 @@ export default function Index({ activities, filters }: IndexProps) {
                                 Previous
                             </Link>
                         ) : (
-                            <span className="px-3 py-2 text-sm text-gray-400">Previous</span>
+                            <span className="px-3 py-2 text-sm text-gray-400">
+                                Previous
+                            </span>
                         )}
                         <span className="text-xs text-gray-500 dark:text-gray-400">
-                            Page {activities.current_page} of {activities.last_page}
+                            Page {activities.current_page} of{' '}
+                            {activities.last_page}
                         </span>
                         {activities.next_page_url ? (
                             <Link
@@ -317,7 +381,9 @@ export default function Index({ activities, filters }: IndexProps) {
                                 Next
                             </Link>
                         ) : (
-                            <span className="px-3 py-2 text-sm text-gray-400">Next</span>
+                            <span className="px-3 py-2 text-sm text-gray-400">
+                                Next
+                            </span>
                         )}
                     </nav>
                 )}

@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { NavGroup, NavItem } from '@/types';
-import { isValidElement, type ComponentType, type ReactNode } from 'react';
+import { isValidElement, type ComponentType } from 'react';
 import {
     SidebarGroup,
     SidebarGroupContent,
@@ -29,7 +29,9 @@ export default function NavMain({
             return (
                 <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center transition-colors ${
-                        isActive ? 'text-sidebar-primary-foreground' : 'text-muted-foreground'
+                        isActive
+                            ? 'text-sidebar-primary-foreground'
+                            : 'text-muted-foreground'
                     }`}
                 >
                     {icon}
@@ -41,7 +43,9 @@ export default function NavMain({
         return (
             <IconComponent
                 className={`h-4 w-4 shrink-0 transition-colors ${
-                    isActive ? 'text-sidebar-primary-foreground' : 'text-muted-foreground'
+                    isActive
+                        ? 'text-sidebar-primary-foreground'
+                        : 'text-muted-foreground'
                 }`}
             />
         );
@@ -85,9 +89,7 @@ export default function NavMain({
             {items && items.length > 0 && (
                 <SidebarGroup className="p-0">
                     <SidebarGroupContent>
-                        <SidebarMenu>
-                            {items.map(renderItem)}
-                        </SidebarMenu>
+                        <SidebarMenu>{items.map(renderItem)}</SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
             )}
@@ -96,7 +98,10 @@ export default function NavMain({
                 groups.map((group, groupIdx) => {
                     const heading = group.heading || group.title;
                     return (
-                        <SidebarGroup key={heading || `group-${groupIdx}`} className="p-0">
+                        <SidebarGroup
+                            key={heading || `group-${groupIdx}`}
+                            className="p-0"
+                        >
                             {heading && (
                                 <SidebarGroupLabel className="px-3">
                                     {heading}

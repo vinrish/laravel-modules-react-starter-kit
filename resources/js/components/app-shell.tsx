@@ -1,4 +1,9 @@
-import { createContext, useContext, useState, type PropsWithChildren } from 'react';
+import {
+    createContext,
+    useContext,
+    useState,
+    type PropsWithChildren,
+} from 'react';
 import { useAppearance } from '@/hooks/use-appearance';
 
 interface SidebarContextType {

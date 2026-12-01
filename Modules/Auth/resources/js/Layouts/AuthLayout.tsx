@@ -10,7 +10,7 @@ export default function AuthLayout({
     useAppearance();
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6 text-foreground selection:bg-primary selection:text-primary-foreground lg:p-8 transition-colors">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6 text-foreground transition-colors selection:bg-primary selection:text-primary-foreground lg:p-8">
             <div className="w-full max-w-md">
                 <div className="mb-6 flex flex-col items-center">
                     <Link

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\LandingPage\Providers;
 
-use Illuminate\Console\Scheduling\Schedule;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 final class LandingPageServiceProvider extends ModuleServiceProvider

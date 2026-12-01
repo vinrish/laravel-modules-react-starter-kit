@@ -15,7 +15,7 @@ final readonly class CreateUserAction
     public function handle(UserData $data): User
     {
         /** @var User $user */
-        $user = User::create([
+        $user = User::query()->create([
             'name' => $data->name,
             'email' => $data->email,
             'password' => $data->password ?? 'password',

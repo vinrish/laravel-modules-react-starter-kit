@@ -1,4 +1,4 @@
-import type { Auth, User } from './auth';
+import type { Auth } from './auth';
 import type { ComponentType, ReactNode } from 'react';
 
 export type * from './auth';

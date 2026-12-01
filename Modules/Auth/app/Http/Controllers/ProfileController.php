@@ -7,6 +7,7 @@ namespace Modules\Auth\Http\Controllers;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Auth\Actions\DeleteAvatarAction;
@@ -26,13 +27,13 @@ use Modules\Auth\Services\BrowserSessionService;
 final readonly class ProfileController
 {
     public function __construct(
-        private readonly BrowserSessionService $browserSessionService,
-        private readonly UpdateProfileInformationAction $updateProfileInformationAction,
-        private readonly UploadAvatarAction $uploadAvatarAction,
-        private readonly DeleteAvatarAction $deleteAvatarAction,
-        private readonly UpdateUserPasswordAction $updateUserPasswordAction,
-        private readonly LogoutOtherBrowserSessionsAction $logoutOtherBrowserSessionsAction,
-        private readonly DeleteUserAccountAction $deleteUserAccountAction,
+        private BrowserSessionService $browserSessionService,
+        private UpdateProfileInformationAction $updateProfileInformationAction,
+        private UploadAvatarAction $uploadAvatarAction,
+        private DeleteAvatarAction $deleteAvatarAction,
+        private UpdateUserPasswordAction $updateUserPasswordAction,
+        private LogoutOtherBrowserSessionsAction $logoutOtherBrowserSessionsAction,
+        private DeleteUserAccountAction $deleteUserAccountAction,
     ) {}
 
     /**
@@ -71,7 +72,7 @@ final readonly class ProfileController
         /** @var User $user */
         $user = $request->user();
 
-        /** @var \Illuminate\Http\UploadedFile $avatarFile */
+        /** @var UploadedFile $avatarFile */
         $avatarFile = $request->file('avatar');
 
         $this->uploadAvatarAction->execute($user, $avatarFile);

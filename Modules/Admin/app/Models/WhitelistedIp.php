@@ -6,6 +6,7 @@ namespace Modules\Admin\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -29,6 +30,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
 #[Fillable(['ip_address', 'label', 'description', 'is_active', 'last_accessed_at', 'created_by'])]
 final class WhitelistedIp extends Model
 {
+    use HasFactory;
     use HasUuids;
     use LogsActivity;
 

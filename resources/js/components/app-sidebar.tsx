@@ -30,28 +30,26 @@ export default function AppSidebar() {
     const isAdmin = user?.roles?.includes('admin') ?? false;
     const currentPath = url.split('?')[0].replace(/\/$/, '') || '/';
 
-    const mainItems: NavItem[] = [
-        ...(isAdmin
-            ? [
-                  {
-                      title: 'Admin Dashboard',
-                      href: '/admin/dashboard',
-                      icon: LayoutDashboard,
-                      isActive:
-                          currentPath === '/admin' ||
-                          currentPath === '/admin/dashboard' ||
-                          currentPath.startsWith('/admin/dashboard/'),
-                  },
-              ]
-            : [
-                  {
-                      title: 'Dashboard',
-                      href: '/',
-                      icon: LayoutDashboard,
-                      isActive: currentPath === '/',
-                  },
-              ]),
-    ];
+    const mainItems: NavItem[] = isAdmin
+        ? [
+              {
+                  title: 'Admin Dashboard',
+                  href: '/admin/dashboard',
+                  icon: LayoutDashboard,
+                  isActive:
+                      currentPath === '/admin' ||
+                      currentPath === '/admin/dashboard' ||
+                      currentPath.startsWith('/admin/dashboard/'),
+              },
+          ]
+        : [
+              {
+                  title: 'Dashboard',
+                  href: '/',
+                  icon: LayoutDashboard,
+                  isActive: currentPath === '/',
+              },
+          ];
 
     const navGroups: NavGroup[] = [
         {
@@ -108,24 +106,29 @@ export default function AppSidebar() {
                               title: 'Audit Trails',
                               href: '/admin/audit-trails',
                               icon: ClipboardList,
-                              isActive: currentPath.startsWith('/admin/audit-trails'),
+                              isActive: currentPath.startsWith(
+                                  '/admin/audit-trails',
+                              ),
                           },
                       ]
                     : []),
             ],
         },
         ...(isAdmin
-            ? [{
-                  heading: 'Website',
-                  items: [
-                      {
-                          title: 'Website editor',
-                          href: adminWebsiteIndex.url(),
-                          icon: Globe,
-                          isActive: currentPath.startsWith('/admin/website'),
-                      },
-                  ],
-              }]
+            ? [
+                  {
+                      heading: 'Website',
+                      items: [
+                          {
+                              title: 'Website editor',
+                              href: adminWebsiteIndex.url(),
+                              icon: Globe,
+                              isActive:
+                                  currentPath.startsWith('/admin/website'),
+                          },
+                      ],
+                  },
+              ]
             : []),
     ];
 
@@ -141,7 +144,7 @@ export default function AppSidebar() {
 
             {/* Sidebar Navigation */}
             <Sidebar
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col pt-16 transition-transform duration-200 ease-in-out lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:pt-0 lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col pt-16 transition-transform duration-200 ease-in-out lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 lg:pt-0 ${
                     isOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >

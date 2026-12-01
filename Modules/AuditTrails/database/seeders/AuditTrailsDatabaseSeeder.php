@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\AuditTrails\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
-class AuditTrailsDatabaseSeeder extends Seeder
+final class AuditTrailsDatabaseSeeder extends Seeder
 {
     /**
      * Run the database seeds.

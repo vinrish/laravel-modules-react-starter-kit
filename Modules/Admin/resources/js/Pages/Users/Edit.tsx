@@ -22,7 +22,7 @@ export default function Edit({ user, roles }: EditProps) {
         if (data.roles.includes(roleName)) {
             setData(
                 'roles',
-                data.roles.filter((r) => r !== roleName)
+                data.roles.filter((r) => r !== roleName),
             );
         } else {
             setData('roles', [...data.roles, roleName]);
@@ -36,7 +36,11 @@ export default function Edit({ user, roles }: EditProps) {
 
     const handleToggleStatus = () => {
         const actionText = user.is_active ? 'deactivate' : 'activate';
-        if (window.confirm(`Are you sure you want to ${actionText} ${user.name}?`)) {
+        if (
+            window.confirm(
+                `Are you sure you want to ${actionText} ${user.name}?`,
+            )
+        ) {
             const url = user.is_active
                 ? `/admin/users/${user.id}/deactivate`
                 : `/admin/users/${user.id}/activate`;
@@ -48,7 +52,7 @@ export default function Edit({ user, roles }: EditProps) {
     const handleDelete = () => {
         if (
             window.confirm(
-                `Are you sure you want to delete ${user.name}? This action cannot be undone.`
+                `Are you sure you want to delete ${user.name}? This action cannot be undone.`,
             )
         ) {
             router.delete(`/admin/users/${user.id}`);
@@ -108,23 +112,28 @@ export default function Edit({ user, roles }: EditProps) {
                                     htmlFor="name"
                                     className="text-xs font-medium text-foreground"
                                 >
-                                    Full Name <span className="text-destructive">*</span>
+                                    Full Name{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     id="name"
                                     type="text"
                                     value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('name', e.target.value)
+                                    }
                                     placeholder="Full Name"
                                     required
-                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                         errors.name
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-primary focus:ring-primary'
                                     }`}
                                 />
                                 {errors.name && (
-                                    <p className="text-xs text-destructive">{errors.name}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.name}
+                                    </p>
                                 )}
                             </div>
 
@@ -134,23 +143,28 @@ export default function Edit({ user, roles }: EditProps) {
                                     htmlFor="email"
                                     className="text-xs font-medium text-foreground"
                                 >
-                                    Email Address <span className="text-destructive">*</span>
+                                    Email Address{' '}
+                                    <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     id="email"
                                     type="email"
                                     value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('email', e.target.value)
+                                    }
                                     placeholder="Email Address"
                                     required
-                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                    className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                         errors.email
                                             ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                             : 'border-input focus:border-primary focus:ring-primary'
                                     }`}
                                 />
                                 {errors.email && (
-                                    <p className="text-xs text-destructive">{errors.email}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.email}
+                                    </p>
                                 )}
                             </div>
                         </div>
@@ -161,7 +175,8 @@ export default function Edit({ user, roles }: EditProps) {
                                 Change Password (Optional)
                             </p>
                             <p className="mt-0.5 text-xs text-muted-foreground">
-                                Leave blank to maintain the user's current password.
+                                Leave blank to maintain the user's current
+                                password.
                             </p>
 
                             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -176,16 +191,20 @@ export default function Edit({ user, roles }: EditProps) {
                                         id="password"
                                         type="password"
                                         value={data.password}
-                                        onChange={(e) => setData('password', e.target.value)}
+                                        onChange={(e) =>
+                                            setData('password', e.target.value)
+                                        }
                                         placeholder="Enter new password"
-                                        className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                        className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                             errors.password
                                                 ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                                 : 'border-input focus:border-primary focus:ring-primary'
                                         }`}
                                     />
                                     {errors.password && (
-                                        <p className="text-xs text-destructive">{errors.password}</p>
+                                        <p className="text-xs text-destructive">
+                                            {errors.password}
+                                        </p>
                                     )}
                                 </div>
 
@@ -201,10 +220,13 @@ export default function Edit({ user, roles }: EditProps) {
                                         type="password"
                                         value={data.password_confirmation}
                                         onChange={(e) =>
-                                            setData('password_confirmation', e.target.value)
+                                            setData(
+                                                'password_confirmation',
+                                                e.target.value,
+                                            )
                                         }
                                         placeholder="Repeat new password"
-                                        className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 ${
+                                        className={`w-full rounded-lg border bg-background px-3.5 py-2 text-sm text-foreground focus:ring-1 focus:outline-hidden ${
                                             errors.password_confirmation
                                                 ? 'border-destructive focus:border-destructive focus:ring-destructive'
                                                 : 'border-input focus:border-primary focus:ring-primary'
@@ -231,12 +253,15 @@ export default function Edit({ user, roles }: EditProps) {
                             </h3>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Select the roles assigned to this user to control permissions.
+                            Select the roles assigned to this user to control
+                            permissions.
                         </p>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {roles.map((role) => {
-                                const isChecked = data.roles.includes(role.name);
+                                const isChecked = data.roles.includes(
+                                    role.name,
+                                );
                                 return (
                                     <label
                                         key={role.id}
@@ -250,11 +275,13 @@ export default function Edit({ user, roles }: EditProps) {
                                             <input
                                                 type="checkbox"
                                                 checked={isChecked}
-                                                onChange={() => handleRoleToggle(role.name)}
+                                                onChange={() =>
+                                                    handleRoleToggle(role.name)
+                                                }
                                                 className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
                                             />
                                             <div>
-                                                <p className="text-sm font-medium capitalize text-foreground">
+                                                <p className="text-sm font-medium text-foreground capitalize">
                                                     {role.name}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
@@ -262,13 +289,17 @@ export default function Edit({ user, roles }: EditProps) {
                                                 </p>
                                             </div>
                                         </div>
-                                        {isChecked && <Check className="h-4 w-4 text-primary" />}
+                                        {isChecked && (
+                                            <Check className="h-4 w-4 text-primary" />
+                                        )}
                                     </label>
                                 );
                             })}
                         </div>
                         {errors.roles && (
-                            <p className="text-xs text-destructive">{errors.roles}</p>
+                            <p className="text-xs text-destructive">
+                                {errors.roles}
+                            </p>
                         )}
                     </div>
 
@@ -286,14 +317,20 @@ export default function Edit({ user, roles }: EditProps) {
                                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                             >
                                 <Power className="h-3.5 w-3.5" />
-                                <span>{user.is_active ? 'Quick Deactivate' : 'Quick Activate'}</span>
+                                <span>
+                                    {user.is_active
+                                        ? 'Quick Deactivate'
+                                        : 'Quick Activate'}
+                                </span>
                             </button>
                         </div>
                         <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4">
                             <input
                                 type="checkbox"
                                 checked={data.is_active}
-                                onChange={(e) => setData('is_active', e.target.checked)}
+                                onChange={(e) =>
+                                    setData('is_active', e.target.checked)
+                                }
                                 className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
                             />
                             <div>
@@ -301,7 +338,8 @@ export default function Edit({ user, roles }: EditProps) {
                                     Active Account
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    Active users are permitted to authenticate and access platform functions.
+                                    Active users are permitted to authenticate
+                                    and access platform functions.
                                 </p>
                             </div>
                         </label>
@@ -318,10 +356,12 @@ export default function Edit({ user, roles }: EditProps) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:outline-hidden focus:ring-2 focus:ring-primary disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden disabled:opacity-50"
                         >
                             <Save className="h-4 w-4" />
-                            <span>{processing ? 'Saving...' : 'Save Changes'}</span>
+                            <span>
+                                {processing ? 'Saving...' : 'Save Changes'}
+                            </span>
                         </button>
                     </div>
                 </form>
