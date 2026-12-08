@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import type { ComponentType } from 'react';
 import { useSidebar } from '@/components/app-shell';
 import NavMain from '@/components/nav-main';
 import NavFooter from '@/components/nav-footer';
@@ -18,17 +19,35 @@ import {
     ClipboardList,
     Globe,
     X,
+    Boxes,
+    Package,
+    BookOpen,
+    FileText,
+    Puzzle,
 } from 'lucide-react';
-import { index as adminWebsiteIndex } from '@/routes/admin/website';
+import { index as adminModulesIndex } from '@/routes/admin/modules';
 
 export default function AppSidebar() {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, module_navigation: moduleNavigation = [] } = usePage<SharedData>().props;
     const { url } = usePage();
     const { isOpen, setIsOpen } = useSidebar();
     const user = auth?.user;
 
     const isAdmin = user?.roles?.includes('admin') ?? false;
     const currentPath = url.split('?')[0].replace(/\/$/, '') || '/';
+    const moduleIcons: Record<string, ComponentType<{ className?: string }>> = {
+        BookOpen,
+        Boxes,
+        ClipboardList,
+        FileText,
+        Globe,
+        LayoutDashboard,
+        Package,
+        Puzzle,
+        Settings,
+        ShieldCheck,
+        Users,
+    };
 
     const mainItems: NavItem[] = isAdmin
         ? [
@@ -100,34 +119,32 @@ export default function AppSidebar() {
                         currentPath.startsWith('/settings') ||
                         currentPath.startsWith('/admin/settings'),
                 },
-                ...(isAdmin
-                    ? [
-                          {
-                              title: 'Audit Trails',
-                              href: '/admin/audit-trails',
-                              icon: ClipboardList,
-                              isActive: currentPath.startsWith(
-                                  '/admin/audit-trails',
-                              ),
-                          },
-                      ]
-                    : []),
             ],
         },
         ...(isAdmin
             ? [
                   {
-                      heading: 'Website',
+                      heading: 'Modules',
                       items: [
                           {
-                              title: 'Website editor',
-                              href: adminWebsiteIndex.url(),
-                              icon: Globe,
-                              isActive:
-                                  currentPath.startsWith('/admin/website'),
+                              title: 'Module manager',
+                              href: adminModulesIndex.url(),
+                              icon: Boxes,
+                              isActive: currentPath.startsWith('/admin/modules'),
                           },
                       ],
                   },
+                  ...moduleNavigation.map((group) => ({
+                      heading: group.heading,
+                      items: group.items.map((item) => ({
+                          title: item.title,
+                          href: item.href,
+                          icon: moduleIcons[item.icon] ?? Package,
+                          isActive:
+                              currentPath === item.href ||
+                              currentPath.startsWith(`${item.href}/`),
+                      })),
+                  })),
               ]
             : []),
     ];

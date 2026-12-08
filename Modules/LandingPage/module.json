@@ -7,5 +7,15 @@
     "providers": [
         "Modules\\LandingPage\\Providers\\LandingPageServiceProvider"
     ],
+    "admin_navigation": {
+        "heading": "Website",
+        "items": [
+            {
+                "title": "Website editor",
+                "href": "/admin/website",
+                "icon": "Globe"
+            }
+        ]
+    },
     "files": []
 }

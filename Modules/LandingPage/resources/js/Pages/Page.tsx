@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Mail, Phone } from 'lucide-react';
-import { getWebsiteSectionThemeStyles } from '@/lib/website-section-themes';
+import { getWebsiteSectionThemeStyles } from '../lib/website-section-themes';
 import WebsiteLayout from './WebsiteLayout';
-import type { PublicWebsiteData } from '@/types/website';
+import type { PublicWebsiteData } from '../types/website';
 
 interface PageProps {
     website: PublicWebsiteData;

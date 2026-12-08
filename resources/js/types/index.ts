@@ -25,6 +25,25 @@ export interface NavGroup {
     items: NavItem[];
 }
 
+export interface ModuleNavigationItem {
+    title: string;
+    href: string;
+    icon: string;
+}
+
+export interface ModuleNavigationGroup {
+    heading: string;
+    items: ModuleNavigationItem[];
+}
+
+export interface ManagedModule {
+    name: string;
+    description: string;
+    enabled: boolean;
+    protected: boolean;
+    navigation: ModuleNavigationGroup | null;
+}
+
 export interface FlashMessages {
     success?: string | null;
     error?: string | null;
@@ -43,6 +62,7 @@ export interface SharedData {
     auth: Auth;
     flash?: FlashMessages;
     settings?: SystemSettingsShared;
+    module_navigation?: ModuleNavigationGroup[];
     [key: string]: unknown;
 }
 

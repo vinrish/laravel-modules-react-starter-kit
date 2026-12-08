@@ -498,7 +498,7 @@ test('admin can save navigation pages and render their custom content', function
     $this->get('/pages/campus-life')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('PublicSite/Page')
+            ->component('LandingPage/Page', false)
             ->where('website.page.title', 'A day in the life of our campus.')
             ->where('website.navigation.2.label', 'Contact')
             ->where('website.navigation.3.label', 'Campus life')

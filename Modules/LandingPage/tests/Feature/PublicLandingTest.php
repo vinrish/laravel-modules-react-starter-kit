@@ -14,7 +14,7 @@ it('renders a public landing page with safe default content', function (): void 
     $this->get('/')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('PublicSite/Page')
+            ->component('LandingPage/Page', false)
             ->where('website.site_name', 'CampusFlow')
             ->where('website.page.title', 'Make room for what matters.')
             ->where('website.navigation.0.label', 'Home')
@@ -26,7 +26,7 @@ it('renders each public information page', function (string $path, string $compo
     $this->get($path)
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('LandingPage/Page')
+            ->component('LandingPage/Page', false)
             ->where('website.page.slug', $component)
         );
 })->with([

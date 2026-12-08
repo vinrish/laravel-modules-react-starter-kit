@@ -6,6 +6,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -28,6 +29,13 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    resolve: {
+        alias: {
+            '@landingpage': fileURLToPath(
+                new URL('./Modules/LandingPage/resources/js', import.meta.url),
+            ),
+        },
+    },
     server: {
         watch: {
             ignored: [

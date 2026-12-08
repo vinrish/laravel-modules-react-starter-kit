@@ -14,14 +14,14 @@ import { store as uploadWebsiteImage } from '@/routes/admin/website/images';
 import {
     getWebsiteSectionThemeStyles,
     WEBSITE_SECTION_THEME_OPTIONS,
-} from '@/lib/website-section-themes';
+} from '@landingpage/lib/website-section-themes';
 import type {
     WebsitePageContent,
     WebsiteSection,
     WebsiteSectionGroup,
     WebsiteSectionTheme,
     WebsiteSettingsData,
-} from '@/types/website';
+} from '@landingpage/types/website';
 
 interface IndexProps {
     website: WebsiteSettingsData;

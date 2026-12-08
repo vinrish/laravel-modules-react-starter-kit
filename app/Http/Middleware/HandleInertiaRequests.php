@@ -7,7 +7,9 @@ namespace App\Http\Middleware;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Modules\Admin\Models\SystemSetting;
+use Modules\Admin\Services\ModuleManager;
 use Modules\Auth\Models\User;
+use Modules\Role\Enums\RoleName;
 
 final class HandleInertiaRequests extends Middleware
 {
@@ -19,6 +21,8 @@ final class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(private readonly ModuleManager $moduleManager) {}
 
     /**
      * Determines the current asset version.
@@ -62,6 +66,9 @@ final class HandleInertiaRequests extends Middleware
                 'error' => fn (): mixed => $request->session()->get('error'),
                 'status' => fn (): mixed => $request->session()->get('status'),
             ],
+            'module_navigation' => fn (): array => $user?->hasRole(RoleName::Admin->value)
+                ? $this->moduleManager->adminNavigation()
+                : [],
             'settings' => rescue(fn (): array => [
                 'theme' => (string) SystemSetting::get('theme', 'system'),
                 'theme_color' => (string) SystemSetting::get('theme_color', 'neutral'),
