@@ -28,7 +28,8 @@ import {
 import { index as adminModulesIndex } from '@/routes/admin/modules';
 
 export default function AppSidebar() {
-    const { auth, module_navigation: moduleNavigation = [] } = usePage<SharedData>().props;
+    const { auth, module_navigation: moduleNavigation = [] } =
+        usePage<SharedData>().props;
     const { url } = usePage();
     const { isOpen, setIsOpen } = useSidebar();
     const user = auth?.user;
@@ -130,7 +131,8 @@ export default function AppSidebar() {
                               title: 'Module manager',
                               href: adminModulesIndex.url(),
                               icon: Boxes,
-                              isActive: currentPath.startsWith('/admin/modules'),
+                              isActive:
+                                  currentPath.startsWith('/admin/modules'),
                           },
                       ],
                   },

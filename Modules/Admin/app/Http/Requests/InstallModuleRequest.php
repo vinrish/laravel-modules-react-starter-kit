@@ -15,9 +15,4 @@ final class InstallModuleRequest extends FormRequest
             'module' => ['required', 'file', File::types(['zip'])->max('50mb'), 'extensions:zip'],
         ];
     }
-
-    public function authorize(): bool
-    {
-        return true;
-    }
 }

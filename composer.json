@@ -19,7 +19,6 @@
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {
-        "driftingly/rector-laravel": "^2.7.3",
         "fakerphp/faker": "^1.24.1",
         "larastan/larastan": "^3.16",
         "laravel/boost": "^2.11.1",
@@ -36,7 +35,7 @@
         "pestphp/pest-plugin-phpstan": "^5.4.0",
         "pestphp/pest-plugin-rector": "^5.1.0",
         "pestphp/pest-plugin-type-coverage": "^5.1.2",
-        "rector/rector": "^2.9.4",
+        "rector/rector": "^2.9.5",
         "roave/security-advisories": "dev-latest"
     },
     "autoload": {

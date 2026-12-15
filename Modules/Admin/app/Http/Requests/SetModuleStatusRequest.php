@@ -14,9 +14,4 @@ final class SetModuleStatusRequest extends FormRequest
             'enabled' => ['required', 'boolean'],
         ];
     }
-
-    public function authorize(): bool
-    {
-        return true;
-    }
 }

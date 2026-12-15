@@ -14,7 +14,7 @@ final class ModuleAutoloader
             return;
         }
 
-        spl_autoload_register([self::class, 'load'], prepend: true);
+        spl_autoload_register(self::load(...), prepend: true);
         self::$registered = true;
     }
 

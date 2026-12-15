@@ -84,6 +84,7 @@ final class User extends Authenticatable implements MustVerifyEmail
      *
      * @return Attribute<string|null, never>
      */
+    // @pest-arch-ignore-next-line -- Laravel attribute accessors are protected.
     protected function avatarUrl(): Attribute
     {
         return Attribute::make(

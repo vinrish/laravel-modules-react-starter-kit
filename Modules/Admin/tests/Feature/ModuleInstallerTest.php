@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\RouteCollection;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -12,7 +13,6 @@ use Modules\Admin\Services\ModuleManager;
 use Modules\Auth\Models\User;
 use Modules\Role\Database\Seeders\RolesAndPermissionsSeeder;
 use Modules\Role\Enums\RoleName;
-use ZipArchive;
 
 beforeEach(function (): void {
     $this->moduleRoot = storage_path('framework/testing/module-installer-'.Str::uuid());
@@ -46,9 +46,7 @@ function createModuleArchive(array $entries, string $filename = 'module.zip'): U
     File::makeDirectory(dirname($archivePath), 0755, true, true);
     $archive = new ZipArchive;
 
-    if ($archive->open($archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-        throw new RuntimeException('Unable to create the module test archive.');
-    }
+    throw_if($archive->open($archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true, RuntimeException::class, 'Unable to create the module test archive.');
 
     foreach ($entries as $path => $contents) {
         $archive->addFromString($path, $contents);
@@ -58,9 +56,7 @@ function createModuleArchive(array $entries, string $filename = 'module.zip'): U
     $contents = file_get_contents($archivePath);
     File::delete($archivePath);
 
-    if (! is_string($contents)) {
-        throw new RuntimeException('Unable to read the module test archive.');
-    }
+    throw_unless(is_string($contents), RuntimeException::class, 'Unable to read the module test archive.');
 
     return UploadedFile::fake()->createWithContent($filename, $contents);
 }
@@ -112,7 +108,7 @@ test('guests are redirected to login from the module manager', function (): void
 });
 
 test('the root redirects to login when the landing page route is unavailable', function (): void {
-    $router = $this->app['router'];
+    $router = $this->app->make(Router::class);
     $routes = new RouteCollection;
 
     foreach ($router->getRoutes()->getRoutes() as $route) {
@@ -214,11 +210,10 @@ test('partial module copies are removed when fallback copying fails', function (
 
     $manager = new ModuleManager($files);
 
-    expect(fn () => $manager->install(createModuleArchive(validModuleArchiveEntries('CopyFailure'))))
-        ->toThrow(RuntimeException::class, 'Unable to move the validated module into place.');
-
-    expect(File::isDirectory($this->moduleRoot.DIRECTORY_SEPARATOR.'CopyFailure'))->toBeFalse()
-        ->and(File::directories($this->moduleRoot))->toBe([])
+    expect(fn (): string => $manager->install(createModuleArchive(validModuleArchiveEntries('CopyFailure'))))
+        ->toThrow(RuntimeException::class, 'Unable to move the validated module into place.')
+        ->and(File::isDirectory($this->moduleRoot.DIRECTORY_SEPARATOR.'CopyFailure'))->toBeFalse()
+        ->and(File::directories($this->moduleRoot))->toBeEmpty()
         ->and(array_key_exists('CopyFailure', json_decode(File::get($this->statusesPath), true, 512, JSON_THROW_ON_ERROR)))->toBeFalse();
 });
 
@@ -372,10 +367,9 @@ test('modules remain disabled if their files cannot be removed', function (): vo
 
     $moduleManager = new ModuleManager($files);
 
-    expect(fn () => $moduleManager->uninstall('Catalog'))
-        ->toThrow(RuntimeException::class, 'Unable to remove the Catalog module.');
-
-    expect(File::isDirectory($modulePath))->toBeTrue()
+    expect(fn (): string => $moduleManager->uninstall('Catalog'))
+        ->toThrow(RuntimeException::class, 'Unable to remove the Catalog module.')
+        ->and(File::isDirectory($modulePath))->toBeTrue()
         ->and(json_decode(File::get($this->statusesPath), true, 512, JSON_THROW_ON_ERROR)['Catalog'])->toBeFalse();
 });
 

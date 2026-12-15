@@ -14,19 +14,19 @@ use RuntimeException;
 use Throwable;
 use ZipArchive;
 
-final class ModuleManager
+final readonly class ModuleManager
 {
-    private const MAX_ARCHIVE_ENTRIES = 2000;
+    private const int MAX_ARCHIVE_ENTRIES = 2000;
 
-    private const MAX_ARCHIVE_ENTRY_BYTES = 52428800;
+    private const int MAX_ARCHIVE_ENTRY_BYTES = 52428800;
 
-    private const MAX_ARCHIVE_BYTES = 209715200;
+    private const int MAX_ARCHIVE_BYTES = 209715200;
 
-    private const MAX_MANIFEST_BYTES = 1048576;
+    private const int MAX_MANIFEST_BYTES = 1048576;
 
-    private const PROTECTED_MODULES = ['Admin', 'Auth', 'Role'];
+    private const array PROTECTED_MODULES = ['Admin', 'Auth', 'Role'];
 
-    private const ADMIN_NAVIGATION_ICONS = [
+    private const array ADMIN_NAVIGATION_ICONS = [
         'BookOpen',
         'Boxes',
         'ClipboardList',
@@ -141,9 +141,7 @@ final class ModuleManager
             $this->files->makeDirectory($modulesPath, 0755, true, true);
             $stagingPath = $modulesPath.DIRECTORY_SEPARATOR.'.module-install-'.Str::uuid();
 
-            if (! $this->files->makeDirectory($stagingPath, 0700, true, true)) {
-                throw new RuntimeException('Unable to prepare a temporary module directory.');
-            }
+            throw_unless($this->files->makeDirectory($stagingPath, 0700, true, true), RuntimeException::class, 'Unable to prepare a temporary module directory.');
 
             $this->extractArchive($zip, $archiveData['entries'], $stagingPath);
             $this->validateManifest($stagingPath, $moduleName);
@@ -155,14 +153,10 @@ final class ModuleManager
             }
 
             if (! $this->files->moveDirectory($stagingPath, $targetPath)) {
-                if (! $this->files->makeDirectory($targetPath, 0700, false, true)) {
-                    throw new RuntimeException('Unable to move the validated module into place.');
-                }
+                throw_unless($this->files->makeDirectory($targetPath, 0700, false, true), RuntimeException::class, 'Unable to move the validated module into place.');
 
                 try {
-                    if (! $this->files->copyDirectory($stagingPath, $targetPath)) {
-                        throw new RuntimeException('Unable to copy the validated module into place.');
-                    }
+                    throw_unless($this->files->copyDirectory($stagingPath, $targetPath), RuntimeException::class, 'Unable to copy the validated module into place.');
                 } catch (Throwable $exception) {
                     $this->files->deleteDirectory($targetPath);
 
@@ -201,20 +195,10 @@ final class ModuleManager
 
     public function setEnabled(string $name, bool $enabled): void
     {
-        $module = null;
-
-        foreach ($this->installedModules() as $installedModule) {
-            if (strcasecmp($installedModule['name'], $name) === 0) {
-                $module = $installedModule;
-                break;
-            }
-        }
-
+        $module = array_find($this->installedModules(), fn ($installedModule): bool => strcasecmp($installedModule['name'], $name) === 0);
         abort_if($module === null, 404);
 
-        if ($module['protected'] && ! $enabled) {
-            throw new AuthorizationException('Core modules cannot be disabled.');
-        }
+        throw_if($module['protected'] && ! $enabled, AuthorizationException::class, 'Core modules cannot be disabled.');
 
         $statuses = $this->readStatuses();
 
@@ -230,30 +214,18 @@ final class ModuleManager
 
     public function uninstall(string $name): string
     {
-        $module = null;
-
-        foreach ($this->installedModules() as $installedModule) {
-            if (strcasecmp($installedModule['name'], $name) === 0) {
-                $module = $installedModule;
-                break;
-            }
-        }
-
+        $module = array_find($this->installedModules(), fn ($installedModule): bool => strcasecmp($installedModule['name'], $name) === 0);
         abort_if($module === null, 404);
 
-        if ($module['protected']) {
-            throw new AuthorizationException('Core modules cannot be uninstalled.');
-        }
+        throw_if($module['protected'], AuthorizationException::class, 'Core modules cannot be uninstalled.');
 
         $modulesPath = $this->modulesPath();
         $modulePath = $modulesPath.DIRECTORY_SEPARATOR.$module['name'];
         $realModulesPath = realpath($modulesPath);
         $realModulePath = realpath($modulePath);
 
-        if (is_link($modulePath) || $realModulesPath === false || $realModulePath === false
-            || ! str_starts_with($realModulePath, $realModulesPath.DIRECTORY_SEPARATOR)) {
-            abort(404);
-        }
+        abort_if(is_link($modulePath) || $realModulesPath === false || $realModulePath === false
+            || ! str_starts_with($realModulePath, $realModulesPath.DIRECTORY_SEPARATOR), 404);
 
         $statuses = $this->readStatuses();
 
@@ -322,7 +294,7 @@ final class ModuleManager
             $segments = explode('/', $normalizedName);
 
             foreach ($segments as $segment) {
-                if ($segment === '' || $segment === '.' || $segment === '..'
+                if (in_array($segment, ['', '.', '..'], true)
                     || preg_match('/[<>:"|?*\x00-\x1F]/u', $segment) === 1
                     || preg_match('/[. ]\z/u', $segment) === 1
                     || preg_match('/\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?\z/i', $segment) === 1) {
@@ -557,18 +529,14 @@ final class ModuleManager
 
         try {
             $statuses = json_decode($this->files->get($path), true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $exception) {
-            throw new RuntimeException('The module status file contains invalid JSON.', previous: $exception);
+        } catch (JsonException $jsonException) {
+            throw new RuntimeException('The module status file contains invalid JSON.', previous: $jsonException);
         }
 
-        if (! is_array($statuses)) {
-            throw new RuntimeException('The module status file must contain a JSON object.');
-        }
+        throw_unless(is_array($statuses), RuntimeException::class, 'The module status file must contain a JSON object.');
 
         foreach ($statuses as $name => $enabled) {
-            if (! is_string($name) || ! is_bool($enabled)) {
-                throw new RuntimeException('The module status file contains an invalid entry.');
-            }
+            throw_if(! is_string($name) || ! is_bool($enabled), RuntimeException::class, 'The module status file contains an invalid entry.');
         }
 
         return $statuses;
@@ -584,13 +552,11 @@ final class ModuleManager
 
         try {
             $contents = json_encode($statuses, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).PHP_EOL;
-        } catch (JsonException $exception) {
-            throw new RuntimeException('The module status file could not be encoded.', previous: $exception);
+        } catch (JsonException $jsonException) {
+            throw new RuntimeException('The module status file could not be encoded.', previous: $jsonException);
         }
 
-        if (file_put_contents($path, $contents, LOCK_EX) === false) {
-            throw new RuntimeException('The module status file could not be saved.');
-        }
+        throw_if(file_put_contents($path, $contents, LOCK_EX) === false, RuntimeException::class, 'The module status file could not be saved.');
     }
 
     /**
