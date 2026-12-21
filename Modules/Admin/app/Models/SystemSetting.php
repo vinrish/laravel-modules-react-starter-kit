@@ -169,7 +169,7 @@ final class SystemSetting extends Model
     public static function getLandingPageSettings(): array
     {
         $stored = self::query()
-            ->whereIn('key', self::LANDING_PAGE_KEYS)
+            ->whereKey(self::LANDING_PAGE_KEYS)
             ->get()
             ->keyBy('key');
         $result = [];

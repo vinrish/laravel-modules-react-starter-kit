@@ -8,6 +8,7 @@ use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsPar
 use Rector\Config\RectorConfig;
 use Rector\Php85\Rector\Property\AddOverrideAttributeToOverriddenPropertiesRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
+use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
 use RectorLaravel\Rector\StaticCall\EloquentMagicMethodToQueryBuilderRector;
 use RectorLaravel\Set\LaravelSetList;
 
@@ -55,6 +56,7 @@ return RectorConfig::configure()
     ->withSkip([
         MakeInheritedMethodVisibilitySameAsParentRector::class,
         AddOverrideAttributeToOverriddenPropertiesRector::class,
+        EloquentQueryToModelStaticMethodRector::class,
         PrivatizeFinalClassPropertyRector::class => [
             __DIR__.'/Modules/Auth/app/Models/User.php',
         ],
@@ -65,7 +67,6 @@ return RectorConfig::configure()
         codingStyle: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
         laravelCodeQuality: true,
         laravelCollection: true,
         laravelTypeDeclarations: true,
