@@ -5,6 +5,12 @@ export interface WebsiteSection {
     image_alt?: string | null;
 }
 
+export type WebsiteSectionLayout = 'cards' | 'carousel' | 'list';
+
+export type WebsiteSectionAnimation = 'none' | 'fade' | 'rise' | 'zoom';
+
+export type WebsiteSectionTransition = 'fast' | 'normal' | 'slow';
+
 export type WebsiteSectionTheme =
     | 'default'
     | 'primary'
@@ -16,6 +22,9 @@ export type WebsiteSectionTheme =
 export interface WebsiteSectionGroup {
     heading: string;
     theme?: WebsiteSectionTheme | null;
+    layout?: WebsiteSectionLayout | null;
+    animation?: WebsiteSectionAnimation | null;
+    transition?: WebsiteSectionTransition | null;
     sections: WebsiteSection[];
 }
 
@@ -29,6 +38,9 @@ export interface WebsitePageContent {
     body_heading?: string | null;
     sections_heading?: string | null;
     sections_theme?: WebsiteSectionTheme | null;
+    sections_layout?: WebsiteSectionLayout | null;
+    sections_animation?: WebsiteSectionAnimation | null;
+    sections_transition?: WebsiteSectionTransition | null;
     image_url?: string | null;
     image_alt?: string | null;
     sections: WebsiteSection[];

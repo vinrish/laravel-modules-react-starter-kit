@@ -281,13 +281,19 @@ test('admin can save an uploaded hero image and content headings with empty page
         );
 });
 
-test('admin can save additional website section groups with card images', function (): void {
+test('admin can save and render website section builder styles', function (): void {
     $payload = websiteUpdatePayload();
     $payload['pages'][1]['sections_theme'] = 'ocean';
+    $payload['pages'][1]['sections_layout'] = 'carousel';
+    $payload['pages'][1]['sections_animation'] = 'rise';
+    $payload['pages'][1]['sections_transition'] = 'slow';
     $payload['pages'][1]['additional_section_groups'] = [
         [
             'heading' => 'Learning pathways',
             'theme' => 'forest',
+            'layout' => 'list',
+            'animation' => 'fade',
+            'transition' => 'fast',
             'sections' => [
                 [
                     'title' => 'Early learning',
@@ -312,6 +318,9 @@ test('admin can save additional website section groups with card images', functi
     $savedPages = SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY);
     expect($savedPages[1]['sections'])->toBe($payload['pages'][1]['sections'])
         ->and($savedPages[1]['sections_theme'])->toBe('ocean')
+        ->and($savedPages[1]['sections_layout'])->toBe('carousel')
+        ->and($savedPages[1]['sections_animation'])->toBe('rise')
+        ->and($savedPages[1]['sections_transition'])->toBe('slow')
         ->and($savedPages[1]['additional_section_groups'])->toBe($payload['pages'][1]['additional_section_groups']);
 
     $this->withoutVite();
@@ -320,8 +329,14 @@ test('admin can save additional website section groups with card images', functi
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('website.page.sections_theme', 'ocean')
+            ->where('website.page.sections_layout', 'carousel')
+            ->where('website.page.sections_animation', 'rise')
+            ->where('website.page.sections_transition', 'slow')
             ->where('website.page.additional_section_groups.0.heading', 'Learning pathways')
             ->where('website.page.additional_section_groups.0.theme', 'forest')
+            ->where('website.page.additional_section_groups.0.layout', 'list')
+            ->where('website.page.additional_section_groups.0.animation', 'fade')
+            ->where('website.page.additional_section_groups.0.transition', 'fast')
             ->where('website.page.additional_section_groups.0.sections.0.image_url', '/storage/website/early-learning.jpg')
             ->where('website.page.additional_section_groups.1.heading', 'Campus life')
             ->where('website.page.additional_section_groups.1.theme', 'violet')
@@ -367,6 +382,32 @@ test('website section groups reject unknown color themes without saving', functi
             'pages.1.additional_section_groups.0.theme',
         ]);
 
+    expect(SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY))->toBe([]);
+});
+
+test('website section builder rejects unsupported choices without saving', function (): void {
+    $payload = websiteUpdatePayload();
+    $payload['pages'][0]['sections_layout'] = 'custom';
+    $payload['pages'][0]['sections_animation'] = 'bounce';
+    $payload['pages'][0]['sections_transition'] = 'instant';
+    $payload['pages'][1]['additional_section_groups'] = [[
+        'heading' => 'Learning pathways',
+        'layout' => 'custom',
+        'animation' => 'bounce',
+        'transition' => 'instant',
+        'sections' => [],
+    ]];
+
+    $response = $this->actingAs($this->admin)->put(route('admin.website.update'), $payload);
+
+    $response->assertInvalid([
+        'pages.0.sections_layout' => 'is invalid',
+        'pages.0.sections_animation' => 'is invalid',
+        'pages.0.sections_transition' => 'is invalid',
+        'pages.1.additional_section_groups.0.layout' => 'is invalid',
+        'pages.1.additional_section_groups.0.animation' => 'is invalid',
+        'pages.1.additional_section_groups.0.transition' => 'is invalid',
+    ]);
     expect(SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY))->toBe([]);
 });
 

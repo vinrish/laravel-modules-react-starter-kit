@@ -254,3 +254,61 @@ html.dark[data-theme-color='amber'] {
         @apply font-sans;
     }
 }
+
+@keyframes websiteSectionFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes websiteSectionRise {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes websiteSectionZoom {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.website-section-motion-fade,
+.website-section-motion-rise,
+.website-section-motion-zoom {
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation-fill-mode: both;
+}
+
+.website-section-motion-fade {
+    animation-name: websiteSectionFade;
+}
+
+.website-section-motion-rise {
+    animation-name: websiteSectionRise;
+}
+
+.website-section-motion-zoom {
+    animation-name: websiteSectionZoom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .website-section-motion-fade,
+    .website-section-motion-rise,
+    .website-section-motion-zoom {
+        animation: none;
+    }
+}

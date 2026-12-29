@@ -1,11 +1,219 @@
+import { useRef, type KeyboardEvent } from 'react';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Mail, Phone } from 'lucide-react';
+import {
+    ArrowRight,
+    ChevronLeft,
+    ChevronRight,
+    Mail,
+    Phone,
+} from 'lucide-react';
 import { getWebsiteSectionThemeStyles } from '../lib/website-section-themes';
 import WebsiteLayout from './WebsiteLayout';
-import type { PublicWebsiteData } from '../types/website';
+import type {
+    PublicWebsiteData,
+    WebsiteSection,
+    WebsiteSectionAnimation,
+    WebsiteSectionGroup,
+    WebsiteSectionLayout,
+    WebsiteSectionTransition,
+} from '../types/website';
 
 interface PageProps {
     website: PublicWebsiteData;
+}
+
+type RenderableSectionGroup = Omit<WebsiteSectionGroup, 'heading'> & {
+    heading?: string | null;
+};
+
+interface SectionGroupRendererProps {
+    group: RenderableSectionGroup;
+    groupIndex: number;
+}
+
+const SECTION_ANIMATION_CLASSES = {
+    none: '',
+    fade: 'website-section-motion-fade',
+    rise: 'website-section-motion-rise',
+    zoom: 'website-section-motion-zoom',
+} satisfies Record<WebsiteSectionAnimation, string>;
+
+const SECTION_TRANSITION_CLASSES = {
+    fast: 'duration-150',
+    normal: 'duration-300',
+    slow: 'duration-500',
+} satisfies Record<WebsiteSectionTransition, string>;
+
+const SECTION_ANIMATION_DURATIONS = {
+    fast: '250ms',
+    normal: '450ms',
+    slow: '700ms',
+} satisfies Record<WebsiteSectionTransition, string>;
+
+function SectionGroupRenderer({
+    group,
+    groupIndex,
+}: SectionGroupRendererProps) {
+    const carouselRef = useRef<HTMLDivElement>(null);
+    const layout: WebsiteSectionLayout = group.layout ?? 'cards';
+    const animation = group.animation ?? 'none';
+    const transition = group.transition ?? 'normal';
+    const themeStyles = getWebsiteSectionThemeStyles(group.theme);
+    const headingId = `website-section-group-${groupIndex}-heading`;
+    const scrollCarousel = (direction: -1 | 1): void => {
+        const carousel = carouselRef.current;
+
+        if (!carousel) {
+            return;
+        }
+
+        carousel.scrollBy({
+            left: direction * carousel.clientWidth * 0.8,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                .matches
+                ? 'auto'
+                : 'smooth',
+        });
+    };
+    const handleCarouselKeyDown = (
+        event: KeyboardEvent<HTMLDivElement>,
+    ): void => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            scrollCarousel(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+    };
+    const sectionListClassName =
+        layout === 'carousel'
+            ? 'grid grid-flow-col auto-cols-[minmax(17rem,86%)] gap-4 overflow-x-auto overscroll-x-contain pb-3 snap-x snap-mandatory sm:auto-cols-[minmax(20rem,70%)] lg:auto-cols-[minmax(22rem,52%)]'
+            : layout === 'list'
+              ? 'space-y-3'
+              : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
+
+    const renderSection = (section: WebsiteSection, index: number) => {
+        const isList = layout === 'list';
+        const animationClass = SECTION_ANIMATION_CLASSES[animation];
+        const transitionClass = SECTION_TRANSITION_CLASSES[transition];
+
+        return (
+            <article
+                key={`${index}-${section.title}`}
+                role={layout === 'carousel' ? 'group' : undefined}
+                aria-roledescription={
+                    layout === 'carousel' ? 'slide' : undefined
+                }
+                aria-label={
+                    layout === 'carousel'
+                        ? `${index + 1} of ${group.sections.length}`
+                        : undefined
+                }
+                className={`group overflow-hidden border border-border bg-card ${isList ? 'flex flex-col rounded-xl sm:flex-row' : 'rounded-[1.5rem] shadow-xs'} transition-[transform,box-shadow,background-color] ${transitionClass} snap-start ease-out hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none ${animationClass}`}
+                style={
+                    animation === 'none'
+                        ? undefined
+                        : {
+                              animationDuration:
+                                  SECTION_ANIMATION_DURATIONS[transition],
+                              animationDelay: `${Math.min(index * 80, 400)}ms`,
+                          }
+                }
+            >
+                {section.image_url && (
+                    <img
+                        src={section.image_url}
+                        alt={section.image_alt ?? ''}
+                        loading="lazy"
+                        className={
+                            isList
+                                ? 'aspect-[16/10] w-full object-cover sm:aspect-auto sm:h-auto sm:w-48'
+                                : 'aspect-[16/10] w-full object-cover'
+                        }
+                    />
+                )}
+                <div
+                    className={`min-w-0 ${isList ? 'flex flex-1 items-start gap-4 p-5 sm:p-6' : 'p-7 sm:p-8'}`}
+                >
+                    <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-sm font-bold ${isList ? '' : 'mb-7'} ${themeStyles.badge}`}
+                    >
+                        {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                        <h3 className="text-xl font-semibold tracking-[-0.04em] text-card-foreground">
+                            {section.title}
+                        </h3>
+                        <p className="mt-3 text-sm leading-6 whitespace-pre-line text-muted-foreground">
+                            {section.body}
+                        </p>
+                    </div>
+                </div>
+            </article>
+        );
+    };
+
+    return (
+        <section
+            aria-labelledby={group.heading ? headingId : undefined}
+            aria-label={
+                group.heading ? undefined : `Content group ${groupIndex + 1}`
+            }
+            className={`border-y ${themeStyles.section}`}
+        >
+            <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
+                <div className="mb-10 flex items-center justify-between gap-4">
+                    {group.heading && (
+                        <h2
+                            id={headingId}
+                            className="text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl"
+                        >
+                            {group.heading}
+                        </h2>
+                    )}
+                    {layout === 'carousel' && group.sections.length > 1 && (
+                        <div className="ml-auto flex shrink-0 gap-2">
+                            <button
+                                type="button"
+                                onClick={() => scrollCarousel(-1)}
+                                aria-label={`Scroll ${group.heading || 'sections'} left`}
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => scrollCarousel(1)}
+                                aria-label={`Scroll ${group.heading || 'sections'} right`}
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </button>
+                        </div>
+                    )}
+                </div>
+                <div
+                    ref={layout === 'carousel' ? carouselRef : undefined}
+                    role={layout === 'carousel' ? 'region' : undefined}
+                    aria-label={
+                        layout === 'carousel'
+                            ? `${group.heading || 'Sections'} carousel`
+                            : undefined
+                    }
+                    aria-roledescription={
+                        layout === 'carousel' ? 'carousel' : undefined
+                    }
+                    tabIndex={layout === 'carousel' ? 0 : undefined}
+                    onKeyDown={
+                        layout === 'carousel'
+                            ? handleCarouselKeyDown
+                            : undefined
+                    }
+                    className={sectionListClassName}
+                >
+                    {group.sections.map(renderSection)}
+                </div>
+            </div>
+        </section>
+    );
 }
 
 export default function Page({ website }: PageProps) {
@@ -14,13 +222,13 @@ export default function Page({ website }: PageProps) {
         {
             heading: page.sections_heading,
             theme: page.sections_theme,
+            layout: page.sections_layout,
+            animation: page.sections_animation,
+            transition: page.sections_transition,
             sections: page.sections ?? [],
         },
         ...(page.additional_section_groups ?? []),
-    ].map((group) => ({
-        ...group,
-        themeStyles: getWebsiteSectionThemeStyles(group.theme),
-    }));
+    ];
     const bodyParagraphs = (page.body ?? '')
         .split(/\n{2,}/)
         .map((paragraph) => paragraph.trim())
@@ -85,53 +293,11 @@ export default function Page({ website }: PageProps) {
             {sectionGroups.map(
                 (group, groupIndex) =>
                     group.sections.length > 0 && (
-                        <section
+                        <SectionGroupRenderer
                             key={`section-group-${groupIndex}`}
-                            className={`border-y ${group.themeStyles.section}`}
-                        >
-                            <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-                                {group.heading && (
-                                    <h2 className="mb-10 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
-                                        {group.heading}
-                                    </h2>
-                                )}
-                                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                    {group.sections.map((section, index) => (
-                                        <article
-                                            key={`${index}-${section.title}`}
-                                            className="overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-xs"
-                                        >
-                                            {section.image_url && (
-                                                <img
-                                                    src={section.image_url}
-                                                    alt={
-                                                        section.image_alt ?? ''
-                                                    }
-                                                    loading="lazy"
-                                                    className="aspect-[16/10] w-full object-cover"
-                                                />
-                                            )}
-                                            <div className="p-7 sm:p-8">
-                                                <span
-                                                    className={`flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold ${group.themeStyles.badge}`}
-                                                >
-                                                    {String(index + 1).padStart(
-                                                        2,
-                                                        '0',
-                                                    )}
-                                                </span>
-                                                <h2 className="mt-7 text-xl font-semibold tracking-[-0.04em] text-card-foreground">
-                                                    {section.title}
-                                                </h2>
-                                                <p className="mt-3 text-sm leading-6 whitespace-pre-line text-muted-foreground">
-                                                    {section.body}
-                                                </p>
-                                            </div>
-                                        </article>
-                                    ))}
-                                </div>
-                            </div>
-                        </section>
+                            group={group}
+                            groupIndex={groupIndex}
+                        />
                     ),
             )}
 
