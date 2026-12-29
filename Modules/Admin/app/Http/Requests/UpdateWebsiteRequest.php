@@ -7,9 +7,15 @@ namespace Modules\Admin\Http\Requests;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use Modules\Admin\Http\Controllers\WebsiteController;
 
 final class UpdateWebsiteRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can('update', WebsiteController::class) ?? false;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

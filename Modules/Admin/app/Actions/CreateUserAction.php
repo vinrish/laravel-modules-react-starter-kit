@@ -19,11 +19,11 @@ final readonly class CreateUserAction
             'name' => $data->name,
             'email' => $data->email,
             'password' => $data->password ?? 'password',
-            'is_active' => $data->isActive,
+            'is_active' => $data->isActive ?? true,
             'email_verified_at' => now(),
         ]);
 
-        if ($data->roles !== []) {
+        if ($data->roles !== null && $data->roles !== []) {
             $user->syncRoles($data->roles);
         }
 

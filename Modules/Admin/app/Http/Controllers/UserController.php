@@ -13,10 +13,15 @@ use Modules\Admin\Actions\DeleteUserAction;
 use Modules\Admin\Actions\ToggleUserStatusAction;
 use Modules\Admin\Actions\UpdateUserAction;
 use Modules\Admin\DataTransferObjects\UserData;
+use Modules\Admin\Http\Requests\ActivateUserRequest;
+use Modules\Admin\Http\Requests\DeactivateUserRequest;
+use Modules\Admin\Http\Requests\DeleteUserRequest;
+use Modules\Admin\Http\Requests\IndexUserRequest;
 use Modules\Admin\Http\Requests\StoreUserRequest;
 use Modules\Admin\Http\Requests\UpdateUserRequest;
 use Modules\Admin\Services\UserService;
 use Modules\Auth\Models\User;
+use Modules\Role\Enums\PermissionName;
 
 final readonly class UserController
 {
@@ -27,7 +32,7 @@ final readonly class UserController
     /**
      * Display a listing of users.
      */
-    public function index(Request $request): Response
+    public function index(IndexUserRequest $request): Response
     {
         /** @var array{search?: ?string, role?: ?string, status?: ?string} $filters */
         $filters = [
@@ -47,10 +52,12 @@ final readonly class UserController
     /**
      * Show the form for creating a new user.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('Admin/Users/Create', [
-            'roles' => $this->userService->getAllRoles(),
+            'roles' => $request->user()?->hasPermissionTo(PermissionName::EditRole->value)
+                ? $this->userService->getAllRoles()
+                : [],
         ]);
     }
 
@@ -82,13 +89,15 @@ final readonly class UserController
     /**
      * Show the form for editing the specified user.
      */
-    public function edit(User $user): Response
+    public function edit(Request $request, User $user): Response
     {
         $user->load('roles');
 
         return Inertia::render('Admin/Users/Edit', [
             'user' => $user,
-            'roles' => $this->userService->getAllRoles(),
+            'roles' => $request->user()?->hasPermissionTo(PermissionName::EditRole->value)
+                ? $this->userService->getAllRoles()
+                : [],
         ]);
     }
 
@@ -110,7 +119,7 @@ final readonly class UserController
      * Remove the specified user from storage.
      */
     public function destroy(
-        Request $request,
+        DeleteUserRequest $request,
         User $user,
         DeleteUserAction $action,
     ): RedirectResponse {
@@ -128,6 +137,7 @@ final readonly class UserController
      * Activate the specified user.
      */
     public function activate(
+        ActivateUserRequest $request,
         User $user,
         ToggleUserStatusAction $action,
     ): RedirectResponse {
@@ -140,7 +150,7 @@ final readonly class UserController
      * Deactivate the specified user.
      */
     public function deactivate(
-        Request $request,
+        DeactivateUserRequest $request,
         User $user,
         ToggleUserStatusAction $action,
     ): RedirectResponse {

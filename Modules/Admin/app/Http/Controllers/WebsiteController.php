@@ -7,10 +7,10 @@ namespace Modules\Admin\Http\Controllers;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Http\Requests\StoreWebsiteImageRequest;
 use Modules\Admin\Http\Requests\UpdateWebsiteRequest;
 use Modules\Admin\Models\SystemSetting;
 
@@ -40,11 +40,9 @@ final readonly class WebsiteController
         return to_route('admin.website.index')->with('success', 'Website content saved successfully.');
     }
 
-    public function storeImage(Request $request): JsonResponse
+    public function storeImage(StoreWebsiteImageRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
-        ]);
+        $validated = $request->validated();
 
         $path = $validated['image']->storePublicly('website', ['disk' => 'public']);
         abort_if($path === false, 500, 'Unable to store the image.');

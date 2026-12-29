@@ -11,6 +11,8 @@ use Modules\Role\Actions\CreateRoleAction;
 use Modules\Role\Actions\DeleteRoleAction;
 use Modules\Role\Actions\UpdateRoleAction;
 use Modules\Role\DataTransferObjects\RoleData;
+use Modules\Role\Enums\PermissionName;
+use Modules\Role\Http\Requests\DeleteRoleRequest;
 use Modules\Role\Http\Requests\StoreRoleRequest;
 use Modules\Role\Http\Requests\UpdateRoleRequest;
 use Modules\Role\Services\PermissionService;
@@ -30,8 +32,7 @@ final readonly class RoleController
     public function index(): Response
     {
         return Inertia::render('Role/Index', [
-            'roles' => $this->roleService->getAllRolesWithPermissions(),
-            'permissions' => $this->permissionService->getAllPermissions(),
+            'roles' => $this->roleService->getAllRolesWithCounts(),
         ]);
     }
 
@@ -54,7 +55,11 @@ final readonly class RoleController
     ): RedirectResponse {
         $action->handle(RoleData::fromRequest($request));
 
-        return to_route('roles.index')
+        $destination = $request->user()?->hasPermissionTo(PermissionName::ViewAllRoles->value)
+            ? 'roles.index'
+            : 'roles.create';
+
+        return to_route($destination)
             ->with('success', 'Role created successfully.');
     }
 
@@ -93,7 +98,15 @@ final readonly class RoleController
     ): RedirectResponse {
         $action->handle($role, RoleData::fromRequest($request));
 
-        return to_route('roles.index')
+        $destination = $request->user()?->hasPermissionTo(PermissionName::ViewAllRoles->value)
+            ? 'roles.index'
+            : 'roles.edit';
+
+        $response = $destination === 'roles.index'
+            ? to_route('roles.index')
+            : to_route('roles.edit', $role);
+
+        return $response
             ->with('success', 'Role updated successfully.');
     }
 
@@ -101,12 +114,17 @@ final readonly class RoleController
      * Remove the specified role.
      */
     public function destroy(
+        DeleteRoleRequest $request,
         Role $role,
         DeleteRoleAction $action,
     ): RedirectResponse {
         $action->handle($role);
 
-        return to_route('roles.index')
+        $destination = $request->user()?->hasPermissionTo(PermissionName::ViewAllRoles->value)
+            ? 'roles.index'
+            : 'home';
+
+        return to_route($destination)
             ->with('success', 'Role deleted successfully.');
     }
 }

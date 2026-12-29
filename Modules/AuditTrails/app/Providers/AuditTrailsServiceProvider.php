@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\AuditTrails\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use Modules\AuditTrails\Policies\AuditTrailPolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
+use Spatie\Activitylog\Models\Activity;
 
 final class AuditTrailsServiceProvider extends ModuleServiceProvider
 {
@@ -34,6 +37,13 @@ final class AuditTrailsServiceProvider extends ModuleServiceProvider
         EventServiceProvider::class,
         RouteServiceProvider::class,
     ];
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        Gate::policy(Activity::class, AuditTrailPolicy::class);
+    }
 
     /**
      * Define module schedules.

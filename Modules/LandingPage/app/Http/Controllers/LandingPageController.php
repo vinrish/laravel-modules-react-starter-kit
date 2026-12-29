@@ -8,13 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\LandingPage\Http\Requests\IndexLandingPageRequest;
 
 final class LandingPageController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): Response
+    public function index(IndexLandingPageRequest $request): Response
     {
         return Inertia::render('LandingPage/Index');
     }

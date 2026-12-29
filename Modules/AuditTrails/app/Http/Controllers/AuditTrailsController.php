@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\AuditTrails\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\AuditTrails\Http\Requests\IndexAuditTrailRequest;
+use Modules\AuditTrails\Http\Requests\ShowAuditTrailRequest;
 use Spatie\Activitylog\Models\Activity;
 
 final readonly class AuditTrailsController
 {
-    public function index(Request $request): Response
+    public function index(IndexAuditTrailRequest $request): Response
     {
         $requestedEvent = $request->query('event');
         $event = is_string($requestedEvent)
@@ -37,7 +38,7 @@ final readonly class AuditTrailsController
         ]);
     }
 
-    public function show(Request $request, Activity $activity): Response
+    public function show(ShowAuditTrailRequest $request, Activity $activity): Response
     {
         $activity->load('causer');
 

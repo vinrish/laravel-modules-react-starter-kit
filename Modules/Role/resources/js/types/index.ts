@@ -17,6 +17,7 @@ export interface Role {
     name: string;
     guard_name: string;
     permissions?: Permission[];
+    permissions_count?: number;
     users?: UserSummary[];
     users_count?: number;
     created_at?: string;

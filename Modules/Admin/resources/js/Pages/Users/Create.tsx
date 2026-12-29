@@ -1,5 +1,6 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import type { SharedData } from '@/types';
 import type { Role } from '../../types';
 import { ArrowLeft, UserPlus, Shield, Check } from 'lucide-react';
 
@@ -8,7 +9,13 @@ interface CreateProps {
 }
 
 export default function Create({ roles }: CreateProps) {
-    const { data, setData, post, processing, errors } = useForm({
+    const currentUser = usePage<SharedData>().props.auth.user;
+    const permissions = new Set(currentUser?.permissions ?? []);
+    const canViewAllUsers = permissions.has('users.view-all');
+    const canEditRoles = permissions.has('roles.edit');
+    const canActivateUser = permissions.has('users.activate');
+    const canDeactivateUser = permissions.has('users.deactivate');
+    const { data, setData, post, processing, errors, transform } = useForm({
         name: '',
         email: '',
         password: '',
@@ -30,6 +37,17 @@ export default function Create({ roles }: CreateProps) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        transform((formData) => {
+            const { roles: selectedRoles, is_active, ...userData } = formData;
+
+            return {
+                ...userData,
+                ...(canEditRoles ? { roles: selectedRoles } : {}),
+                ...((is_active ? canActivateUser : canDeactivateUser)
+                    ? { is_active }
+                    : {}),
+            };
+        });
         post('/admin/users');
     };
 
@@ -38,18 +56,24 @@ export default function Create({ roles }: CreateProps) {
             title="Create New User"
             subtitle="Add a new user account and configure permissions."
             breadcrumbs={[
-                { label: 'Admin', href: '/admin/dashboard' },
-                { label: 'Users', href: '/admin/users' },
+                ...(currentUser?.roles?.includes('admin')
+                    ? [{ label: 'Admin', href: '/admin/dashboard' }]
+                    : []),
+                ...(canViewAllUsers
+                    ? [{ label: 'Users', href: '/admin/users' }]
+                    : [{ label: 'Users' }]),
                 { label: 'Create' },
             ]}
             action={
-                <Link
-                    href="/admin/users"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden"
-                >
-                    <ArrowLeft className="h-4 w-4" />
-                    <span>Back to Users</span>
-                </Link>
+                canViewAllUsers ? (
+                    <Link
+                        href="/admin/users"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden"
+                    >
+                        <ArrowLeft className="h-4 w-4" />
+                        <span>Back to Users</span>
+                    </Link>
+                ) : undefined
             }
         >
             <Head title="Create User - Admin" />
@@ -201,94 +225,107 @@ export default function Create({ roles }: CreateProps) {
                         </div>
                     </div>
 
-                    <hr className="border-border" />
+                    {canEditRoles && (
+                        <>
+                            <hr className="border-border" />
 
-                    {/* Roles Assignment */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-primary" />
-                            <h3 className="text-base font-semibold text-foreground">
-                                Role Assignment
-                            </h3>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Select one or more roles to define system
-                            permissions for this user.
-                        </p>
+                            {/* Roles Assignment */}
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-2">
+                                    <Shield className="h-4 w-4 text-primary" />
+                                    <h3 className="text-base font-semibold text-foreground">
+                                        Role Assignment
+                                    </h3>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Select one or more roles to define system
+                                    permissions for this user.
+                                </p>
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {roles.map((role) => {
-                                const isChecked = data.roles.includes(
-                                    role.name,
-                                );
-                                return (
-                                    <label
-                                        key={role.id}
-                                        className={`flex cursor-pointer items-center justify-between rounded-lg border p-3.5 transition-colors ${
-                                            isChecked
-                                                ? 'border-primary bg-primary/5 text-foreground'
-                                                : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <input
-                                                type="checkbox"
-                                                checked={isChecked}
-                                                onChange={() =>
-                                                    handleRoleToggle(role.name)
-                                                }
-                                                className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
-                                            />
-                                            <div>
-                                                <p className="text-sm font-medium text-foreground capitalize">
-                                                    {role.name}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Guard: {role.guard_name}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        {isChecked && (
-                                            <Check className="h-4 w-4 text-primary" />
-                                        )}
-                                    </label>
-                                );
-                            })}
-                        </div>
-                        {errors.roles && (
-                            <p className="text-xs text-destructive">
-                                {errors.roles}
-                            </p>
-                        )}
-                    </div>
-
-                    <hr className="border-border" />
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    {roles.map((role) => {
+                                        const isChecked = data.roles.includes(
+                                            role.name,
+                                        );
+                                        return (
+                                            <label
+                                                key={role.id}
+                                                className={`flex cursor-pointer items-center justify-between rounded-lg border p-3.5 transition-colors ${
+                                                    isChecked
+                                                        ? 'border-primary bg-primary/5 text-foreground'
+                                                        : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
+                                                }`}
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isChecked}
+                                                        onChange={() =>
+                                                            handleRoleToggle(
+                                                                role.name,
+                                                            )
+                                                        }
+                                                        className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                                                    />
+                                                    <div>
+                                                        <p className="text-sm font-medium text-foreground capitalize">
+                                                            {role.name}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Guard:{' '}
+                                                            {role.guard_name}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                {isChecked && (
+                                                    <Check className="h-4 w-4 text-primary" />
+                                                )}
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                                {errors.roles && (
+                                    <p className="text-xs text-destructive">
+                                        {errors.roles}
+                                    </p>
+                                )}
+                            </div>
+                        </>
+                    )}
 
                     {/* Account Status */}
-                    <div className="space-y-3">
-                        <h3 className="text-base font-semibold text-foreground">
-                            Account Status
-                        </h3>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4">
-                            <input
-                                type="checkbox"
-                                checked={data.is_active}
-                                onChange={(e) =>
-                                    setData('is_active', e.target.checked)
-                                }
-                                className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
-                            />
-                            <div>
-                                <p className="text-sm font-medium text-foreground">
-                                    Active Account
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    When active, the user will be able to log in
-                                    and use system features immediately.
-                                </p>
-                            </div>
-                        </label>
-                    </div>
+                    {(canActivateUser || canDeactivateUser) && (
+                        <div className="space-y-3">
+                            <h3 className="text-base font-semibold text-foreground">
+                                Account Status
+                            </h3>
+                            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4">
+                                <input
+                                    type="checkbox"
+                                    checked={data.is_active}
+                                    disabled={
+                                        data.is_active
+                                            ? !canDeactivateUser
+                                            : !canActivateUser
+                                    }
+                                    onChange={(e) =>
+                                        setData('is_active', e.target.checked)
+                                    }
+                                    className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                                />
+                                <div>
+                                    <p className="text-sm font-medium text-foreground">
+                                        Active Account
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        When active, the user will be able to
+                                        log in and use system features
+                                        immediately.
+                                    </p>
+                                </div>
+                            </label>
+                        </div>
+                    )}
 
                     {/* Form Actions */}
                     <div className="flex items-center justify-end gap-3 pt-4">

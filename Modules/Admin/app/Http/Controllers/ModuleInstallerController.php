@@ -7,13 +7,15 @@ namespace Modules\Admin\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Http\Requests\IndexModuleInstallerRequest;
 use Modules\Admin\Http\Requests\InstallModuleRequest;
 use Modules\Admin\Http\Requests\SetModuleStatusRequest;
+use Modules\Admin\Http\Requests\UninstallModuleRequest;
 use Modules\Admin\Services\ModuleManager;
 
 final class ModuleInstallerController
 {
-    public function index(ModuleManager $moduleManager): Response
+    public function index(IndexModuleInstallerRequest $request, ModuleManager $moduleManager): Response
     {
         return Inertia::render('Admin/Modules/Index', [
             'modules' => $moduleManager->installedModules(),
@@ -41,7 +43,7 @@ final class ModuleInstallerController
         );
     }
 
-    public function destroy(string $module, ModuleManager $moduleManager): RedirectResponse
+    public function destroy(UninstallModuleRequest $request, string $module, ModuleManager $moduleManager): RedirectResponse
     {
         $module = $moduleManager->uninstall($module);
 

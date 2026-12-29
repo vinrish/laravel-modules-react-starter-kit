@@ -35,6 +35,10 @@ export default function AppSidebar() {
     const user = auth?.user;
 
     const isAdmin = user?.roles?.includes('admin') ?? false;
+    const userPermissions = new Set(user?.permissions ?? []);
+    const canViewAllUsers = userPermissions.has('users.view-all');
+    const canViewAllRoles = userPermissions.has('roles.view-all');
+    const canCreateRole = userPermissions.has('roles.create');
     const currentPath = url.split('?')[0].replace(/\/$/, '') || '/';
     const moduleIcons: Record<string, ComponentType<{ className?: string }>> = {
         BookOpen,
@@ -75,14 +79,18 @@ export default function AppSidebar() {
         {
             heading: 'Accounts',
             items: [
-                {
-                    title: 'Users',
-                    href: isAdmin ? '/admin/users' : '/users',
-                    icon: Users,
-                    isActive:
-                        currentPath.startsWith('/admin/users') ||
-                        currentPath.startsWith('/users'),
-                },
+                ...(canViewAllUsers
+                    ? [
+                          {
+                              title: 'Users',
+                              href: '/admin/users',
+                              icon: Users,
+                              isActive:
+                                  currentPath.startsWith('/admin/users') ||
+                                  currentPath.startsWith('/users'),
+                          },
+                      ]
+                    : []),
                 {
                     title: 'My Profile',
                     href: '/profile',
@@ -93,35 +101,68 @@ export default function AppSidebar() {
                 },
             ],
         },
-        {
-            heading: 'Settings',
-            items: [
-                {
-                    title: 'Roles',
-                    href: '/roles',
-                    icon: ShieldCheck,
-                    isActive:
-                        currentPath.startsWith('/roles') ||
-                        currentPath.startsWith('/admin/roles'),
-                },
-                {
-                    title: 'Permissions',
-                    href: '/permissions',
-                    icon: KeyRound,
-                    isActive:
-                        currentPath.startsWith('/permissions') ||
-                        currentPath.startsWith('/admin/permissions'),
-                },
-                {
-                    title: 'System Settings',
-                    href: '/settings',
-                    icon: Settings,
-                    isActive:
-                        currentPath.startsWith('/settings') ||
-                        currentPath.startsWith('/admin/settings'),
-                },
-            ],
-        },
+        ...(canViewAllRoles || canCreateRole || isAdmin
+            ? [
+                  {
+                      heading: 'Settings',
+                      items: [
+                          ...(canViewAllRoles
+                              ? [
+                                    {
+                                        title: 'Roles',
+                                        href: '/roles',
+                                        icon: ShieldCheck,
+                                        isActive:
+                                            currentPath.startsWith('/roles') ||
+                                            currentPath.startsWith(
+                                                '/admin/roles',
+                                            ),
+                                    },
+                                    {
+                                        title: 'Permissions',
+                                        href: '/permissions',
+                                        icon: KeyRound,
+                                        isActive:
+                                            currentPath.startsWith(
+                                                '/permissions',
+                                            ) ||
+                                            currentPath.startsWith(
+                                                '/admin/permissions',
+                                            ),
+                                    },
+                                ]
+                              : []),
+                          ...(canCreateRole && !canViewAllRoles
+                              ? [
+                                    {
+                                        title: 'Create Role',
+                                        href: '/roles/create',
+                                        icon: ShieldCheck,
+                                        isActive:
+                                            currentPath === '/roles/create',
+                                    },
+                                ]
+                              : []),
+                          ...(isAdmin
+                              ? [
+                                    {
+                                        title: 'System Settings',
+                                        href: '/settings',
+                                        icon: Settings,
+                                        isActive:
+                                            currentPath.startsWith(
+                                                '/settings',
+                                            ) ||
+                                            currentPath.startsWith(
+                                                '/admin/settings',
+                                            ),
+                                    },
+                                ]
+                              : []),
+                      ],
+                  },
+              ]
+            : []),
         ...(isAdmin
             ? [
                   {
