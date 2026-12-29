@@ -47,7 +47,7 @@ final readonly class AuditTrailsController
             ? $requestedEvent
             : '';
         $requestedPage = $request->query('page');
-        $page = (is_string($requestedPage) || is_int($requestedPage))
+        $page = is_string($requestedPage)
             ? filter_var($requestedPage, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
             : false;
 

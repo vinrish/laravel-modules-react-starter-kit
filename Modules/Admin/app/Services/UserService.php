@@ -17,7 +17,7 @@ final readonly class UserService
      * Get paginated users with filtering and search.
      *
      * @param  array{search?: ?string, role?: ?string, status?: ?string}  $filters
-     * @return LengthAwarePaginator<User>
+     * @return LengthAwarePaginator<int, User>
      */
     public function getPaginatedUsers(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {

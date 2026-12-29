@@ -8,6 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class SetModuleStatusRequest extends FormRequest
 {
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     public function rules(): array
     {
         return [

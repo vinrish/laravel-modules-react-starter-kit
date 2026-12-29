@@ -327,7 +327,7 @@ final readonly class ModuleManager
             }
 
             $seenPaths[$pathKey] = true;
-            $size = $isDirectory ? 0 : (int) ($stat['size'] ?? -1);
+            $size = $isDirectory ? 0 : (int) $stat['size'];
 
             if ($size < 0 || $size > self::MAX_ARCHIVE_ENTRY_BYTES) {
                 $this->reject('A file in the ZIP archive exceeds the 50 MB limit.');
@@ -355,7 +355,7 @@ final readonly class ModuleManager
             ];
         }
 
-        if (! is_string($moduleName) || ! $this->isValidModuleName($moduleName) || ! $hasManifest) {
+        if (! $this->isValidModuleName($moduleName) || ! $hasManifest) {
             $this->reject('The ZIP archive must include a valid module.json in its module folder.');
         }
 

@@ -9,6 +9,9 @@ use Illuminate\Validation\Rules\File;
 
 final class InstallModuleRequest extends FormRequest
 {
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     public function rules(): array
     {
         return [

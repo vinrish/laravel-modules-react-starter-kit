@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Artisan;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Admin\Models\SystemSetting;
 use Modules\Admin\Models\WhitelistedIp;
@@ -246,7 +247,7 @@ test('activity cleanup does not expire history by default', function (): void {
         ->where('description', 'retained for reference')
         ->firstOrFail();
 
-    $this->artisan('activitylog:clean')->assertExitCode(1);
+    expect(Artisan::call('activitylog:clean'))->toBe(1);
 
     $this->assertModelExists($activity);
 });

@@ -6,6 +6,7 @@ namespace Modules\Admin\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -24,8 +25,9 @@ use Spatie\Activitylog\Support\LogOptions;
 #[WithoutIncrementing]
 final class SystemSetting extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
-    use HasFactory;
+
     use LogsActivity;
 
     /**
