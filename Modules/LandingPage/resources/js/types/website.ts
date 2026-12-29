@@ -11,6 +11,10 @@ export type WebsiteSectionAnimation = 'none' | 'fade' | 'rise' | 'zoom';
 
 export type WebsiteSectionTransition = 'fast' | 'normal' | 'slow';
 
+export type WebsiteSectionComponentLibrary = 'built-in' | 'material-ui';
+
+export type WebsiteSectionListScrollEffect = 'none' | 'stack-zoom';
+
 export type WebsiteSectionTheme =
     | 'default'
     | 'primary'
@@ -25,6 +29,8 @@ export interface WebsiteSectionGroup {
     layout?: WebsiteSectionLayout | null;
     animation?: WebsiteSectionAnimation | null;
     transition?: WebsiteSectionTransition | null;
+    component_library?: WebsiteSectionComponentLibrary | null;
+    list_scroll_effect?: WebsiteSectionListScrollEffect | null;
     sections: WebsiteSection[];
 }
 
@@ -41,6 +47,8 @@ export interface WebsitePageContent {
     sections_layout?: WebsiteSectionLayout | null;
     sections_animation?: WebsiteSectionAnimation | null;
     sections_transition?: WebsiteSectionTransition | null;
+    sections_component_library?: WebsiteSectionComponentLibrary | null;
+    sections_list_scroll_effect?: WebsiteSectionListScrollEffect | null;
     image_url?: string | null;
     image_alt?: string | null;
     sections: WebsiteSection[];

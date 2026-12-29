@@ -20,7 +20,9 @@ import type {
     WebsitePageContent,
     WebsiteSection,
     WebsiteSectionAnimation,
+    WebsiteSectionComponentLibrary,
     WebsiteSectionLayout,
+    WebsiteSectionListScrollEffect,
     WebsiteSectionGroup,
     WebsiteSectionTheme,
     WebsiteSectionTransition,
@@ -54,6 +56,16 @@ const SECTION_TRANSITION_OPTIONS = [
     { value: 'normal', label: 'Standard' },
     { value: 'slow', label: 'Slow' },
 ] satisfies BuilderOption<WebsiteSectionTransition>[];
+
+const SECTION_COMPONENT_LIBRARY_OPTIONS = [
+    { value: 'built-in', label: 'Built-in components' },
+    { value: 'material-ui', label: 'Material UI' },
+] satisfies BuilderOption<WebsiteSectionComponentLibrary>[];
+
+const SECTION_LIST_SCROLL_EFFECT_OPTIONS = [
+    { value: 'none', label: 'No scroll effect' },
+    { value: 'stack-zoom', label: 'Stack and zoom' },
+] satisfies BuilderOption<WebsiteSectionListScrollEffect>[];
 
 interface BuilderSelectProps<Value extends string> {
     id: string;
@@ -108,14 +120,20 @@ interface SectionBuilderControlsProps {
     layout?: WebsiteSectionLayout | null;
     animation?: WebsiteSectionAnimation | null;
     transition?: WebsiteSectionTransition | null;
+    componentLibrary?: WebsiteSectionComponentLibrary | null;
+    listScrollEffect?: WebsiteSectionListScrollEffect | null;
     errors: {
         layout?: string;
         animation?: string;
         transition?: string;
+        componentLibrary?: string;
+        listScrollEffect?: string;
     };
     onLayoutChange: (value: WebsiteSectionLayout) => void;
     onAnimationChange: (value: WebsiteSectionAnimation) => void;
     onTransitionChange: (value: WebsiteSectionTransition) => void;
+    onComponentLibraryChange: (value: WebsiteSectionComponentLibrary) => void;
+    onListScrollEffectChange: (value: WebsiteSectionListScrollEffect) => void;
 }
 
 function SectionBuilderControls({
@@ -123,10 +141,14 @@ function SectionBuilderControls({
     layout,
     animation,
     transition,
+    componentLibrary,
+    listScrollEffect,
     errors,
     onLayoutChange,
     onAnimationChange,
     onTransitionChange,
+    onComponentLibraryChange,
+    onListScrollEffectChange,
 }: SectionBuilderControlsProps) {
     return (
         <fieldset className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
@@ -137,7 +159,7 @@ function SectionBuilderControls({
                 Choose a built-in layout and motion style. Animations respect
                 visitors’ reduced-motion preferences.
             </p>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <BuilderSelect
                     id={`${idPrefix}-layout`}
                     label="Layout"
@@ -162,6 +184,24 @@ function SectionBuilderControls({
                     error={errors.transition}
                     onChange={onTransitionChange}
                 />
+                <BuilderSelect
+                    id={`${idPrefix}-component-library`}
+                    label="Component library"
+                    value={componentLibrary ?? 'built-in'}
+                    options={SECTION_COMPONENT_LIBRARY_OPTIONS}
+                    error={errors.componentLibrary}
+                    onChange={onComponentLibraryChange}
+                />
+                {(layout ?? 'cards') === 'list' && (
+                    <BuilderSelect
+                        id={`${idPrefix}-list-scroll-effect`}
+                        label="List scroll effect"
+                        value={listScrollEffect ?? 'none'}
+                        options={SECTION_LIST_SCROLL_EFFECT_OPTIONS}
+                        error={errors.listScrollEffect}
+                        onChange={onListScrollEffectChange}
+                    />
+                )}
             </div>
         </fieldset>
     );
@@ -1546,6 +1586,12 @@ export default function Index({ website }: IndexProps) {
                                                     transition={
                                                         page.sections_transition
                                                     }
+                                                    componentLibrary={
+                                                        page.sections_component_library
+                                                    }
+                                                    listScrollEffect={
+                                                        page.sections_list_scroll_effect
+                                                    }
                                                     errors={{
                                                         layout: fieldError(
                                                             `pages.${pageIndex}.sections_layout`,
@@ -1556,6 +1602,14 @@ export default function Index({ website }: IndexProps) {
                                                         transition: fieldError(
                                                             `pages.${pageIndex}.sections_transition`,
                                                         ),
+                                                        componentLibrary:
+                                                            fieldError(
+                                                                `pages.${pageIndex}.sections_component_library`,
+                                                            ),
+                                                        listScrollEffect:
+                                                            fieldError(
+                                                                `pages.${pageIndex}.sections_list_scroll_effect`,
+                                                            ),
                                                     }}
                                                     onLayoutChange={(value) =>
                                                         updatePage(
@@ -1579,6 +1633,24 @@ export default function Index({ website }: IndexProps) {
                                                         updatePage(
                                                             pageIndex,
                                                             'sections_transition',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onComponentLibraryChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_component_library',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onListScrollEffectChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_list_scroll_effect',
                                                             value,
                                                         )
                                                     }
@@ -2030,6 +2102,12 @@ export default function Index({ website }: IndexProps) {
                                                         transition={
                                                             group.transition
                                                         }
+                                                        componentLibrary={
+                                                            group.component_library
+                                                        }
+                                                        listScrollEffect={
+                                                            group.list_scroll_effect
+                                                        }
                                                         errors={{
                                                             layout: fieldError(
                                                                 `pages.${pageIndex}.additional_section_groups.${groupIndex}.layout`,
@@ -2041,6 +2119,14 @@ export default function Index({ website }: IndexProps) {
                                                             transition:
                                                                 fieldError(
                                                                     `pages.${pageIndex}.additional_section_groups.${groupIndex}.transition`,
+                                                                ),
+                                                            componentLibrary:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.component_library`,
+                                                                ),
+                                                            listScrollEffect:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.list_scroll_effect`,
                                                                 ),
                                                         }}
                                                         onLayoutChange={(
@@ -2070,6 +2156,26 @@ export default function Index({ website }: IndexProps) {
                                                                 pageIndex,
                                                                 groupIndex,
                                                                 'transition',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onComponentLibraryChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'component_library',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onListScrollEffectChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'list_scroll_effect',
                                                                 value,
                                                             )
                                                         }
