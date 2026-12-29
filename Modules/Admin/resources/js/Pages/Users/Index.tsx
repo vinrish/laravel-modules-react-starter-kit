@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import type { SharedData } from '@/types';
 import type {
     AdminUser,
     PaginatedData,
@@ -32,6 +33,15 @@ interface IndexProps {
 }
 
 export default function Index({ users, stats, roles, filters }: IndexProps) {
+    const currentUser = usePage<SharedData>().props.auth.user;
+    const permissions = new Set(currentUser?.permissions ?? []);
+    const isAdmin = currentUser?.roles?.includes('admin') ?? false;
+    const canCreateUser = permissions.has('users.create');
+    const canViewUser = permissions.has('users.view');
+    const canEditUser = permissions.has('users.edit');
+    const canDeleteUser = permissions.has('users.delete');
+    const canActivateUser = permissions.has('users.activate');
+    const canDeactivateUser = permissions.has('users.deactivate');
     const [search, setSearch] = useState(filters.search || '');
     const [selectedRole, setSelectedRole] = useState(filters.role || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
@@ -79,6 +89,10 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
     };
 
     const handleToggleStatus = (user: AdminUser) => {
+        if (user.is_active ? !canDeactivateUser : !canActivateUser) {
+            return;
+        }
+
         const actionText = user.is_active ? 'deactivate' : 'activate';
         if (
             window.confirm(
@@ -100,6 +114,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
     };
 
     const handleDeleteUser = (user: AdminUser) => {
+        if (!canDeleteUser) {
+            return;
+        }
         if (
             window.confirm(
                 `Are you sure you want to permanently delete ${user.name}? This action cannot be undone.`,
@@ -131,17 +148,21 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
             title="User Management"
             subtitle="Manage system accounts, assign roles, and control activation status."
             breadcrumbs={[
-                { label: 'Admin', href: '/admin/dashboard' },
+                ...(isAdmin
+                    ? [{ label: 'Admin', href: '/admin/dashboard' }]
+                    : []),
                 { label: 'Users' },
             ]}
             action={
-                <Link
-                    href="/admin/users/create"
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden"
-                >
-                    <Plus className="h-4 w-4" />
-                    <span>Create User</span>
-                </Link>
+                canCreateUser ? (
+                    <Link
+                        href="/admin/users/create"
+                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden"
+                    >
+                        <Plus className="h-4 w-4" />
+                        <span>Create User</span>
+                    </Link>
+                ) : undefined
             }
         >
             <Head title="Users - Admin" />
@@ -317,12 +338,18 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                             .toUpperCase()}
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <Link
-                                                            href={`/admin/users/${user.id}`}
-                                                            className="font-medium text-foreground hover:underline"
-                                                        >
-                                                            {user.name}
-                                                        </Link>
+                                                        {canViewUser ? (
+                                                            <Link
+                                                                href={`/admin/users/${user.id}`}
+                                                                className="font-medium text-foreground hover:underline"
+                                                            >
+                                                                {user.name}
+                                                            </Link>
+                                                        ) : (
+                                                            <span className="font-medium text-foreground">
+                                                                {user.name}
+                                                            </span>
+                                                        )}
                                                         <p className="truncate text-xs text-muted-foreground">
                                                             {user.email}
                                                         </p>
@@ -356,32 +383,47 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                             </td>
 
                                             <td className="px-6 py-4">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleToggleStatus(user)
-                                                    }
-                                                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-80 ${
-                                                        user.is_active
-                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                            : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                                                    }`}
-                                                    title={`Click to ${user.is_active ? 'deactivate' : 'activate'}`}
-                                                >
-                                                    {user.is_active ? (
-                                                        <>
+                                                {user.is_active ? (
+                                                    canDeactivateUser ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleToggleStatus(
+                                                                    user,
+                                                                )
+                                                            }
+                                                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition-opacity hover:opacity-80 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                            title="Deactivate user"
+                                                        >
                                                             <CheckCircle className="h-3.5 w-3.5" />
                                                             <span>Active</span>
-                                                        </>
+                                                        </button>
                                                     ) : (
-                                                        <>
-                                                            <XCircle className="h-3.5 w-3.5" />
-                                                            <span>
-                                                                Inactive
-                                                            </span>
-                                                        </>
-                                                    )}
-                                                </button>
+                                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                            <CheckCircle className="h-3.5 w-3.5" />
+                                                            <span>Active</span>
+                                                        </span>
+                                                    )
+                                                ) : canActivateUser ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleToggleStatus(
+                                                                user,
+                                                            )
+                                                        }
+                                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-800 transition-opacity hover:opacity-80 dark:bg-rose-950/60 dark:text-rose-300"
+                                                        title="Activate user"
+                                                    >
+                                                        <XCircle className="h-3.5 w-3.5" />
+                                                        <span>Inactive</span>
+                                                    </button>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                                        <XCircle className="h-3.5 w-3.5" />
+                                                        <span>Inactive</span>
+                                                    </span>
+                                                )}
                                             </td>
 
                                             <td className="px-6 py-4 text-xs whitespace-nowrap text-muted-foreground">
@@ -399,34 +441,40 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                                             <td className="px-6 py-4 text-right">
                                                 <div className="flex items-center justify-end gap-2">
-                                                    <Link
-                                                        href={`/admin/users/${user.id}`}
-                                                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                                        title="View user"
-                                                    >
-                                                        <Eye className="h-4 w-4" />
-                                                    </Link>
+                                                    {canViewUser && (
+                                                        <Link
+                                                            href={`/admin/users/${user.id}`}
+                                                            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                            title="View user"
+                                                        >
+                                                            <Eye className="h-4 w-4" />
+                                                        </Link>
+                                                    )}
 
-                                                    <Link
-                                                        href={`/admin/users/${user.id}/edit`}
-                                                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                                        title="Edit user"
-                                                    >
-                                                        <Edit3 className="h-4 w-4" />
-                                                    </Link>
+                                                    {canEditUser && (
+                                                        <Link
+                                                            href={`/admin/users/${user.id}/edit`}
+                                                            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                            title="Edit user"
+                                                        >
+                                                            <Edit3 className="h-4 w-4" />
+                                                        </Link>
+                                                    )}
 
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            handleDeleteUser(
-                                                                user,
-                                                            )
-                                                        }
-                                                        className="rounded-md p-1.5 text-destructive transition-colors hover:bg-destructive/10"
-                                                        title="Delete user"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
+                                                    {canDeleteUser && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleDeleteUser(
+                                                                    user,
+                                                                )
+                                                            }
+                                                            className="rounded-md p-1.5 text-destructive transition-colors hover:bg-destructive/10"
+                                                            title="Delete user"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -451,13 +499,15 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                         ? 'Try adjusting your search or filters to find what you are looking for.'
                                                         : 'Get started by creating your first system user.'}
                                                 </p>
-                                                <Link
-                                                    href="/admin/users/create"
-                                                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                                                >
-                                                    <Plus className="h-4 w-4" />
-                                                    <span>Create User</span>
-                                                </Link>
+                                                {canCreateUser && (
+                                                    <Link
+                                                        href="/admin/users/create"
+                                                        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                                                    >
+                                                        <Plus className="h-4 w-4" />
+                                                        <span>Create User</span>
+                                                    </Link>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>

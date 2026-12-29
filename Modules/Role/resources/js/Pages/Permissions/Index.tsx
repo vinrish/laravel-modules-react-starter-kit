@@ -13,12 +13,23 @@ export default function Index({ permissions }: IndexProps) {
     const filteredPermissions = permissions.filter((permission) =>
         permission.name.toLowerCase().includes(searchTerm.toLowerCase()),
     );
+    const groupedPermissions = filteredPermissions.reduce<
+        Record<string, Permission[]>
+    >((groups, permission) => {
+        const groupName = permission.name.includes('.')
+            ? permission.name.split('.')[0]
+            : 'other';
+        groups[groupName] ??= [];
+        groups[groupName].push(permission);
+
+        return groups;
+    }, {});
 
     return (
         <RolesLayout title="Permissions Overview">
             <Head title="Permissions Overview" />
 
-            <div className="space-y-6">
+            <div className="space-y-4">
                 <div className="flex flex-col gap-4 border-b border-gray-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
                     <div>
                         <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
@@ -41,26 +52,55 @@ export default function Index({ permissions }: IndexProps) {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {filteredPermissions.map((permission) => (
-                        <div
-                            key={permission.id}
-                            className="flex flex-col justify-between rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-colors hover:border-[#f9322c]/40 dark:border-gray-700 dark:bg-gray-800/40"
-                        >
-                            <div>
-                                <h3 className="text-sm font-semibold text-gray-900 capitalize dark:text-gray-100">
-                                    {permission.name.replace(/_/g, ' ')}
+                <div className="space-y-4">
+                    {Object.entries(groupedPermissions).map(
+                        ([groupName, groupPermissions]) => (
+                            <section key={groupName} className="space-y-2">
+                                <h3 className="text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-300">
+                                    {groupName === 'users'
+                                        ? 'User permissions'
+                                        : groupName === 'other'
+                                          ? 'Other permissions'
+                                          : `${groupName} permissions`}
                                 </h3>
-                                <p className="mt-1 font-mono text-xs text-gray-500 dark:text-gray-400">
-                                    {permission.name}
-                                </p>
-                            </div>
-                            <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-[11px] text-gray-400 dark:border-gray-800/80">
-                                <span>Guard: {permission.guard_name}</span>
-                                <span>ID: #{permission.id}</span>
-                            </div>
-                        </div>
-                    ))}
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+                                    {groupPermissions.map((permission) => {
+                                        const permissionLabel =
+                                            permission.name.split('.')[1] ??
+                                            permission.name;
+
+                                        return (
+                                            <div
+                                                key={permission.id}
+                                                className="flex flex-col justify-between rounded-md border border-gray-200 bg-white p-2.5 shadow-xs transition-colors hover:border-[#f9322c]/40 dark:border-gray-700 dark:bg-gray-800/40"
+                                            >
+                                                <div>
+                                                    <h3 className="text-xs font-semibold text-gray-900 capitalize dark:text-gray-100">
+                                                        {permissionLabel.replace(
+                                                            /[-_]/g,
+                                                            ' ',
+                                                        )}
+                                                    </h3>
+                                                    <p className="mt-0.5 truncate font-mono text-[11px] text-gray-500 dark:text-gray-400">
+                                                        {permission.name}
+                                                    </p>
+                                                </div>
+                                                <div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2 text-[10px] text-gray-400 dark:border-gray-800/80">
+                                                    <span>
+                                                        Guard:{' '}
+                                                        {permission.guard_name}
+                                                    </span>
+                                                    <span>
+                                                        ID: #{permission.id}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        ),
+                    )}
                 </div>
 
                 {filteredPermissions.length === 0 && (

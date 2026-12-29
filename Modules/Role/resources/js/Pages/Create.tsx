@@ -1,5 +1,6 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
+import type { SharedData } from '@/types';
 import RolesLayout from '../Layouts/RolesLayout';
 import PermissionCheckboxGroup from '../Components/PermissionCheckboxGroup';
 import type { Permission, RoleFormData } from '../types';
@@ -9,6 +10,9 @@ interface CreateProps {
 }
 
 export default function Create({ permissions }: CreateProps) {
+    const canViewAllRoles = new Set(
+        usePage<SharedData>().props.auth.user?.permissions ?? [],
+    ).has('roles.view-all');
     const { data, setData, post, processing, errors } = useForm<RoleFormData>({
         name: '',
         guard_name: 'web',
@@ -24,12 +28,14 @@ export default function Create({ permissions }: CreateProps) {
         <RolesLayout
             title="Create Role"
             action={
-                <Link
-                    href="/roles"
-                    className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                >
-                    Cancel
-                </Link>
+                canViewAllRoles ? (
+                    <Link
+                        href="/roles"
+                        className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                        Cancel
+                    </Link>
+                ) : undefined
             }
         >
             <Head title="Create Role" />
@@ -91,12 +97,14 @@ export default function Create({ permissions }: CreateProps) {
                 </div>
 
                 <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
-                    <Link
-                        href="/roles"
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-                    >
-                        Cancel
-                    </Link>
+                    {canViewAllRoles && (
+                        <Link
+                            href="/roles"
+                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                        >
+                            Cancel
+                        </Link>
+                    )}
                     <button
                         type="submit"
                         disabled={processing}

@@ -1,5 +1,6 @@
-import { Head, Link, useForm, router } from '@inertiajs/react';
+import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import type { SharedData } from '@/types';
 import type { AdminUser, Role } from '../../types';
 import { ArrowLeft, Save, Shield, Check, Trash2, Power } from 'lucide-react';
 
@@ -9,7 +10,19 @@ interface EditProps {
 }
 
 export default function Edit({ user, roles }: EditProps) {
-    const { data, setData, put, processing, errors } = useForm({
+    const currentUser = usePage<SharedData>().props.auth.user;
+    const permissions = new Set(currentUser?.permissions ?? []);
+    const canViewAllUsers = permissions.has('users.view-all');
+    const canViewUser = permissions.has('users.view');
+    const canEditRoles = permissions.has('roles.edit');
+    const canUpdateUser = permissions.has('users.update');
+    const canDeleteUser = permissions.has('users.delete');
+    const canActivateUser = permissions.has('users.activate');
+    const canDeactivateUser = permissions.has('users.deactivate');
+    const canChangeStatus = user.is_active
+        ? canDeactivateUser
+        : canActivateUser;
+    const { data, setData, put, processing, errors, transform } = useForm({
         name: user.name || '',
         email: user.email || '',
         password: '',
@@ -19,6 +32,10 @@ export default function Edit({ user, roles }: EditProps) {
     });
 
     const handleRoleToggle = (roleName: string) => {
+        if (!canUpdateUser) {
+            return;
+        }
+
         if (data.roles.includes(roleName)) {
             setData(
                 'roles',
@@ -31,10 +48,29 @@ export default function Edit({ user, roles }: EditProps) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!canUpdateUser) {
+            return;
+        }
+
+        transform((formData) => {
+            const { roles: selectedRoles, is_active, ...userData } = formData;
+
+            return {
+                ...userData,
+                ...(canEditRoles ? { roles: selectedRoles } : {}),
+                ...((is_active ? canActivateUser : canDeactivateUser)
+                    ? { is_active }
+                    : {}),
+            };
+        });
         put(`/admin/users/${user.id}`);
     };
 
     const handleToggleStatus = () => {
+        if (!canChangeStatus) {
+            return;
+        }
         const actionText = user.is_active ? 'deactivate' : 'activate';
         if (
             window.confirm(
@@ -50,6 +86,9 @@ export default function Edit({ user, roles }: EditProps) {
     };
 
     const handleDelete = () => {
+        if (!canDeleteUser) {
+            return;
+        }
         if (
             window.confirm(
                 `Are you sure you want to delete ${user.name}? This action cannot be undone.`,
@@ -64,28 +103,38 @@ export default function Edit({ user, roles }: EditProps) {
             title={`Edit User: ${user.name}`}
             subtitle="Update user profile information, roles, credentials, and activation state."
             breadcrumbs={[
-                { label: 'Admin', href: '/admin/dashboard' },
-                { label: 'Users', href: '/admin/users' },
-                { label: user.name, href: `/admin/users/${user.id}` },
+                ...(currentUser?.roles?.includes('admin')
+                    ? [{ label: 'Admin', href: '/admin/dashboard' }]
+                    : []),
+                ...(canViewAllUsers
+                    ? [{ label: 'Users', href: '/admin/users' }]
+                    : [{ label: 'Users' }]),
+                ...(canViewUser
+                    ? [{ label: user.name, href: `/admin/users/${user.id}` }]
+                    : [{ label: user.name }]),
                 { label: 'Edit' },
             ]}
             action={
                 <div className="flex items-center gap-2">
-                    <Link
-                        href={`/admin/users/${user.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden"
-                    >
-                        <ArrowLeft className="h-4 w-4" />
-                        <span>View Profile</span>
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/10 px-3.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20 focus:outline-hidden"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        <span>Delete</span>
-                    </button>
+                    {canViewUser && (
+                        <Link
+                            href={`/admin/users/${user.id}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden"
+                        >
+                            <ArrowLeft className="h-4 w-4" />
+                            <span>View Profile</span>
+                        </Link>
+                    )}
+                    {canDeleteUser && (
+                        <button
+                            type="button"
+                            onClick={handleDelete}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/10 px-3.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20 focus:outline-hidden"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            <span>Delete</span>
+                        </button>
+                    )}
                 </div>
             }
         >
@@ -118,6 +167,7 @@ export default function Edit({ user, roles }: EditProps) {
                                 <input
                                     id="name"
                                     type="text"
+                                    disabled={!canUpdateUser}
                                     value={data.name}
                                     onChange={(e) =>
                                         setData('name', e.target.value)
@@ -149,6 +199,7 @@ export default function Edit({ user, roles }: EditProps) {
                                 <input
                                     id="email"
                                     type="email"
+                                    disabled={!canUpdateUser}
                                     value={data.email}
                                     onChange={(e) =>
                                         setData('email', e.target.value)
@@ -190,6 +241,7 @@ export default function Edit({ user, roles }: EditProps) {
                                     <input
                                         id="password"
                                         type="password"
+                                        disabled={!canUpdateUser}
                                         value={data.password}
                                         onChange={(e) =>
                                             setData('password', e.target.value)
@@ -218,6 +270,7 @@ export default function Edit({ user, roles }: EditProps) {
                                     <input
                                         id="password_confirmation"
                                         type="password"
+                                        disabled={!canUpdateUser}
                                         value={data.password_confirmation}
                                         onChange={(e) =>
                                             setData(
@@ -244,125 +297,154 @@ export default function Edit({ user, roles }: EditProps) {
 
                     <hr className="border-border" />
 
-                    {/* Roles Assignment */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-primary" />
-                            <h3 className="text-base font-semibold text-foreground">
-                                Role Assignment
-                            </h3>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Select the roles assigned to this user to control
-                            permissions.
-                        </p>
+                    {canEditRoles && (
+                        <>
+                            {/* Roles Assignment */}
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-2">
+                                    <Shield className="h-4 w-4 text-primary" />
+                                    <h3 className="text-base font-semibold text-foreground">
+                                        Role Assignment
+                                    </h3>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Select the roles assigned to this user to
+                                    control permissions.
+                                </p>
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {roles.map((role) => {
-                                const isChecked = data.roles.includes(
-                                    role.name,
-                                );
-                                return (
-                                    <label
-                                        key={role.id}
-                                        className={`flex cursor-pointer items-center justify-between rounded-lg border p-3.5 transition-colors ${
-                                            isChecked
-                                                ? 'border-primary bg-primary/5 text-foreground'
-                                                : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <input
-                                                type="checkbox"
-                                                checked={isChecked}
-                                                onChange={() =>
-                                                    handleRoleToggle(role.name)
-                                                }
-                                                className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
-                                            />
-                                            <div>
-                                                <p className="text-sm font-medium text-foreground capitalize">
-                                                    {role.name}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Guard: {role.guard_name}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        {isChecked && (
-                                            <Check className="h-4 w-4 text-primary" />
-                                        )}
-                                    </label>
-                                );
-                            })}
-                        </div>
-                        {errors.roles && (
-                            <p className="text-xs text-destructive">
-                                {errors.roles}
-                            </p>
-                        )}
-                    </div>
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    {roles.map((role) => {
+                                        const isChecked = data.roles.includes(
+                                            role.name,
+                                        );
+                                        return (
+                                            <label
+                                                key={role.id}
+                                                className={`flex cursor-pointer items-center justify-between rounded-lg border p-3.5 transition-colors ${
+                                                    isChecked
+                                                        ? 'border-primary bg-primary/5 text-foreground'
+                                                        : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
+                                                }`}
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isChecked}
+                                                        disabled={
+                                                            !canUpdateUser
+                                                        }
+                                                        onChange={() =>
+                                                            handleRoleToggle(
+                                                                role.name,
+                                                            )
+                                                        }
+                                                        className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                                                    />
+                                                    <div>
+                                                        <p className="text-sm font-medium text-foreground capitalize">
+                                                            {role.name}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Guard:{' '}
+                                                            {role.guard_name}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                {isChecked && (
+                                                    <Check className="h-4 w-4 text-primary" />
+                                                )}
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                                {errors.roles && (
+                                    <p className="text-xs text-destructive">
+                                        {errors.roles}
+                                    </p>
+                                )}
+                            </div>
 
-                    <hr className="border-border" />
+                            <hr className="border-border" />
+                        </>
+                    )}
 
                     {/* Account Status */}
-                    <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                            <h3 className="text-base font-semibold text-foreground">
-                                Account Status
-                            </h3>
-                            <button
-                                type="button"
-                                onClick={handleToggleStatus}
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                            >
-                                <Power className="h-3.5 w-3.5" />
-                                <span>
-                                    {user.is_active
-                                        ? 'Quick Deactivate'
-                                        : 'Quick Activate'}
-                                </span>
-                            </button>
-                        </div>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4">
-                            <input
-                                type="checkbox"
-                                checked={data.is_active}
-                                onChange={(e) =>
-                                    setData('is_active', e.target.checked)
-                                }
-                                className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
-                            />
-                            <div>
-                                <p className="text-sm font-medium text-foreground">
-                                    Active Account
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    Active users are permitted to authenticate
-                                    and access platform functions.
-                                </p>
+                    {(canActivateUser || canDeactivateUser) && (
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-base font-semibold text-foreground">
+                                    Account Status
+                                </h3>
+                                {canChangeStatus && (
+                                    <button
+                                        type="button"
+                                        onClick={handleToggleStatus}
+                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                                    >
+                                        <Power className="h-3.5 w-3.5" />
+                                        <span>
+                                            {user.is_active
+                                                ? 'Quick Deactivate'
+                                                : 'Quick Activate'}
+                                        </span>
+                                    </button>
+                                )}
                             </div>
-                        </label>
-                    </div>
+                            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4">
+                                <input
+                                    type="checkbox"
+                                    checked={data.is_active}
+                                    disabled={
+                                        !canUpdateUser ||
+                                        (data.is_active
+                                            ? !canDeactivateUser
+                                            : !canActivateUser)
+                                    }
+                                    onChange={(e) =>
+                                        setData('is_active', e.target.checked)
+                                    }
+                                    className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                                />
+                                <div>
+                                    <p className="text-sm font-medium text-foreground">
+                                        Active Account
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Active users are permitted to
+                                        authenticate and access platform
+                                        functions.
+                                    </p>
+                                </div>
+                            </label>
+                        </div>
+                    )}
 
                     {/* Form Actions */}
                     <div className="flex items-center justify-end gap-3 pt-4">
-                        <Link
-                            href="/admin/users"
-                            className="rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                        >
-                            Cancel
-                        </Link>
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden disabled:opacity-50"
-                        >
-                            <Save className="h-4 w-4" />
-                            <span>
-                                {processing ? 'Saving...' : 'Save Changes'}
-                            </span>
-                        </button>
+                        {(canViewAllUsers || canViewUser) && (
+                            <Link
+                                href={
+                                    canViewAllUsers
+                                        ? '/admin/users'
+                                        : `/admin/users/${user.id}`
+                                }
+                                className="rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                            >
+                                Cancel
+                            </Link>
+                        )}
+                        {canUpdateUser && (
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:outline-hidden disabled:opacity-50"
+                            >
+                                <Save className="h-4 w-4" />
+                                <span>
+                                    {processing ? 'Saving...' : 'Save Changes'}
+                                </span>
+                            </button>
+                        )}
                     </div>
                 </form>
             </div>

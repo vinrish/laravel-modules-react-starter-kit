@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\Role\Enums\PermissionName;
 use Modules\Role\Enums\RoleName;
 
 // Route::middleware(['auth'])->get('/users', function (Request $request): RedirectResponse {
@@ -23,7 +24,8 @@ use Modules\Role\Enums\RoleName;
 //    return to_route('home');
 // })->name('settings');
 Route::middleware(['auth'])->get('/users', function (Request $request): RedirectResponse {
-    if ($request->user()?->hasRole(RoleName::Admin->value)) {
+    if ($request->user()?->hasRole(RoleName::Admin->value)
+        || $request->user()?->hasPermissionTo(PermissionName::ViewAllUsers->value)) {
         return to_route('admin.users.index');
     }
 

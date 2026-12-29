@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\LandingPage\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use Modules\LandingPage\Http\Controllers\LandingPageController;
+use Modules\LandingPage\Policies\LandingPagePolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 final class LandingPageServiceProvider extends ModuleServiceProvider
@@ -34,6 +37,13 @@ final class LandingPageServiceProvider extends ModuleServiceProvider
         EventServiceProvider::class,
         RouteServiceProvider::class,
     ];
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        Gate::policy(LandingPageController::class, LandingPagePolicy::class);
+    }
 
     /**
      * Define module schedules.

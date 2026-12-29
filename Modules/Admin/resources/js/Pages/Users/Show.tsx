@@ -1,5 +1,6 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import type { SharedData } from '@/types';
 import type { AdminUser } from '../../types';
 import {
     ArrowLeft,
@@ -19,7 +20,21 @@ interface ShowProps {
 }
 
 export default function Show({ user }: ShowProps) {
+    const currentUser = usePage<SharedData>().props.auth.user;
+    const permissions = new Set(currentUser?.permissions ?? []);
+    const canViewAllUsers = permissions.has('users.view-all');
+    const canEditUser = permissions.has('users.edit');
+    const canDeleteUser = permissions.has('users.delete');
+    const canActivateUser = permissions.has('users.activate');
+    const canDeactivateUser = permissions.has('users.deactivate');
+    const canChangeStatus = user.is_active
+        ? canDeactivateUser
+        : canActivateUser;
+
     const handleToggleStatus = () => {
+        if (!canChangeStatus) {
+            return;
+        }
         const actionText = user.is_active ? 'deactivate' : 'activate';
         if (
             window.confirm(
@@ -35,6 +50,9 @@ export default function Show({ user }: ShowProps) {
     };
 
     const handleDelete = () => {
+        if (!canDeleteUser) {
+            return;
+        }
         if (
             window.confirm(
                 `Are you sure you want to delete ${user.name}? This action cannot be undone.`,
@@ -74,48 +92,60 @@ export default function Show({ user }: ShowProps) {
             title={`User Details: ${user.name}`}
             subtitle="View detailed account settings, assigned roles, and security permissions."
             breadcrumbs={[
-                { label: 'Admin', href: '/admin/dashboard' },
-                { label: 'Users', href: '/admin/users' },
+                ...(currentUser?.roles?.includes('admin')
+                    ? [{ label: 'Admin', href: '/admin/dashboard' }]
+                    : []),
+                ...(canViewAllUsers
+                    ? [{ label: 'Users', href: '/admin/users' }]
+                    : [{ label: 'Users' }]),
                 { label: user.name },
             ]}
             action={
                 <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                        href="/admin/users"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden"
-                    >
-                        <ArrowLeft className="h-4 w-4" />
-                        <span>Back</span>
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={handleToggleStatus}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                            user.is_active
-                                ? 'border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
-                                : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                        }`}
-                    >
-                        <Power className="h-4 w-4" />
-                        <span>
-                            {user.is_active ? 'Deactivate' : 'Activate'}
-                        </span>
-                    </button>
-                    <Link
-                        href={`/admin/users/${user.id}/edit`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:outline-hidden"
-                    >
-                        <Edit3 className="h-4 w-4" />
-                        <span>Edit User</span>
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/10 px-3.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20 focus:outline-hidden"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        <span>Delete</span>
-                    </button>
+                    {canViewAllUsers && (
+                        <Link
+                            href="/admin/users"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden"
+                        >
+                            <ArrowLeft className="h-4 w-4" />
+                            <span>Back</span>
+                        </Link>
+                    )}
+                    {canChangeStatus && (
+                        <button
+                            type="button"
+                            onClick={handleToggleStatus}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                                user.is_active
+                                    ? 'border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                                    : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            }`}
+                        >
+                            <Power className="h-4 w-4" />
+                            <span>
+                                {user.is_active ? 'Deactivate' : 'Activate'}
+                            </span>
+                        </button>
+                    )}
+                    {canEditUser && (
+                        <Link
+                            href={`/admin/users/${user.id}/edit`}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus:outline-hidden"
+                        >
+                            <Edit3 className="h-4 w-4" />
+                            <span>Edit User</span>
+                        </Link>
+                    )}
+                    {canDeleteUser && (
+                        <button
+                            type="button"
+                            onClick={handleDelete}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/10 px-3.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20 focus:outline-hidden"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            <span>Delete</span>
+                        </button>
+                    )}
                 </div>
             }
         >

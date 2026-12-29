@@ -17,8 +17,11 @@ final readonly class UpdateUserAction
         $attributes = [
             'name' => $data->name,
             'email' => $data->email,
-            'is_active' => $data->isActive,
         ];
+
+        if ($data->isActive !== null) {
+            $attributes['is_active'] = $data->isActive;
+        }
 
         if ($data->password !== null && $data->password !== '') {
             $attributes['password'] = $data->password;
@@ -26,7 +29,9 @@ final readonly class UpdateUserAction
 
         $user->update($attributes);
 
-        $user->syncRoles($data->roles);
+        if ($data->roles !== null) {
+            $user->syncRoles($data->roles);
+        }
 
         return $user->refresh();
     }

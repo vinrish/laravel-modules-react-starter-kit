@@ -10,6 +10,9 @@ export default function AppHeader() {
     const user = auth?.user;
 
     const isAdmin = user?.roles?.includes('admin') ?? false;
+    const canViewAllRoles =
+        user?.permissions?.includes('roles.view-all') ?? false;
+    const canCreateRole = user?.permissions?.includes('roles.create') ?? false;
 
     const navItems: NavItem[] = [
         ...(isAdmin
@@ -27,16 +30,29 @@ export default function AppHeader() {
                       isActive: url === '/',
                   },
               ]),
-        {
-            title: 'Roles',
-            href: '/roles',
-            isActive: url.startsWith('/roles'),
-        },
-        {
-            title: 'Permissions',
-            href: '/permissions',
-            isActive: url.startsWith('/permissions'),
-        },
+        ...(canViewAllRoles
+            ? [
+                  {
+                      title: 'Roles',
+                      href: '/roles',
+                      isActive: url.startsWith('/roles'),
+                  },
+                  {
+                      title: 'Permissions',
+                      href: '/permissions',
+                      isActive: url.startsWith('/permissions'),
+                  },
+              ]
+            : []),
+        ...(canCreateRole && !canViewAllRoles
+            ? [
+                  {
+                      title: 'Create Role',
+                      href: '/roles/create',
+                      isActive: url === '/roles/create',
+                  },
+              ]
+            : []),
     ];
 
     return (

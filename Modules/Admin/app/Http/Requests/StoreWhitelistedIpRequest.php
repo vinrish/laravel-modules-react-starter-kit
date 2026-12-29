@@ -6,6 +6,7 @@ namespace Modules\Admin\Http\Requests;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Admin\Models\WhitelistedIp;
 
 final class StoreWhitelistedIpRequest extends FormRequest
 {
@@ -41,6 +42,11 @@ final class StoreWhitelistedIpRequest extends FormRequest
         }
 
         return false;
+    }
+
+    public function authorize(): bool
+    {
+        return $this->user()?->can('create', WhitelistedIp::class) ?? false;
     }
 
     /**

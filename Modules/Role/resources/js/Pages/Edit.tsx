@@ -1,5 +1,6 @@
-import { Head, Link, useForm, router } from '@inertiajs/react';
+import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
+import type { SharedData } from '@/types';
 import RolesLayout from '../Layouts/RolesLayout';
 import PermissionCheckboxGroup from '../Components/PermissionCheckboxGroup';
 import RoleBadge from '../Components/RoleBadge';
@@ -11,6 +12,12 @@ interface EditProps {
 }
 
 export default function Edit({ role, permissions }: EditProps) {
+    const userPermissions = new Set(
+        usePage<SharedData>().props.auth.user?.permissions ?? [],
+    );
+    const canViewAllRoles = userPermissions.has('roles.view-all');
+    const canViewRole = userPermissions.has('roles.view');
+    const canDeleteRole = userPermissions.has('roles.delete');
     const { data, setData, put, processing, errors } = useForm<RoleFormData>({
         name: role.name,
         guard_name: role.guard_name,
@@ -38,21 +45,27 @@ export default function Edit({ role, permissions }: EditProps) {
         <RolesLayout
             title={`Edit Role: ${role.name}`}
             action={
-                <div className="flex items-center gap-2">
-                    <Link
-                        href={`/roles/${role.id}`}
-                        className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                    >
-                        View Details
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        className="inline-flex items-center rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/60"
-                    >
-                        Delete Role
-                    </button>
-                </div>
+                canViewRole || canDeleteRole ? (
+                    <div className="flex items-center gap-2">
+                        {canViewRole && (
+                            <Link
+                                href={`/roles/${role.id}`}
+                                className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                                View Details
+                            </Link>
+                        )}
+                        {canDeleteRole && (
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                className="inline-flex items-center rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/60"
+                            >
+                                Delete Role
+                            </button>
+                        )}
+                    </div>
+                ) : undefined
             }
         >
             <Head title={`Edit Role: ${role.name}`} />
@@ -120,12 +133,14 @@ export default function Edit({ role, permissions }: EditProps) {
                 </div>
 
                 <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
-                    <Link
-                        href="/roles"
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-                    >
-                        Cancel
-                    </Link>
+                    {canViewAllRoles && (
+                        <Link
+                            href="/roles"
+                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                        >
+                            Cancel
+                        </Link>
+                    )}
                     <button
                         type="submit"
                         disabled={processing}

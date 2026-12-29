@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Modules\Admin\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Admin\Models\SystemSetting;
 
 final class UpdateSystemSettingsRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can('update', SystemSetting::class) ?? false;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
