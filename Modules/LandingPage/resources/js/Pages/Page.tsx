@@ -14,7 +14,9 @@ import {
     ChevronLeft,
     ChevronRight,
     Mail,
+    Pause,
     Phone,
+    Play,
 } from 'lucide-react';
 import { getWebsiteSectionThemeStyles } from '../lib/website-section-themes';
 import WebsiteLayout from './WebsiteLayout';
@@ -22,6 +24,7 @@ import type {
     PublicWebsiteData,
     WebsiteSection,
     WebsiteSectionComponentLibrary,
+    WebsiteSectionHoverEffect,
     WebsiteSectionListScrollEffect,
     WebsiteSectionGroup,
     WebsiteSectionLayout,
@@ -47,6 +50,13 @@ const SECTION_TRANSITION_CLASSES = {
     slow: 'duration-500',
 } satisfies Record<WebsiteSectionTransition, string>;
 
+const SECTION_HOVER_EFFECT_CLASSES = {
+    none: '',
+    lift: 'hover:-translate-y-1 hover:shadow-lg',
+    scale: 'hover:scale-[1.02] hover:shadow-lg',
+    glow: 'hover:shadow-lg hover:shadow-primary/20',
+} satisfies Record<WebsiteSectionHoverEffect, string>;
+
 function SectionGroupRenderer({
     group,
     groupIndex,
@@ -55,6 +65,7 @@ function SectionGroupRenderer({
     const listRef = useRef<HTMLDivElement>(null);
     const [isCarouselHovered, setIsCarouselHovered] = useState(false);
     const [isCarouselFocused, setIsCarouselFocused] = useState(false);
+    const [isCarouselPaused, setIsCarouselPaused] = useState(false);
     const [hasCarouselOverflow, setHasCarouselOverflow] = useState(false);
     const [activeListIndex, setActiveListIndex] = useState(0);
     const layout: WebsiteSectionLayout = group.layout ?? 'cards';
@@ -62,6 +73,7 @@ function SectionGroupRenderer({
     const transition = group.transition ?? 'normal';
     const componentLibrary: WebsiteSectionComponentLibrary =
         group.component_library ?? 'built-in';
+    const hoverEffect: WebsiteSectionHoverEffect = group.hover_effect ?? 'lift';
     const listScrollEffect: WebsiteSectionListScrollEffect =
         group.list_scroll_effect ?? 'none';
     const prefersReducedMotion = useReducedMotion();
@@ -93,15 +105,15 @@ function SectionGroupRenderer({
                     window.getComputedStyle(carousel).columnGap,
                 ) || 0;
             const step = firstSlide.getBoundingClientRect().width + gap;
-            const nextPosition = carousel.scrollLeft + direction * step;
+            const currentPosition = carousel.scrollLeft;
             const scrollPosition =
                 direction === 1
-                    ? nextPosition > maximumScroll + 1
+                    ? currentPosition >= maximumScroll - 1
                         ? 0
-                        : Math.min(nextPosition, maximumScroll)
-                    : nextPosition < -1
+                        : Math.min(currentPosition + step, maximumScroll)
+                    : currentPosition <= 1
                       ? maximumScroll
-                      : Math.max(nextPosition, 0);
+                      : Math.max(currentPosition - step, 0);
 
             carousel.scrollTo({
                 left: scrollPosition,
@@ -116,7 +128,8 @@ function SectionGroupRenderer({
         hasCarouselOverflow &&
         !prefersReducedMotion &&
         !isCarouselHovered &&
-        !isCarouselFocused;
+        !isCarouselFocused &&
+        !isCarouselPaused;
 
     useEffect(() => {
         const carousel = carouselRef.current;
@@ -227,7 +240,7 @@ function SectionGroupRenderer({
               : 'basis-full sm:basis-[calc((100%_-_1rem)/2)] lg:basis-[calc((100%_-_2rem)/3)]';
     const sectionListClassName =
         layout === 'carousel'
-            ? 'flex gap-4 overflow-x-auto overscroll-x-contain pb-3 snap-x snap-mandatory'
+            ? 'scrollbar-hidden flex gap-4 overflow-x-auto overscroll-x-contain pb-3 snap-x snap-mandatory'
             : layout === 'list'
               ? 'space-y-3'
               : sectionCount === 1
@@ -241,6 +254,8 @@ function SectionGroupRenderer({
         const transitionClass = SECTION_TRANSITION_CLASSES[transition];
         const initialScale = animation === 'zoom' ? 0.96 : 1;
         const initialY = animation === 'rise' ? 16 : 0;
+        const initialX = animation === 'slide' ? 24 : 0;
+        const initialFilter = animation === 'blur' ? 'blur(8px)' : 'blur(0px)';
         const shouldAnimateStack = isStackedList && !prefersReducedMotion;
         const isCurrentStackedSection = activeListIndex === index;
 
@@ -260,17 +275,25 @@ function SectionGroupRenderer({
                 data-list-section-index={layout === 'list' ? index : undefined}
                 initial={
                     shouldAnimate
-                        ? { opacity: 0, y: initialY, scale: initialScale }
+                        ? {
+                              opacity: 0,
+                              x: initialX,
+                              y: initialY,
+                              scale: initialScale,
+                              filter: initialFilter,
+                          }
                         : false
                 }
                 animate={{
                     opacity: 1,
+                    x: 0,
                     y: 0,
                     scale: shouldAnimateStack
                         ? isCurrentStackedSection
                             ? 1.02
                             : 0.96
                         : 1,
+                    filter: 'blur(0px)',
                 }}
                 transition={{
                     duration:
@@ -292,7 +315,7 @@ function SectionGroupRenderer({
                           }
                         : undefined
                 }
-                className={`group ${layout === 'carousel' ? `shrink-0 snap-start ${carouselSlideClassName}` : ''} ${shouldAnimateStack ? 'sticky' : ''} rounded-[1.5rem] transition-[transform,box-shadow,background-color] ${transitionClass} ease-out hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none ${componentLibrary === 'built-in' ? `overflow-hidden border border-border bg-card ${isList ? 'flex flex-col rounded-xl sm:flex-row' : 'shadow-xs'}` : ''}`}
+                className={`group ${layout === 'carousel' ? `shrink-0 snap-start ${carouselSlideClassName}` : ''} ${shouldAnimateStack ? 'sticky' : ''} rounded-[1.5rem] transition-[transform,box-shadow,background-color] ${transitionClass} ease-out ${SECTION_HOVER_EFFECT_CLASSES[hoverEffect]} motion-reduce:transition-none ${componentLibrary === 'built-in' ? `overflow-hidden border border-border bg-card ${isList ? 'flex flex-col rounded-xl sm:flex-row' : 'shadow-xs'}` : ''}`}
             >
                 {componentLibrary === 'material-ui' ? (
                     <Card
@@ -438,6 +461,25 @@ function SectionGroupRenderer({
                     )}
                     {layout === 'carousel' && hasCarouselOverflow && (
                         <div className="ml-auto flex shrink-0 gap-2">
+                            {!prefersReducedMotion && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setIsCarouselPaused(
+                                            (isPaused) => !isPaused,
+                                        )
+                                    }
+                                    aria-label={`${isCarouselPaused ? 'Resume' : 'Pause'} ${group.heading || 'sections'} carousel`}
+                                    aria-pressed={isCarouselPaused}
+                                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                >
+                                    {isCarouselPaused ? (
+                                        <Play className="h-4 w-4" />
+                                    ) : (
+                                        <Pause className="h-4 w-4" />
+                                    )}
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => scrollCarousel(-1)}
@@ -500,6 +542,7 @@ export default function Page({ website }: PageProps) {
             theme: page.sections_theme,
             layout: page.sections_layout,
             animation: page.sections_animation,
+            hover_effect: page.sections_hover_effect,
             transition: page.sections_transition,
             component_library: page.sections_component_library,
             list_scroll_effect: page.sections_list_scroll_effect,

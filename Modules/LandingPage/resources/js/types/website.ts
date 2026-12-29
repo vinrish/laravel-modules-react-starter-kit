@@ -7,7 +7,15 @@ export interface WebsiteSection {
 
 export type WebsiteSectionLayout = 'cards' | 'carousel' | 'list';
 
-export type WebsiteSectionAnimation = 'none' | 'fade' | 'rise' | 'zoom';
+export type WebsiteSectionAnimation =
+    | 'none'
+    | 'fade'
+    | 'rise'
+    | 'zoom'
+    | 'slide'
+    | 'blur';
+
+export type WebsiteSectionHoverEffect = 'none' | 'lift' | 'scale' | 'glow';
 
 export type WebsiteSectionTransition = 'fast' | 'normal' | 'slow';
 
@@ -28,6 +36,7 @@ export interface WebsiteSectionGroup {
     theme?: WebsiteSectionTheme | null;
     layout?: WebsiteSectionLayout | null;
     animation?: WebsiteSectionAnimation | null;
+    hover_effect?: WebsiteSectionHoverEffect | null;
     transition?: WebsiteSectionTransition | null;
     component_library?: WebsiteSectionComponentLibrary | null;
     list_scroll_effect?: WebsiteSectionListScrollEffect | null;
@@ -46,6 +55,7 @@ export interface WebsitePageContent {
     sections_theme?: WebsiteSectionTheme | null;
     sections_layout?: WebsiteSectionLayout | null;
     sections_animation?: WebsiteSectionAnimation | null;
+    sections_hover_effect?: WebsiteSectionHoverEffect | null;
     sections_transition?: WebsiteSectionTransition | null;
     sections_component_library?: WebsiteSectionComponentLibrary | null;
     sections_list_scroll_effect?: WebsiteSectionListScrollEffect | null;

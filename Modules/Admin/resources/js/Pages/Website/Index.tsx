@@ -21,6 +21,7 @@ import type {
     WebsiteSection,
     WebsiteSectionAnimation,
     WebsiteSectionComponentLibrary,
+    WebsiteSectionHoverEffect,
     WebsiteSectionLayout,
     WebsiteSectionListScrollEffect,
     WebsiteSectionGroup,
@@ -49,7 +50,16 @@ const SECTION_ANIMATION_OPTIONS = [
     { value: 'fade', label: 'Fade in' },
     { value: 'rise', label: 'Rise in' },
     { value: 'zoom', label: 'Zoom in' },
+    { value: 'slide', label: 'Slide in' },
+    { value: 'blur', label: 'Blur in' },
 ] satisfies BuilderOption<WebsiteSectionAnimation>[];
+
+const SECTION_HOVER_EFFECT_OPTIONS = [
+    { value: 'none', label: 'No hover effect' },
+    { value: 'lift', label: 'Lift' },
+    { value: 'scale', label: 'Scale' },
+    { value: 'glow', label: 'Glow' },
+] satisfies BuilderOption<WebsiteSectionHoverEffect>[];
 
 const SECTION_TRANSITION_OPTIONS = [
     { value: 'fast', label: 'Fast' },
@@ -119,18 +129,21 @@ interface SectionBuilderControlsProps {
     idPrefix: string;
     layout?: WebsiteSectionLayout | null;
     animation?: WebsiteSectionAnimation | null;
+    hoverEffect?: WebsiteSectionHoverEffect | null;
     transition?: WebsiteSectionTransition | null;
     componentLibrary?: WebsiteSectionComponentLibrary | null;
     listScrollEffect?: WebsiteSectionListScrollEffect | null;
     errors: {
         layout?: string;
         animation?: string;
+        hoverEffect?: string;
         transition?: string;
         componentLibrary?: string;
         listScrollEffect?: string;
     };
     onLayoutChange: (value: WebsiteSectionLayout) => void;
     onAnimationChange: (value: WebsiteSectionAnimation) => void;
+    onHoverEffectChange: (value: WebsiteSectionHoverEffect) => void;
     onTransitionChange: (value: WebsiteSectionTransition) => void;
     onComponentLibraryChange: (value: WebsiteSectionComponentLibrary) => void;
     onListScrollEffectChange: (value: WebsiteSectionListScrollEffect) => void;
@@ -140,12 +153,14 @@ function SectionBuilderControls({
     idPrefix,
     layout,
     animation,
+    hoverEffect,
     transition,
     componentLibrary,
     listScrollEffect,
     errors,
     onLayoutChange,
     onAnimationChange,
+    onHoverEffectChange,
     onTransitionChange,
     onComponentLibraryChange,
     onListScrollEffectChange,
@@ -159,7 +174,9 @@ function SectionBuilderControls({
                 Choose a built-in layout and motion style. Animations respect
                 visitors’ reduced-motion preferences.
             </p>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div
+                className={`grid gap-4 sm:grid-cols-2 ${(layout ?? 'cards') === 'list' ? 'xl:grid-cols-6' : 'xl:grid-cols-5'}`}
+            >
                 <BuilderSelect
                     id={`${idPrefix}-layout`}
                     label="Layout"
@@ -175,6 +192,14 @@ function SectionBuilderControls({
                     options={SECTION_ANIMATION_OPTIONS}
                     error={errors.animation}
                     onChange={onAnimationChange}
+                />
+                <BuilderSelect
+                    id={`${idPrefix}-hover-effect`}
+                    label="Hover effect"
+                    value={hoverEffect ?? 'lift'}
+                    options={SECTION_HOVER_EFFECT_OPTIONS}
+                    error={errors.hoverEffect}
+                    onChange={onHoverEffectChange}
                 />
                 <BuilderSelect
                     id={`${idPrefix}-transition`}
@@ -1583,6 +1608,9 @@ export default function Index({ website }: IndexProps) {
                                                     animation={
                                                         page.sections_animation
                                                     }
+                                                    hoverEffect={
+                                                        page.sections_hover_effect
+                                                    }
                                                     transition={
                                                         page.sections_transition
                                                     }
@@ -1598,6 +1626,9 @@ export default function Index({ website }: IndexProps) {
                                                         ),
                                                         animation: fieldError(
                                                             `pages.${pageIndex}.sections_animation`,
+                                                        ),
+                                                        hoverEffect: fieldError(
+                                                            `pages.${pageIndex}.sections_hover_effect`,
                                                         ),
                                                         transition: fieldError(
                                                             `pages.${pageIndex}.sections_transition`,
@@ -1624,6 +1655,15 @@ export default function Index({ website }: IndexProps) {
                                                         updatePage(
                                                             pageIndex,
                                                             'sections_animation',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onHoverEffectChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_hover_effect',
                                                             value,
                                                         )
                                                     }
@@ -2099,6 +2139,9 @@ export default function Index({ website }: IndexProps) {
                                                         animation={
                                                             group.animation
                                                         }
+                                                        hoverEffect={
+                                                            group.hover_effect
+                                                        }
                                                         transition={
                                                             group.transition
                                                         }
@@ -2115,6 +2158,10 @@ export default function Index({ website }: IndexProps) {
                                                             animation:
                                                                 fieldError(
                                                                     `pages.${pageIndex}.additional_section_groups.${groupIndex}.animation`,
+                                                                ),
+                                                            hoverEffect:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.hover_effect`,
                                                                 ),
                                                             transition:
                                                                 fieldError(
@@ -2146,6 +2193,16 @@ export default function Index({ website }: IndexProps) {
                                                                 pageIndex,
                                                                 groupIndex,
                                                                 'animation',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onHoverEffectChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'hover_effect',
                                                                 value,
                                                             )
                                                         }

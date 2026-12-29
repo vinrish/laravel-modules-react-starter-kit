@@ -285,7 +285,8 @@ test('admin can save and render website section builder styles and list scroll e
     $payload = websiteUpdatePayload();
     $payload['pages'][1]['sections_theme'] = 'ocean';
     $payload['pages'][1]['sections_layout'] = 'carousel';
-    $payload['pages'][1]['sections_animation'] = 'rise';
+    $payload['pages'][1]['sections_animation'] = 'slide';
+    $payload['pages'][1]['sections_hover_effect'] = 'scale';
     $payload['pages'][1]['sections_transition'] = 'slow';
     $payload['pages'][1]['sections_component_library'] = 'material-ui';
     $payload['pages'][1]['sections_list_scroll_effect'] = 'none';
@@ -294,7 +295,8 @@ test('admin can save and render website section builder styles and list scroll e
             'heading' => 'Learning pathways',
             'theme' => 'forest',
             'layout' => 'list',
-            'animation' => 'fade',
+            'animation' => 'blur',
+            'hover_effect' => 'glow',
             'transition' => 'fast',
             'component_library' => 'built-in',
             'list_scroll_effect' => 'stack-zoom',
@@ -323,7 +325,8 @@ test('admin can save and render website section builder styles and list scroll e
     expect($savedPages[1]['sections'])->toBe($payload['pages'][1]['sections'])
         ->and($savedPages[1]['sections_theme'])->toBe('ocean')
         ->and($savedPages[1]['sections_layout'])->toBe('carousel')
-        ->and($savedPages[1]['sections_animation'])->toBe('rise')
+        ->and($savedPages[1]['sections_animation'])->toBe('slide')
+        ->and($savedPages[1]['sections_hover_effect'])->toBe('scale')
         ->and($savedPages[1]['sections_transition'])->toBe('slow')
         ->and($savedPages[1]['sections_component_library'])->toBe('material-ui')
         ->and($savedPages[1]['sections_list_scroll_effect'])->toBe('none')
@@ -336,14 +339,16 @@ test('admin can save and render website section builder styles and list scroll e
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('website.page.sections_theme', 'ocean')
             ->where('website.page.sections_layout', 'carousel')
-            ->where('website.page.sections_animation', 'rise')
+            ->where('website.page.sections_animation', 'slide')
+            ->where('website.page.sections_hover_effect', 'scale')
             ->where('website.page.sections_transition', 'slow')
             ->where('website.page.sections_component_library', 'material-ui')
             ->where('website.page.sections_list_scroll_effect', 'none')
             ->where('website.page.additional_section_groups.0.heading', 'Learning pathways')
             ->where('website.page.additional_section_groups.0.theme', 'forest')
             ->where('website.page.additional_section_groups.0.layout', 'list')
-            ->where('website.page.additional_section_groups.0.animation', 'fade')
+            ->where('website.page.additional_section_groups.0.animation', 'blur')
+            ->where('website.page.additional_section_groups.0.hover_effect', 'glow')
             ->where('website.page.additional_section_groups.0.transition', 'fast')
             ->where('website.page.additional_section_groups.0.component_library', 'built-in')
             ->where('website.page.additional_section_groups.0.list_scroll_effect', 'stack-zoom')
@@ -399,6 +404,7 @@ test('website section builder rejects unsupported choices without saving', funct
     $payload = websiteUpdatePayload();
     $payload['pages'][0]['sections_layout'] = 'custom';
     $payload['pages'][0]['sections_animation'] = 'bounce';
+    $payload['pages'][0]['sections_hover_effect'] = 'tilt';
     $payload['pages'][0]['sections_transition'] = 'instant';
     $payload['pages'][0]['sections_component_library'] = 'unknown';
     $payload['pages'][0]['sections_list_scroll_effect'] = 'jump';
@@ -406,6 +412,7 @@ test('website section builder rejects unsupported choices without saving', funct
         'heading' => 'Learning pathways',
         'layout' => 'custom',
         'animation' => 'bounce',
+        'hover_effect' => 'tilt',
         'transition' => 'instant',
         'component_library' => 'unknown',
         'list_scroll_effect' => 'jump',
@@ -417,11 +424,13 @@ test('website section builder rejects unsupported choices without saving', funct
     $response->assertInvalid([
         'pages.0.sections_layout' => 'is invalid',
         'pages.0.sections_animation' => 'is invalid',
+        'pages.0.sections_hover_effect' => 'is invalid',
         'pages.0.sections_transition' => 'is invalid',
         'pages.0.sections_component_library' => 'is invalid',
         'pages.0.sections_list_scroll_effect' => 'is invalid',
         'pages.1.additional_section_groups.0.layout' => 'is invalid',
         'pages.1.additional_section_groups.0.animation' => 'is invalid',
+        'pages.1.additional_section_groups.0.hover_effect' => 'is invalid',
         'pages.1.additional_section_groups.0.transition' => 'is invalid',
         'pages.1.additional_section_groups.0.component_library' => 'is invalid',
         'pages.1.additional_section_groups.0.list_scroll_effect' => 'is invalid',
