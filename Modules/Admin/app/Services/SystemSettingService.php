@@ -29,7 +29,7 @@ final readonly class SystemSettingService
      * Get paginated whitelisted IPs with search and status filtering.
      *
      * @param  array{search?: ?string, status?: ?string}  $filters
-     * @return LengthAwarePaginator<WhitelistedIp>
+     * @return LengthAwarePaginator<int, WhitelistedIp>
      */
     public function getPaginatedWhitelistedIps(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {

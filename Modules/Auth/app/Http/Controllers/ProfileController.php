@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Auth\Http\Controllers;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -45,7 +44,7 @@ final readonly class ProfileController
         $user = $request->user();
 
         return Inertia::render('Auth/Profile/Index', [
-            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
+            'mustVerifyEmail' => true,
             'status' => $request->session()->get('status'),
             'sessions' => $this->browserSessionService->getSessions($request, $user),
         ]);
@@ -59,7 +58,13 @@ final readonly class ProfileController
         /** @var User $user */
         $user = $request->user();
 
-        $this->updateProfileInformationAction->execute($user, $request->validated());
+        $avatar = $request->file('avatar');
+
+        $this->updateProfileInformationAction->execute($user, [
+            'name' => $request->string('name')->toString(),
+            'email' => $request->string('email')->toString(),
+            'avatar' => $avatar instanceof UploadedFile ? $avatar : null,
+        ]);
 
         return back()->with('success', 'Profile information updated successfully.');
     }

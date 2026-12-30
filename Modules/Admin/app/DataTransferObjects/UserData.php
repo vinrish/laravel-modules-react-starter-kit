@@ -9,14 +9,14 @@ use Illuminate\Foundation\Http\FormRequest;
 final readonly class UserData
 {
     /**
-     * @param  array<int, string>  $roles
+     * @param  array<int, string>|null  $roles
      */
     public function __construct(
         public string $name,
         public string $email,
         public ?string $password = null,
-        public array $roles = [],
-        public bool $isActive = true,
+        public ?array $roles = null,
+        public ?bool $isActive = null,
     ) {}
 
     /**
@@ -24,15 +24,17 @@ final readonly class UserData
      */
     public static function fromRequest(FormRequest $request): self
     {
-        /** @var array<int, string> $roles */
-        $roles = $request->validated('roles', []);
+        /** @var array<int, string>|null $roles */
+        $roles = $request->validated('roles');
 
         return new self(
             name: (string) $request->validated('name'),
             email: (string) $request->validated('email'),
             password: $request->validated('password') ? (string) $request->validated('password') : null,
             roles: $roles,
-            isActive: (bool) ($request->validated('is_active', true)),
+            isActive: $request->validated('is_active') === null
+                ? null
+                : (bool) $request->validated('is_active'),
         );
     }
 
@@ -43,15 +45,15 @@ final readonly class UserData
      */
     public static function fromArray(array $data): self
     {
-        /** @var array<int, string> $roles */
-        $roles = $data['roles'] ?? [];
+        /** @var array<int, string>|null $roles */
+        $roles = $data['roles'] ?? null;
 
         return new self(
             name: (string) $data['name'],
             email: (string) $data['email'],
             password: isset($data['password']) ? (string) $data['password'] : null,
             roles: $roles,
-            isActive: (bool) ($data['is_active'] ?? true),
+            isActive: array_key_exists('is_active', $data) ? (bool) $data['is_active'] : null,
         );
     }
 }

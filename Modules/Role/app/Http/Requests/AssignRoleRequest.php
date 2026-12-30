@@ -6,15 +6,20 @@ namespace Modules\Role\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Auth\Models\User;
+use Modules\Role\Enums\PermissionName;
 
 final class AssignRoleRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        $target = User::query()->find($this->input('user_id'));
+
+        return $user !== null
+            && $target !== null
+            && $user->can('update', $target)
+            && $user->hasPermissionTo(PermissionName::EditRole->value);
     }
 
     /**

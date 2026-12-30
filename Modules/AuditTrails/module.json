@@ -7,5 +7,15 @@
     "providers": [
         "Modules\\AuditTrails\\Providers\\AuditTrailsServiceProvider"
     ],
+    "admin_navigation": {
+        "heading": "Activity",
+        "items": [
+            {
+                "title": "Audit Trails",
+                "href": "/admin/audit-trails",
+                "icon": "ClipboardList"
+            }
+        ]
+    },
     "files": []
 }

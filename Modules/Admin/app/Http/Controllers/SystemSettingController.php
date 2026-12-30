@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Admin\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Admin\Actions\DeleteWhitelistedIpAction;
@@ -14,17 +13,23 @@ use Modules\Admin\Actions\ToggleWhitelistedIpStatusAction;
 use Modules\Admin\Actions\UpdateSystemSettingsAction;
 use Modules\Admin\Actions\UpdateWhitelistedIpAction;
 use Modules\Admin\DataTransferObjects\WhitelistedIpData;
+use Modules\Admin\Http\Requests\DeleteWhitelistedIpRequest;
+use Modules\Admin\Http\Requests\IndexSystemSettingRequest;
 use Modules\Admin\Http\Requests\StoreWhitelistedIpRequest;
+use Modules\Admin\Http\Requests\ToggleIpWhitelistRequest;
+use Modules\Admin\Http\Requests\ToggleWhitelistedIpStatusRequest;
 use Modules\Admin\Http\Requests\UpdateSystemSettingsRequest;
 use Modules\Admin\Http\Requests\UpdateWhitelistedIpRequest;
 use Modules\Admin\Models\SystemSetting;
 use Modules\Admin\Models\WhitelistedIp;
+use Modules\Admin\Services\ModuleManager;
 use Modules\Admin\Services\SystemSettingService;
 use Modules\Auth\Models\User;
 
 final readonly class SystemSettingController
 {
     public function __construct(
+        private ModuleManager $moduleManager,
         private SystemSettingService $systemSettingService,
         private UpdateSystemSettingsAction $updateSystemSettingsAction,
         private StoreWhitelistedIpAction $storeWhitelistedIpAction,
@@ -36,7 +41,7 @@ final readonly class SystemSettingController
     /**
      * Display the system settings hub with tabbed sections.
      */
-    public function index(Request $request): Response
+    public function index(IndexSystemSettingRequest $request): Response
     {
         /** @var array{search?: ?string, status?: ?string} $filters */
         $filters = [
@@ -46,6 +51,8 @@ final readonly class SystemSettingController
 
         return Inertia::render('Admin/Settings/Index', [
             'settings' => $this->systemSettingService->getSettings(),
+            'sidebarModules' => $this->moduleManager->adminNavigationModules(),
+            'sidebarNavigation' => $this->moduleManager->adminSidebarNavigation(),
             'whitelistedIps' => $this->systemSettingService->getPaginatedWhitelistedIps($filters),
             'stats' => $this->systemSettingService->getStats(),
             'languages' => $this->systemSettingService->getAvailableLanguages(),
@@ -97,7 +104,7 @@ final readonly class SystemSettingController
     /**
      * Remove an IP address from the whitelist.
      */
-    public function destroyIp(WhitelistedIp $whitelistedIp): RedirectResponse
+    public function destroyIp(DeleteWhitelistedIpRequest $request, WhitelistedIp $whitelistedIp): RedirectResponse
     {
         $this->deleteWhitelistedIpAction->handle($whitelistedIp);
 
@@ -107,7 +114,7 @@ final readonly class SystemSettingController
     /**
      * Toggle the active status of a whitelisted IP.
      */
-    public function toggleIpStatus(WhitelistedIp $whitelistedIp): RedirectResponse
+    public function toggleIpStatus(ToggleWhitelistedIpStatusRequest $request, WhitelistedIp $whitelistedIp): RedirectResponse
     {
         $updated = $this->toggleWhitelistedIpStatusAction->handle($whitelistedIp);
         $statusText = $updated->is_active ? 'activated' : 'deactivated';
@@ -118,9 +125,9 @@ final readonly class SystemSettingController
     /**
      * Toggle global IP whitelisting enforcement.
      */
-    public function toggleIpWhitelist(Request $request): RedirectResponse
+    public function toggleIpWhitelist(ToggleIpWhitelistRequest $request): RedirectResponse
     {
-        $enabled = (bool) $request->input('enabled', false);
+        $enabled = $request->boolean('enabled');
         SystemSetting::set('ip_whitelist_enabled', $enabled, 'security', 'boolean');
 
         $status = $enabled ? 'enabled' : 'disabled';

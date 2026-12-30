@@ -5,15 +5,62 @@ declare(strict_types=1);
 namespace Modules\Admin\Tests\Feature;
 
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Admin\Policies\UserPolicy;
 use Modules\Auth\Models\User;
 use Modules\Role\Database\Seeders\RolesAndPermissionsSeeder;
+use Modules\Role\Enums\PermissionName;
 use Modules\Role\Enums\RoleName;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->admin = User::factory()->create(['email_verified_at' => now()]);
     $this->admin->assignRole(RoleName::Admin->value);
 });
+
+test('user policy grants each action only through its matching permission', function (string $ability, PermissionName $permissionName): void {
+    $actor = User::factory()->create();
+    $target = User::factory()->create();
+    $actor->givePermissionTo(Permission::findOrCreate($permissionName->value, 'web'));
+    $policy = new UserPolicy;
+
+    $result = in_array($ability, ['viewAny', 'create'], true)
+        ? $policy->{$ability}($actor)
+        : $policy->{$ability}($actor, $target);
+
+    expect($result)->toBeTrue();
+})->with([
+    'view all users' => ['viewAny', PermissionName::ViewAllUsers],
+    'view a user' => ['view', PermissionName::ViewUser],
+    'create a user' => ['create', PermissionName::CreateUser],
+    'edit a user' => ['edit', PermissionName::EditUser],
+    'update a user' => ['update', PermissionName::UpdateUser],
+    'delete a user' => ['delete', PermissionName::DeleteUser],
+    'activate a user' => ['activate', PermissionName::ActivateUser],
+    'deactivate a user' => ['deactivate', PermissionName::DeactivateUser],
+]);
+
+test('user policy denies every action when the matching permission is missing', function (string $ability): void {
+    $actor = User::factory()->create();
+    $target = User::factory()->create();
+    $policy = new UserPolicy;
+
+    $result = in_array($ability, ['viewAny', 'create'], true)
+        ? $policy->{$ability}($actor)
+        : $policy->{$ability}($actor, $target);
+
+    expect($result)->toBeFalse();
+})->with([
+    'view all users' => 'viewAny',
+    'view a user' => 'view',
+    'create a user' => 'create',
+    'edit a user' => 'edit',
+    'update a user' => 'update',
+    'delete a user' => 'delete',
+    'activate a user' => 'activate',
+    'deactivate a user' => 'deactivate',
+]);
 
 test('unauthenticated users are redirected from user management to login', function (): void {
     $response = $this->get('/admin/users');
@@ -28,6 +75,248 @@ test('non-admin users are forbidden from user management', function (): void {
     $response = $this->actingAs($student)->get('/admin/users');
 
     $response->assertForbidden();
+});
+
+test('a user with the view-all-users permission can list users without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.view-all', 'web'));
+
+    $this->withoutVite()
+        ->actingAs($teacher)
+        ->get(route('admin.users.index'))
+        ->assertOk();
+});
+
+test('a user with only the view-user permission can view a user without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create();
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.view', 'web'));
+
+    $this->withoutVite()
+        ->actingAs($teacher)
+        ->get(route('admin.users.show', $target))
+        ->assertOk();
+});
+
+test('a user with only the create-user permission can create users without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.create', 'web'));
+
+    $this->actingAs($teacher)
+        ->post(route('admin.users.store'), [
+            'name' => 'New Teacher',
+            'email' => 'new.teacher@school.test',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ])
+        ->assertRedirect(route('admin.users.index'));
+
+    $createdUser = User::query()->where('email', 'new.teacher@school.test')->firstOrFail();
+
+    expect($createdUser->is_active)->toBeTrue()
+        ->and($createdUser->roles)->toBeEmpty();
+});
+
+test('a user without role management permission cannot assign roles while creating a user', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.create', 'web'));
+
+    $this->actingAs($teacher)
+        ->post(route('admin.users.store'), [
+            'name' => 'Privileged User',
+            'email' => 'privileged.user@school.test',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'roles' => [RoleName::Admin->value],
+        ])
+        ->assertForbidden();
+
+    expect(User::query()->where('email', 'privileged.user@school.test')->exists())->toBeFalse();
+});
+
+test('a user without activation permission cannot set a new user active explicitly', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.create', 'web'));
+
+    $this->actingAs($teacher)
+        ->post(route('admin.users.store'), [
+            'name' => 'Explicitly Active User',
+            'email' => 'explicit.active@school.test',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'is_active' => true,
+        ])
+        ->assertForbidden();
+});
+
+test('a user without the view-all-users permission cannot list users even with another user permission', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.view', 'web'));
+
+    $this->actingAs($teacher)
+        ->get(route('admin.users.index'))
+        ->assertForbidden();
+});
+
+test('a user with only the edit-user permission can view the edit form without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create();
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.edit', 'web'));
+
+    $this->withoutVite()
+        ->actingAs($teacher)
+        ->get(route('admin.users.edit', $target))
+        ->assertOk();
+});
+
+test('a user with only the update-user permission can update users without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create(['name' => 'Original Name']);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.update', 'web'));
+
+    $this->actingAs($teacher)
+        ->put(route('admin.users.update', $target), [
+            'name' => 'Updated Name',
+            'email' => 'updated.user@school.test',
+        ])
+        ->assertRedirect(route('admin.users.index'));
+
+    expect($target->refresh()->name)->toBe('Updated Name');
+});
+
+test('a user with update permission but no role permission preserves assigned roles and status', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->inactive()->create(['name' => 'Original Name']);
+    $target->assignRole(RoleName::Student->value);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.update', 'web'));
+
+    $this->actingAs($teacher)
+        ->put(route('admin.users.update', $target), [
+            'name' => 'Updated Name',
+            'email' => 'updated.user@school.test',
+        ])
+        ->assertRedirect(route('admin.users.index'));
+
+    expect($target->refresh()->name)->toBe('Updated Name')
+        ->and($target->is_active)->toBeFalse()
+        ->and($target->getRoleNames()->all())->toBe([RoleName::Student->value]);
+});
+
+test('a user without role management permission cannot change roles while updating a user', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create();
+    $target->assignRole(RoleName::Student->value);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.update', 'web'));
+
+    $this->actingAs($teacher)
+        ->put(route('admin.users.update', $target), [
+            'name' => 'Changed Name',
+            'email' => $target->email,
+            'roles' => [],
+        ])
+        ->assertForbidden();
+
+    expect($target->refresh()->name)->not->toBe('Changed Name')
+        ->and($target->getRoleNames()->all())->toBe([RoleName::Student->value]);
+});
+
+test('a user without deactivation permission cannot deactivate users through the update endpoint', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create(['is_active' => true]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.update', 'web'));
+
+    $this->actingAs($teacher)
+        ->put(route('admin.users.update', $target), [
+            'name' => $target->name,
+            'email' => $target->email,
+            'is_active' => false,
+        ])
+        ->assertForbidden();
+
+    expect($target->refresh()->is_active)->toBeTrue();
+});
+
+test('a user with only the delete-user permission can delete users without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create();
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.delete', 'web'));
+
+    $this->actingAs($teacher)
+        ->delete(route('admin.users.destroy', $target))
+        ->assertRedirect(route('admin.users.index'));
+
+    expect(User::query()->whereKey($target->id)->exists())->toBeFalse();
+});
+
+test('a user with only the activate-user permission can activate users without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->inactive()->create();
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.activate', 'web'));
+
+    $this->actingAs($teacher)
+        ->patch(route('admin.users.activate', $target))
+        ->assertRedirect();
+
+    expect($target->refresh()->is_active)->toBeTrue();
+});
+
+test('a user with only the deactivate-user permission can deactivate users without the admin role', function (): void {
+    $teacher = User::factory()->create(['email_verified_at' => now()]);
+    $target = User::factory()->create(['is_active' => true]);
+    $teacher->assignRole(RoleName::Teacher->value);
+    Role::findByName(RoleName::Teacher->value, 'web')
+        ->givePermissionTo(Permission::findOrCreate('users.deactivate', 'web'));
+
+    $this->actingAs($teacher)
+        ->patch(route('admin.users.deactivate', $target))
+        ->assertRedirect();
+
+    expect($target->refresh()->is_active)->toBeFalse();
+});
+
+test('an admin without user-view permission does not receive user details on the dashboard', function (): void {
+    $admin = User::factory()->create(['email_verified_at' => now()]);
+    $adminRole = Role::findByName(RoleName::Admin->value, 'web');
+    $adminRole->syncPermissions(Permission::findOrCreate('roles.view-all', 'web'));
+    $admin->assignRole($adminRole);
+    User::factory()->create(['name' => 'Private User']);
+
+    $this->withoutVite()
+        ->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('canViewUsers', false)
+            ->where('canViewRoles', true)
+            ->where('stats.total_users', 0)
+            ->has('recentUsers', 0)
+        );
 });
 
 test('visiting /users redirects authenticated admin to /admin/users', function (): void {
@@ -173,6 +462,30 @@ test('admin can view user edit form', function (): void {
         ->has('user')
         ->has('roles')
     );
+});
+
+test('updating a user role requires the role edit permission', function (): void {
+    $operator = User::factory()->create(['email_verified_at' => now()]);
+    $operator->givePermissionTo(Permission::findOrCreate('users.update', 'web'));
+    $target = User::factory()->create();
+    $target->assignRole(RoleName::Student->value);
+    $payload = [
+        'name' => $target->name,
+        'email' => $target->email,
+        'roles' => [RoleName::Teacher->value],
+    ];
+
+    $this->actingAs($operator)
+        ->put(route('admin.users.update', $target), $payload)
+        ->assertForbidden();
+
+    $operator->givePermissionTo(Permission::findOrCreate('roles.edit', 'web'));
+
+    $this->actingAs($operator)
+        ->put(route('admin.users.update', $target), $payload)
+        ->assertRedirect(route('admin.users.index'));
+
+    expect($target->refresh()->hasRole(RoleName::Teacher->value))->toBeTrue();
 });
 
 test('admin can update user details and roles', function (): void {

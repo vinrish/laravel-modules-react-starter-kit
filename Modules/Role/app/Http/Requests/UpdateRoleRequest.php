@@ -6,15 +6,15 @@ namespace Modules\Role\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Role;
 
 final class UpdateRoleRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return true;
+        $role = $this->route('role');
+
+        return $role instanceof Role && ($this->user()?->can('update', $role) ?? false);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Modules\Auth\Models;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,6 +35,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'avatar', 'password', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
+#[UseFactory(UserFactory::class)]
 final class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -48,14 +50,6 @@ final class User extends Authenticatable implements MustVerifyEmail
      * The guard name for roles and permissions.
      */
     protected string $guard_name = 'web';
-
-    /**
-     * Create a new factory instance for the model.
-     */
-    public static function newFactory(): UserFactory
-    {
-        return UserFactory::new();
-    }
 
     /**
      * Get the attributes that should be cast.
@@ -84,6 +78,7 @@ final class User extends Authenticatable implements MustVerifyEmail
      *
      * @return Attribute<string|null, never>
      */
+    // @pest-arch-ignore-next-line -- Laravel attribute accessors are protected.
     protected function avatarUrl(): Attribute
     {
         return Attribute::make(

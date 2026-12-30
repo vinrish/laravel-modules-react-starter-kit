@@ -3,7 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, GraduationCap, Menu, X } from 'lucide-react';
 import { useAppearance } from '@/hooks/use-appearance';
 import type { SharedData } from '@/types';
-import type { PublicWebsiteData } from '@/types/website';
+import type { PublicWebsiteData } from '../types/website';
 
 interface WebsiteLayoutProps {
     children: ReactNode;

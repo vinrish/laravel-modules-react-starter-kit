@@ -13,7 +13,7 @@ export default function AppContent({
     return (
         <main
             data-variant={variant}
-            className={`flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 ${className}`}
+            className={`min-w-0 flex-1 p-4 sm:p-6 lg:p-8 ${className}`}
         >
             <div className="mx-auto max-w-7xl space-y-6">{children}</div>
         </main>

@@ -20,7 +20,7 @@ final readonly class UpdateProfileInformationAction
      */
     public function execute(User $user, array $input): void
     {
-        if (isset($input['avatar']) && $input['avatar'] instanceof UploadedFile) {
+        if (isset($input['avatar'])) {
             $this->uploadAvatarAction->execute($user, $input['avatar']);
         }
 

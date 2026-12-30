@@ -8,13 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\LandingPage\Http\Requests\IndexLandingPageRequest;
 
 final class LandingPageController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): Response
+    public function index(IndexLandingPageRequest $request): Response
     {
         return Inertia::render('LandingPage/Index');
     }
@@ -38,7 +39,7 @@ final class LandingPageController extends Controller
     /**
      * Show the specified resource.
      */
-    public function show($id): Response
+    public function show(string $id): Response
     {
         return Inertia::render('LandingPage/Show', [
             //
@@ -48,7 +49,7 @@ final class LandingPageController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id): Response
+    public function edit(string $id): Response
     {
         return Inertia::render('LandingPage/Edit', [
             //
@@ -58,7 +59,7 @@ final class LandingPageController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id): void
+    public function update(Request $request, string $id): void
     {
         //
     }
@@ -66,7 +67,7 @@ final class LandingPageController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id): void
+    public function destroy(string $id): void
     {
         //
     }

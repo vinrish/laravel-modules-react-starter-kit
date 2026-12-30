@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Modules\Role\Providers;
 
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Gate;
+use Modules\Role\Policies\RolePolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Spatie\Permission\Models\Role;
 
 final class RoleServiceProvider extends ModuleServiceProvider
 {
@@ -40,6 +43,7 @@ final class RoleServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->registerMiddlewareAliases();
+        Gate::policy(Role::class, RolePolicy::class);
     }
 
     /**

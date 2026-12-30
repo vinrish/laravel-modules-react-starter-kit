@@ -11,15 +11,14 @@ use Spatie\Permission\Models\Role;
 final class RoleService
 {
     /**
-     * Get all roles with permissions and user count.
+     * Get all roles with permission and user counts.
      *
      * @return Collection<int, Role>
      */
-    public function getAllRolesWithPermissions(): Collection
+    public function getAllRolesWithCounts(): Collection
     {
         return Role::query()
-            ->with('permissions')
-            ->withCount('users')
+            ->withCount(['permissions', 'users'])
             ->orderBy('name')
             ->get();
     }

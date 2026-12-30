@@ -25,5 +25,6 @@ final class EventServiceProvider extends ServiceProvider
     /**
      * Configure the proper event listeners for email verification.
      */
+    // @pest-arch-ignore-next-line -- Overrides Laravel's protected event-provider hook.
     protected function configureEmailVerification(): void {}
 }

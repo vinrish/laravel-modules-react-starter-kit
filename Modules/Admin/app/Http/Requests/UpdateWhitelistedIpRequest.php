@@ -6,15 +6,16 @@ namespace Modules\Admin\Http\Requests;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Admin\Models\WhitelistedIp;
 
 final class UpdateWhitelistedIpRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return true;
+        $whitelistedIp = $this->route('whitelistedIp');
+
+        return $whitelistedIp instanceof WhitelistedIp
+            && ($this->user()?->can('update', $whitelistedIp) ?? false);
     }
 
     /**

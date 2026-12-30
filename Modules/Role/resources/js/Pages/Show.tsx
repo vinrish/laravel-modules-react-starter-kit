@@ -1,4 +1,5 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import type { SharedData } from '@/types';
 import RolesLayout from '../Layouts/RolesLayout';
 import RoleBadge from '../Components/RoleBadge';
 import type { Role } from '../types';
@@ -8,6 +9,12 @@ interface ShowProps {
 }
 
 export default function Show({ role }: ShowProps) {
+    const userPermissions = new Set(
+        usePage<SharedData>().props.auth.user?.permissions ?? [],
+    );
+    const canViewAllRoles = userPermissions.has('roles.view-all');
+    const canEditRole = userPermissions.has('roles.edit');
+    const canDeleteRole = userPermissions.has('roles.delete');
     const handleDelete = () => {
         if (
             confirm(
@@ -22,27 +29,35 @@ export default function Show({ role }: ShowProps) {
         <RolesLayout
             title={`Role: ${role.name}`}
             action={
-                <div className="flex items-center gap-2">
-                    <Link
-                        href="/roles"
-                        className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                    >
-                        Back to Roles
-                    </Link>
-                    <Link
-                        href={`/roles/${role.id}/edit`}
-                        className="inline-flex items-center rounded-lg bg-[#f9322c] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#d82a24] focus:ring-2 focus:ring-[#f9322c]/50 focus:outline-none"
-                    >
-                        Edit Role
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        className="inline-flex items-center rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/60"
-                    >
-                        Delete Role
-                    </button>
-                </div>
+                canViewAllRoles || canEditRole || canDeleteRole ? (
+                    <div className="flex items-center gap-2">
+                        {canViewAllRoles && (
+                            <Link
+                                href="/roles"
+                                className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                                Back to Roles
+                            </Link>
+                        )}
+                        {canEditRole && (
+                            <Link
+                                href={`/roles/${role.id}/edit`}
+                                className="inline-flex items-center rounded-lg bg-[#f9322c] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#d82a24] focus:ring-2 focus:ring-[#f9322c]/50 focus:outline-none"
+                            >
+                                Edit Role
+                            </Link>
+                        )}
+                        {canDeleteRole && (
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                className="inline-flex items-center rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/60"
+                            >
+                                Delete Role
+                            </button>
+                        )}
+                    </div>
+                ) : undefined
             }
         >
             <Head title={`Role: ${role.name}`} />
@@ -83,16 +98,16 @@ export default function Show({ role }: ShowProps) {
                         {role.permissions ? role.permissions.length : 0})
                     </h2>
                     {role.permissions && role.permissions.length > 0 ? (
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             {role.permissions.map((permission) => (
                                 <div
                                     key={permission.id}
-                                    className="flex flex-col rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800/50"
+                                    className="flex flex-col rounded-md border border-gray-200 bg-white p-2.5 dark:border-gray-700 dark:bg-gray-800/50"
                                 >
-                                    <span className="text-sm font-medium text-gray-900 capitalize dark:text-gray-100">
+                                    <span className="text-xs font-medium text-gray-900 capitalize dark:text-gray-100">
                                         {permission.name.replace(/_/g, ' ')}
                                     </span>
-                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    <span className="text-[10px] text-gray-500 dark:text-gray-400">
                                         Guard: {permission.guard_name}
                                     </span>
                                 </div>
