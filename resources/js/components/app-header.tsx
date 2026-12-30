@@ -6,7 +6,7 @@ import {
     getNavbarFrameClass,
     getNavbarHeightClass,
     getNavbarPositionClass,
-    getNavigationThemeStyle,
+    getNavbarThemeStyle,
 } from '@/lib/navigation-appearance';
 import type { NavItem, SharedData } from '@/types';
 
@@ -78,11 +78,15 @@ export default function AppHeader() {
     const navbarPosition = settings.navbar_position ?? 'top';
     const navbarBehavior = settings.navbar_behavior ?? 'automatic';
     const navbarDensity = settings.navbar_density ?? 'comfortable';
+    const navbarTheme =
+        settings.theme_design && settings.theme_design !== 'classic'
+            ? 'default'
+            : settings.navbar_theme;
 
     return (
         <header
-            style={getNavigationThemeStyle(settings.navbar_theme)}
-            className={`isolate z-50 flex items-center justify-between bg-sidebar text-sidebar-foreground ${getNavbarPositionClass(navbarLayout, navbarPosition, navbarBehavior)} ${getNavbarFrameClass(navbarLayout, navbarPosition)} ${getNavbarHeightClass(navbarDensity)}`}
+            style={getNavbarThemeStyle(navbarTheme)}
+            className={`isolate z-50 flex items-center justify-between bg-navbar text-navbar-foreground ${getNavbarPositionClass(navbarLayout, navbarPosition, navbarBehavior)} ${getNavbarFrameClass(navbarLayout, navbarPosition)} ${getNavbarHeightClass(navbarDensity)}`}
         >
             <div className="flex items-center gap-6">
                 <AppLogo />
@@ -95,7 +99,7 @@ export default function AppHeader() {
             </div>
 
             <div className="flex items-center gap-3">
-                <NavUser />
+                <NavUser variant="navbar" />
             </div>
         </header>
     );

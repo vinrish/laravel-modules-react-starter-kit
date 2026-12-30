@@ -110,20 +110,88 @@ test('admin can update theme and appearance settings', function (): void {
     $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
         'theme' => 'dark',
         'theme_color' => 'emerald',
+        'theme_design' => 'island',
     ]);
 
     $response->assertRedirect();
     $response->assertSessionHas('success');
 
     expect(SystemSetting::get('theme'))->toBe('dark')
-        ->and(SystemSetting::get('theme_color'))->toBe('emerald');
+        ->and(SystemSetting::get('theme_color'))->toBe('emerald')
+        ->and(SystemSetting::get('theme_design'))->toBe('island');
 
     $this->withoutVite();
     $pageResponse = $this->actingAs($this->admin)->get(route('admin.settings.index'));
     $pageResponse->assertInertia(fn (Assert $page): Assert => $page
         ->where('settings.theme', 'dark')
         ->where('settings.theme_color', 'emerald')
+        ->where('settings.theme_design', 'island')
     );
+});
+
+test('admin can save a theme design with light and dark custom palettes', function (): void {
+    $customization = [
+        'light' => [
+            'background' => '#F5F7FF',
+            'foreground' => '#172033',
+            'surface' => '#FFFFFF',
+            'surface_foreground' => '#172033',
+            'border' => '#D7DEEB',
+            'sidebar' => '#EAF0FF',
+            'sidebar_foreground' => '#27395C',
+            'navbar' => '#DDE8FF',
+            'navbar_foreground' => '#1E3A8A',
+        ],
+        'dark' => [
+            'background' => '#111827',
+            'foreground' => '#E5EAF3',
+            'surface' => '#1B2638',
+            'surface_foreground' => '#E5EAF3',
+            'border' => '#35445C',
+            'sidebar' => '#17243A',
+            'sidebar_foreground' => '#E5EAF3',
+            'navbar' => '#1A2841',
+            'navbar_foreground' => '#E5EAF3',
+        ],
+    ];
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'theme_design' => 'custom',
+            'theme_customization' => $customization,
+        ])
+        ->assertRedirect();
+
+    expect(SystemSetting::get('theme_design'))->toBe('custom')
+        ->and(SystemSetting::get('theme_customization'))->toBe($customization);
+
+    $this->withoutVite();
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('settings.theme_design', 'custom')
+            ->where('settings.theme_customization.light.navbar', '#DDE8FF')
+            ->where('settings.theme_customization.dark.sidebar', '#17243A')
+        );
+});
+
+test('theme design rejects unknown presets and unsafe custom colors', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'theme_design' => 'untrusted-preset',
+            'theme_customization' => [
+                'light' => [
+                    'background' => 'url(javascript:alert(1))',
+                ],
+            ],
+        ])
+        ->assertSessionHasErrors([
+            'theme_design',
+            'theme_customization.light.background',
+        ]);
+
+    expect(SystemSetting::get('theme_design'))->toBe('classic')
+        ->and(SystemSetting::get('theme_customization'))->toBe([]);
 });
 
 test('admin can update language and localization settings', function (): void {

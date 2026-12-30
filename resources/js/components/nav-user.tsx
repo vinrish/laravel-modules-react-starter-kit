@@ -3,7 +3,11 @@ import { useState, useRef, useEffect } from 'react';
 import type { SharedData } from '@/types';
 import { ChevronDown, LogOut, User } from 'lucide-react';
 
-export default function NavUser() {
+interface NavUserProps {
+    variant?: 'sidebar' | 'navbar';
+}
+
+export default function NavUser({ variant = 'sidebar' }: NavUserProps) {
     const { auth } = usePage<SharedData>().props;
     const user = auth?.user;
     const [open, setOpen] = useState(false);
@@ -56,7 +60,7 @@ export default function NavUser() {
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="flex items-center gap-3 rounded-lg p-1.5 transition-colors hover:bg-sidebar-accent focus:outline-none"
+                className={`flex items-center gap-3 rounded-lg p-1.5 transition-colors focus:outline-none ${variant === 'navbar' ? 'hover:bg-navbar-accent' : 'hover:bg-sidebar-accent'}`}
                 aria-expanded={open}
                 aria-label="User menu"
             >
@@ -77,17 +81,21 @@ export default function NavUser() {
                     )}
                 </div>
                 <div className="hidden flex-col text-left md:flex">
-                    <span className="text-sm leading-none font-medium text-sidebar-foreground">
+                    <span
+                        className={`text-sm leading-none font-medium ${variant === 'navbar' ? 'text-navbar-foreground' : 'text-sidebar-foreground'}`}
+                    >
                         {user.name}
                     </span>
-                    <span className="mt-0.5 text-xs text-muted-foreground">
+                    <span
+                        className={`mt-0.5 text-xs ${variant === 'navbar' ? 'text-navbar-foreground/70' : 'text-muted-foreground'}`}
+                    >
                         {user.roles && user.roles.length > 0
                             ? user.roles[0]
                             : user.email}
                     </span>
                 </div>
                 <ChevronDown
-                    className={`hidden h-4 w-4 text-muted-foreground transition-transform md:block ${open ? 'rotate-180' : ''}`}
+                    className={`hidden h-4 w-4 transition-transform md:block ${variant === 'navbar' ? 'text-navbar-foreground/70' : 'text-muted-foreground'} ${open ? 'rotate-180' : ''}`}
                 />
             </button>
 

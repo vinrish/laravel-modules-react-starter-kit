@@ -39,7 +39,10 @@ export default function AppSidebar() {
     const userPermissions = new Set(user?.permissions ?? []);
     const canViewAllRoles = userPermissions.has('roles.view-all');
     const currentPath = url.split('?')[0].replace(/\/$/, '') || '/';
-    const sidebarTheme = settings.sidebar_theme ?? 'default';
+    const sidebarTheme =
+        settings.theme_design && settings.theme_design !== 'classic'
+            ? 'default'
+            : (settings.sidebar_theme ?? 'default');
     const sidebarLayout = settings.sidebar_layout ?? 'attached';
     const sidebarPosition = settings.sidebar_position ?? 'left';
     const sidebarFontSize = settings.sidebar_font_size ?? 'compact';

@@ -106,8 +106,8 @@ export default function NavMain({
                             onClick={onItemClick}
                             className={`inline-flex shrink-0 items-center font-medium whitespace-nowrap transition-colors outline-none ${densityClasses} ${
                                 active
-                                    ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-xs'
-                                    : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                                    ? 'bg-navbar-primary font-semibold text-navbar-primary-foreground shadow-xs'
+                                    : 'text-navbar-foreground/80 hover:bg-navbar-accent hover:text-navbar-accent-foreground'
                             }`}
                         >
                             {title}

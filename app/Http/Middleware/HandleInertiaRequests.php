@@ -78,6 +78,8 @@ final class HandleInertiaRequests extends Middleware
             'settings' => rescue(fn (): array => [
                 'theme' => (string) SystemSetting::get('theme', 'system'),
                 'theme_color' => (string) SystemSetting::get('theme_color', 'neutral'),
+                'theme_design' => (string) SystemSetting::get('theme_design', 'classic'),
+                'theme_customization' => SystemSetting::get('theme_customization', []),
                 'language' => (string) SystemSetting::get('language', 'en'),
                 'sidebar_theme' => (string) SystemSetting::get('sidebar_theme', 'default'),
                 'sidebar_layout' => (string) SystemSetting::get('sidebar_layout', 'attached'),
@@ -93,6 +95,8 @@ final class HandleInertiaRequests extends Middleware
             ], fn (): array => [
                 'theme' => 'system',
                 'theme_color' => 'neutral',
+                'theme_design' => 'classic',
+                'theme_customization' => [],
                 'language' => 'en',
                 'sidebar_theme' => 'default',
                 'sidebar_layout' => 'attached',

@@ -1,5 +1,6 @@
 import type { Auth } from './auth';
 import type { ComponentType, ReactNode } from 'react';
+import type { ThemeCustomization, ThemeDesign } from '@/lib/appearance';
 
 export type * from './auth';
 
@@ -71,6 +72,8 @@ export interface FlashMessages {
 export interface SystemSettingsShared {
     theme?: 'light' | 'dark' | 'system';
     theme_color?: string;
+    theme_design?: ThemeDesign;
+    theme_customization?: ThemeCustomization;
     language?: string;
     sidebar_theme?:
         | 'default'

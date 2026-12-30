@@ -38,6 +38,8 @@ final class SystemSetting extends Model
     public const array DEFAULTS = [
         'theme' => ['value' => 'system', 'group' => 'appearance', 'type' => 'string'],
         'theme_color' => ['value' => 'neutral', 'group' => 'appearance', 'type' => 'string'],
+        'theme_design' => ['value' => 'classic', 'group' => 'appearance', 'type' => 'string'],
+        'theme_customization' => ['value' => [], 'group' => 'appearance', 'type' => 'json'],
         'language' => ['value' => 'en', 'group' => 'localization', 'type' => 'string'],
         'fallback_language' => ['value' => 'en', 'group' => 'localization', 'type' => 'string'],
         'timezone' => ['value' => 'UTC', 'group' => 'localization', 'type' => 'string'],

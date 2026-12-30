@@ -15,7 +15,7 @@ export type NavigationDensity = 'compact' | 'comfortable';
 
 const navigationThemes: Record<
     Exclude<NavigationTheme, 'default'>,
-    CSSProperties
+    Record<string, string>
 > = {
     midnight: {
         '--sidebar': '#111827',
@@ -26,7 +26,7 @@ const navigationThemes: Record<
         '--sidebar-accent-foreground': '#f8fafc',
         '--sidebar-border': '#293548',
         '--sidebar-ring': '#60a5fa',
-    } as CSSProperties,
+    },
     slate: {
         '--sidebar': '#e2e8f0',
         '--sidebar-foreground': '#0f172a',
@@ -36,7 +36,7 @@ const navigationThemes: Record<
         '--sidebar-accent-foreground': '#0f172a',
         '--sidebar-border': '#cbd5e1',
         '--sidebar-ring': '#475569',
-    } as CSSProperties,
+    },
     ocean: {
         '--sidebar': '#082f49',
         '--sidebar-foreground': '#f0f9ff',
@@ -46,7 +46,7 @@ const navigationThemes: Record<
         '--sidebar-accent-foreground': '#ecfeff',
         '--sidebar-border': '#164e63',
         '--sidebar-ring': '#38bdf8',
-    } as CSSProperties,
+    },
     island: {
         '--sidebar': '#eef5ff',
         '--sidebar-foreground': '#1e293b',
@@ -56,7 +56,7 @@ const navigationThemes: Record<
         '--sidebar-accent-foreground': '#1e3a8a',
         '--sidebar-border': '#cbdcf5',
         '--sidebar-ring': '#6b9af0',
-    } as CSSProperties,
+    },
     aura: {
         '--sidebar': '#1b1726',
         '--sidebar-foreground': '#f4efff',
@@ -66,7 +66,7 @@ const navigationThemes: Record<
         '--sidebar-accent-foreground': '#f5f3ff',
         '--sidebar-border': '#40344f',
         '--sidebar-ring': '#c4b5fd',
-    } as CSSProperties,
+    },
 };
 
 export function getNavigationThemeStyle(
@@ -76,7 +76,31 @@ export function getNavigationThemeStyle(
         return undefined;
     }
 
-    return navigationThemes[theme as Exclude<NavigationTheme, 'default'>];
+    return navigationThemes[
+        theme as Exclude<NavigationTheme, 'default'>
+    ] as CSSProperties;
+}
+
+export function getNavbarThemeStyle(
+    theme: string | undefined,
+): CSSProperties | undefined {
+    if (theme === undefined || theme === 'default') {
+        return undefined;
+    }
+
+    const navigationTheme =
+        navigationThemes[theme as Exclude<NavigationTheme, 'default'>];
+
+    return {
+        '--navbar': navigationTheme['--sidebar'],
+        '--navbar-foreground': navigationTheme['--sidebar-foreground'],
+        '--navbar-primary': navigationTheme['--sidebar-primary'],
+        '--navbar-primary-foreground':
+            navigationTheme['--sidebar-primary-foreground'],
+        '--navbar-accent': navigationTheme['--sidebar-accent'],
+        '--navbar-accent-foreground':
+            navigationTheme['--sidebar-accent-foreground'],
+    } as CSSProperties;
 }
 
 export function getNavbarPositionClass(

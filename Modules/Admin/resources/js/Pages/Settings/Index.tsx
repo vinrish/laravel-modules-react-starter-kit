@@ -3,7 +3,17 @@ import { Head, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { update as updateSystemSettings } from '@/routes/admin/settings';
 import type { SidebarNavigationGroup } from '@/types';
-import { applyTheme, type ThemeColor } from '@/lib/appearance';
+import {
+    applyTheme,
+    createThemeCustomization,
+    getThemeCustomizationForDesign,
+    themeDesignPresets,
+    type PaletteMode,
+    type ThemeColor,
+    type ThemeCustomization,
+    type ThemeDesign,
+    type ThemePalette,
+} from '@/lib/appearance';
 import type {
     LanguageOption,
     PaginatedData,
@@ -69,6 +79,21 @@ const navbarItemChoices = [
     },
 ] as const;
 
+const themePaletteFields: Array<{
+    key: keyof ThemePalette;
+    label: string;
+}> = [
+    { key: 'background', label: 'Page background' },
+    { key: 'foreground', label: 'Page text' },
+    { key: 'surface', label: 'Cards and menus' },
+    { key: 'surface_foreground', label: 'Card and menu text' },
+    { key: 'border', label: 'Borders' },
+    { key: 'sidebar', label: 'Sidebar background' },
+    { key: 'sidebar_foreground', label: 'Sidebar text' },
+    { key: 'navbar', label: 'Navbar background' },
+    { key: 'navbar_foreground', label: 'Navbar text' },
+];
+
 export default function Index({
     settings,
     sidebarNavigation,
@@ -85,6 +110,16 @@ export default function Index({
     const [search, setSearch] = useState(filters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
     const [copiedIp, setCopiedIp] = useState<string | null>(null);
+    const [editingPaletteMode, setEditingPaletteMode] =
+        useState<PaletteMode>('light');
+    const themeCustomization =
+        settings.theme_customization &&
+        Object.keys(settings.theme_customization).length > 0
+            ? createThemeCustomization(settings.theme_customization)
+            : getThemeCustomizationForDesign(
+                  settings.theme_design || 'classic',
+                  createThemeCustomization(undefined),
+              );
 
     // Modal state for Add/Edit IP
     const [isIpModalOpen, setIsIpModalOpen] = useState(false);
@@ -102,14 +137,23 @@ export default function Index({
     const themeForm = useForm({
         theme: settings.theme || 'system',
         theme_color: settings.theme_color || 'neutral',
+        theme_design: settings.theme_design || 'classic',
+        theme_customization: themeCustomization,
     });
 
     useEffect(() => {
         themeForm.setData({
             theme: settings.theme || 'system',
             theme_color: settings.theme_color || 'neutral',
+            theme_design: settings.theme_design || 'classic',
+            theme_customization: themeCustomization,
         });
-    }, [settings.theme, settings.theme_color]);
+    }, [
+        settings.theme,
+        settings.theme_color,
+        settings.theme_design,
+        settings.theme_customization,
+    ]);
 
     // Localization form
     const languageForm = useForm({
@@ -290,12 +334,57 @@ export default function Index({
 
     const handleSelectTheme = (newTheme: 'light' | 'dark' | 'system') => {
         themeForm.setData('theme', newTheme);
-        applyTheme(newTheme, themeForm.data.theme_color as ThemeColor);
+        applyTheme(
+            newTheme,
+            themeForm.data.theme_color as ThemeColor,
+            themeForm.data.theme_design as ThemeDesign,
+            themeForm.data.theme_customization,
+        );
     };
 
     const handleSelectThemeColor = (newColor: ThemeColor) => {
         themeForm.setData('theme_color', newColor);
-        applyTheme(themeForm.data.theme, newColor);
+        applyTheme(
+            themeForm.data.theme,
+            newColor,
+            themeForm.data.theme_design as ThemeDesign,
+            themeForm.data.theme_customization,
+        );
+    };
+
+    const handleSelectThemeDesign = (design: ThemeDesign) => {
+        const customization = themeForm.data.theme_customization;
+
+        themeForm.setData('theme_design', design);
+        themeForm.setData('theme_customization', customization);
+        applyTheme(
+            themeForm.data.theme,
+            themeForm.data.theme_color as ThemeColor,
+            design,
+            customization,
+        );
+    };
+
+    const handleUpdateThemePalette = (
+        field: keyof ThemePalette,
+        color: string,
+    ) => {
+        const customization: ThemeCustomization = {
+            ...themeForm.data.theme_customization,
+            [editingPaletteMode]: {
+                ...themeForm.data.theme_customization[editingPaletteMode],
+                [field]: color,
+            },
+        };
+
+        themeForm.setData('theme_design', 'custom');
+        themeForm.setData('theme_customization', customization);
+        applyTheme(
+            themeForm.data.theme,
+            themeForm.data.theme_color as ThemeColor,
+            'custom',
+            customization,
+        );
     };
 
     const handleSaveTheme = (e: React.FormEvent) => {
@@ -306,6 +395,8 @@ export default function Index({
                 applyTheme(
                     themeForm.data.theme,
                     themeForm.data.theme_color as ThemeColor,
+                    themeForm.data.theme_design as ThemeDesign,
+                    themeForm.data.theme_customization,
                 );
             },
         });
@@ -1085,6 +1176,254 @@ export default function Index({
                                         </div>
                                     </label>
                                 </div>
+                            </div>
+
+                            {/* Theme Design Presets and Customizer */}
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <h3 className="text-base font-semibold text-foreground">
+                                    Workspace Theme Design
+                                </h3>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Choose a coordinated design for the page,
+                                    sidebar, and navbar. Each preset includes a
+                                    light and dark palette. Unified designs take
+                                    precedence over the separate sidebar and
+                                    navbar color presets.
+                                </p>
+
+                                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                                    {Object.entries(themeDesignPresets).map(
+                                        ([design, preset]) => (
+                                            <button
+                                                type="button"
+                                                key={design}
+                                                onClick={() =>
+                                                    handleSelectThemeDesign(
+                                                        design as ThemeDesign,
+                                                    )
+                                                }
+                                                aria-pressed={
+                                                    themeForm.data
+                                                        .theme_design === design
+                                                }
+                                                className={`rounded-xl border p-4 text-left transition-colors ${
+                                                    themeForm.data
+                                                        .theme_design === design
+                                                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                        : 'border-border bg-background hover:bg-muted/40'
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="font-semibold text-foreground">
+                                                        {preset.label}
+                                                    </span>
+                                                    {themeForm.data
+                                                        .theme_design ===
+                                                        design && (
+                                                        <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
+                                                    )}
+                                                </div>
+                                                <p className="mt-1 min-h-10 text-xs text-muted-foreground">
+                                                    {preset.description}
+                                                </p>
+                                                <div
+                                                    className="mt-3 flex h-12 overflow-hidden rounded-lg border"
+                                                    style={{
+                                                        borderColor:
+                                                            preset.light.border,
+                                                    }}
+                                                >
+                                                    <div
+                                                        className="flex w-1/2 flex-col justify-between p-2"
+                                                        style={{
+                                                            backgroundColor:
+                                                                preset.light
+                                                                    .background,
+                                                            color: preset.light
+                                                                .foreground,
+                                                        }}
+                                                    >
+                                                        <span className="h-1.5 w-8 rounded-full bg-current opacity-30" />
+                                                        <span
+                                                            className="h-2 w-10 rounded-sm"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    preset.light
+                                                                        .sidebar,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <div
+                                                        className="flex w-1/2 flex-col justify-between p-2"
+                                                        style={{
+                                                            backgroundColor:
+                                                                preset.dark
+                                                                    .background,
+                                                            color: preset.dark
+                                                                .foreground,
+                                                        }}
+                                                    >
+                                                        <span className="h-1.5 w-8 rounded-full bg-current opacity-40" />
+                                                        <span
+                                                            className="h-2 w-10 rounded-sm"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    preset.dark
+                                                                        .navbar,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+                                                    <span>Light</span>
+                                                    <span>Dark</span>
+                                                </div>
+                                            </button>
+                                        ),
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleSelectThemeDesign('custom')
+                                        }
+                                        aria-pressed={
+                                            themeForm.data.theme_design ===
+                                            'custom'
+                                        }
+                                        className={`rounded-xl border p-4 text-left transition-colors ${
+                                            themeForm.data.theme_design ===
+                                            'custom'
+                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                : 'border-border bg-background hover:bg-muted/40'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="font-semibold text-foreground">
+                                                Custom palette
+                                            </span>
+                                            {themeForm.data.theme_design ===
+                                                'custom' && (
+                                                <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
+                                            )}
+                                        </div>
+                                        <p className="mt-1 min-h-10 text-xs text-muted-foreground">
+                                            Tune each surface and navigation
+                                            color for both appearance modes.
+                                        </p>
+                                        <div className="mt-3 flex h-12 overflow-hidden rounded-lg border border-border">
+                                            <div
+                                                className="w-1/2"
+                                                style={{
+                                                    backgroundColor:
+                                                        themeForm.data
+                                                            .theme_customization
+                                                            .light.background,
+                                                }}
+                                            />
+                                            <div
+                                                className="w-1/2"
+                                                style={{
+                                                    backgroundColor:
+                                                        themeForm.data
+                                                            .theme_customization
+                                                            .dark.background,
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+                                            <span>Light</span>
+                                            <span>Dark</span>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                {themeForm.data.theme_design === 'custom' && (
+                                    <div className="mt-6 border-t border-border pt-6">
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <h4 className="text-sm font-semibold text-foreground">
+                                                    Custom color palette
+                                                </h4>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    Customize the light and dark
+                                                    variants independently.
+                                                </p>
+                                            </div>
+                                            <div
+                                                className="inline-flex rounded-lg border border-border bg-background p-1"
+                                                aria-label="Palette appearance variant"
+                                            >
+                                                {(
+                                                    ['light', 'dark'] as const
+                                                ).map((mode) => (
+                                                    <button
+                                                        type="button"
+                                                        key={mode}
+                                                        onClick={() =>
+                                                            setEditingPaletteMode(
+                                                                mode,
+                                                            )
+                                                        }
+                                                        aria-pressed={
+                                                            editingPaletteMode ===
+                                                            mode
+                                                        }
+                                                        className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                                                            editingPaletteMode ===
+                                                            mode
+                                                                ? 'bg-primary text-primary-foreground'
+                                                                : 'text-muted-foreground hover:text-foreground'
+                                                        }`}
+                                                    >
+                                                        {mode}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                                            {themePaletteFields.map((field) => (
+                                                <label
+                                                    key={field.key}
+                                                    className="flex items-center gap-3 rounded-lg border border-border bg-background p-3"
+                                                >
+                                                    <input
+                                                        type="color"
+                                                        value={
+                                                            themeForm.data
+                                                                .theme_customization[
+                                                                editingPaletteMode
+                                                            ][field.key]
+                                                        }
+                                                        onChange={(event) =>
+                                                            handleUpdateThemePalette(
+                                                                field.key,
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        aria-label={`${field.label} (${editingPaletteMode} mode)`}
+                                                        className="h-9 w-10 cursor-pointer rounded border-0 bg-transparent p-0"
+                                                    />
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block text-xs font-medium text-foreground">
+                                                            {field.label}
+                                                        </span>
+                                                        <span className="block text-[11px] text-muted-foreground uppercase">
+                                                            {
+                                                                themeForm.data
+                                                                    .theme_customization[
+                                                                    editingPaletteMode
+                                                                ][field.key]
+                                                            }
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Theme Accent Color */}

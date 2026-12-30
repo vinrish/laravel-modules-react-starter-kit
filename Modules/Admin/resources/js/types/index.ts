@@ -1,3 +1,5 @@
+import type { ThemeCustomization, ThemeDesign } from '@/lib/appearance';
+
 export interface Role {
     id: number | string;
     name: string;
@@ -83,6 +85,8 @@ export interface WhitelistedIp {
 export interface SystemSettings {
     theme: 'light' | 'dark' | 'system';
     theme_color: string;
+    theme_design: ThemeDesign;
+    theme_customization: ThemeCustomization;
     language: string;
     fallback_language: string;
     timezone: string;
