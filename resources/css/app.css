@@ -264,6 +264,28 @@ html.dark[data-theme-color='amber'] {
     --sidebar-primary-foreground: oklch(0.145 0 0);
 }
 
+html[data-theme-skin='bordered'] .border-border {
+    border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+}
+
+html[data-theme-skin='bordered'] .border-sidebar-border {
+    border-color: color-mix(
+        in srgb,
+        var(--sidebar-foreground) 22%,
+        var(--sidebar)
+    );
+}
+
+html[data-theme-skin='bordered'] [data-slot='sidebar'] {
+    border-inline-start: 1px solid
+        color-mix(in srgb, var(--sidebar-foreground) 22%, var(--sidebar));
+}
+
+html[data-theme-skin='bordered'] [data-variant] > header {
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--navbar-foreground) 22%, var(--navbar));
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

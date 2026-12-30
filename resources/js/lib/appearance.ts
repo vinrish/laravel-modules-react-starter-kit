@@ -13,7 +13,16 @@ export type ThemeDesign =
     | 'aura'
     | 'forest'
     | 'sunset'
+    | 'materialize'
+    | 'rosewood'
+    | 'catppuccin-mocha'
+    | 'nord'
+    | 'graphite'
+    | 'teal'
+    | 'emerald'
     | 'custom';
+
+export type ThemeSkin = 'default' | 'bordered';
 
 export type PaletteMode = 'light' | 'dark';
 
@@ -74,17 +83,17 @@ export const themeDesignPresets: Record<
     },
     island: {
         label: 'Island',
-        description: 'Airy blue surfaces with soft, calm navigation contrast.',
+        description: 'Airy blue-gray surfaces with calm, layered navigation.',
         light: {
-            background: '#F4F7FF',
+            background: '#F5F7FC',
             foreground: '#1B2B4A',
             surface: '#FFFFFF',
             surface_foreground: '#1B2B4A',
-            border: '#D5E0F2',
-            sidebar: '#EAF1FF',
-            sidebar_foreground: '#27395C',
-            navbar: '#DCE8FF',
-            navbar_foreground: '#1E3A8A',
+            border: '#DCE4F0',
+            sidebar: '#EBF0F8',
+            sidebar_foreground: '#263650',
+            navbar: '#E0E8F4',
+            navbar_foreground: '#263650',
         },
         dark: {
             background: '#111827',
@@ -101,17 +110,17 @@ export const themeDesignPresets: Record<
     aura: {
         label: 'Aura',
         description:
-            'A lavender glow in light mode and a rich plum workspace in dark mode.',
+            'Soft lavender surfaces in light mode and a rich plum workspace in dark mode.',
         light: {
-            background: '#FAF7FF',
-            foreground: '#302344',
+            background: '#F8F6FB',
+            foreground: '#352A45',
             surface: '#FFFFFF',
-            surface_foreground: '#302344',
-            border: '#E5DCF2',
-            sidebar: '#F0E9FA',
-            sidebar_foreground: '#3C2E52',
-            navbar: '#E7DCF8',
-            navbar_foreground: '#38264D',
+            surface_foreground: '#352A45',
+            border: '#E7E0EF',
+            sidebar: '#F0EBF6',
+            sidebar_foreground: '#3B304A',
+            navbar: '#E7DFF0',
+            navbar_foreground: '#3B304A',
         },
         dark: {
             background: '#171321',
@@ -127,17 +136,18 @@ export const themeDesignPresets: Record<
     },
     forest: {
         label: 'Forest',
-        description: 'Natural sage surfaces with grounded green navigation.',
+        description:
+            'Natural sage surfaces with composed, tonal green navigation.',
         light: {
-            background: '#F5F8F2',
-            foreground: '#213225',
+            background: '#F5F8F5',
+            foreground: '#22352B',
             surface: '#FFFFFF',
-            surface_foreground: '#213225',
-            border: '#DCE6D7',
-            sidebar: '#E8F0E4',
-            sidebar_foreground: '#29412F',
-            navbar: '#DFEADD',
-            navbar_foreground: '#29412F',
+            surface_foreground: '#22352B',
+            border: '#DBE5DB',
+            sidebar: '#E9F0E8',
+            sidebar_foreground: '#294032',
+            navbar: '#DDE8DC',
+            navbar_foreground: '#294032',
         },
         dark: {
             background: '#121C17',
@@ -151,20 +161,47 @@ export const themeDesignPresets: Record<
             navbar_foreground: '#E7F2E9',
         },
     },
+    emerald: {
+        label: 'Emerald',
+        description:
+            'Fresh jade surfaces pair with refined emerald navigation in both modes.',
+        light: {
+            background: '#F4F8F5',
+            foreground: '#1D3A2C',
+            surface: '#FFFFFF',
+            surface_foreground: '#1D3A2C',
+            border: '#D7E6DC',
+            sidebar: '#E4F0E8',
+            sidebar_foreground: '#264735',
+            navbar: '#D5E9DD',
+            navbar_foreground: '#1F412F',
+        },
+        dark: {
+            background: '#101C17',
+            foreground: '#DDF4E6',
+            surface: '#192820',
+            surface_foreground: '#DDF4E6',
+            border: '#2D4939',
+            sidebar: '#064E3B',
+            sidebar_foreground: '#DDF4E6',
+            navbar: '#053B2E',
+            navbar_foreground: '#ECFDF5',
+        },
+    },
     sunset: {
         label: 'Sunset',
         description:
-            'Warm cream and terracotta tones that soften the workspace.',
+            'Warm cream and muted terracotta tones for a welcoming workspace.',
         light: {
-            background: '#FFF8F2',
-            foreground: '#38251F',
+            background: '#FCF7F2',
+            foreground: '#3D2D24',
             surface: '#FFFFFF',
-            surface_foreground: '#38251F',
-            border: '#F1E0D5',
-            sidebar: '#FFF1E6',
-            sidebar_foreground: '#4A3025',
-            navbar: '#FFE6D4',
-            navbar_foreground: '#4A3025',
+            surface_foreground: '#3D2D24',
+            border: '#EFE0D4',
+            sidebar: '#F7EDE3',
+            sidebar_foreground: '#49362A',
+            navbar: '#F1E0D1',
+            navbar_foreground: '#49362A',
         },
         dark: {
             background: '#211916',
@@ -176,6 +213,168 @@ export const themeDesignPresets: Record<
             sidebar_foreground: '#FFF0E8',
             navbar: '#39271F',
             navbar_foreground: '#FFF0E8',
+        },
+    },
+    materialize: {
+        label: 'Materialize',
+        description:
+            'Periwinkle navigation and crisp surfaces bring a polished modern feel.',
+        light: {
+            background: '#F6F7FB',
+            foreground: '#2E3045',
+            surface: '#FFFFFF',
+            surface_foreground: '#2E3045',
+            border: '#DFE2EF',
+            sidebar: '#EBECF5',
+            sidebar_foreground: '#34364E',
+            navbar: '#E0E2F0',
+            navbar_foreground: '#34364E',
+        },
+        dark: {
+            background: '#191B2A',
+            foreground: '#E8E9F2',
+            surface: '#222437',
+            surface_foreground: '#E8E9F2',
+            border: '#383B54',
+            sidebar: '#252842',
+            sidebar_foreground: '#E8E9F2',
+            navbar: '#303454',
+            navbar_foreground: '#F4F4FC',
+        },
+    },
+    rosewood: {
+        label: 'Rosewood',
+        description:
+            'Soft rose navigation frames warm pale surfaces and a plum-toned dark mode.',
+        light: {
+            background: '#FBF7F9',
+            foreground: '#3B2934',
+            surface: '#FFFFFF',
+            surface_foreground: '#3B2934',
+            border: '#EBDDE5',
+            sidebar: '#F3E9EF',
+            sidebar_foreground: '#48333F',
+            navbar: '#E8D9E3',
+            navbar_foreground: '#48333F',
+        },
+        dark: {
+            background: '#1C151B',
+            foreground: '#F4EAF0',
+            surface: '#2A2029',
+            surface_foreground: '#F4EAF0',
+            border: '#473541',
+            sidebar: '#2B1D29',
+            sidebar_foreground: '#F4EAF0',
+            navbar: '#3D2738',
+            navbar_foreground: '#FFF5F9',
+        },
+    },
+    'catppuccin-mocha': {
+        label: 'Catppuccin Mocha',
+        description:
+            'Catppuccin Mocha in dark mode, paired with the soft Latte palette in light mode.',
+        light: {
+            background: '#F4F5F8',
+            foreground: '#4C4F69',
+            surface: '#FFFFFF',
+            surface_foreground: '#4C4F69',
+            border: '#DADDE7',
+            sidebar: '#ECEEF4',
+            sidebar_foreground: '#4C4F69',
+            navbar: '#E3E6EF',
+            navbar_foreground: '#4C4F69',
+        },
+        dark: {
+            background: '#1E1E2E',
+            foreground: '#CDD6F4',
+            surface: '#313244',
+            surface_foreground: '#CDD6F4',
+            border: '#45475A',
+            sidebar: '#181825',
+            sidebar_foreground: '#CDD6F4',
+            navbar: '#11111B',
+            navbar_foreground: '#CDD6F4',
+        },
+    },
+    nord: {
+        label: 'Nord',
+        description:
+            'A crisp arctic palette with calm blue-gray layers and clear surfaces.',
+        light: {
+            background: '#F2F5F9',
+            foreground: '#2E3440',
+            surface: '#FFFFFF',
+            surface_foreground: '#2E3440',
+            border: '#D9E0EA',
+            sidebar: '#E9EEF5',
+            sidebar_foreground: '#2E3440',
+            navbar: '#DDE5EF',
+            navbar_foreground: '#2E3440',
+        },
+        dark: {
+            background: '#2E3440',
+            foreground: '#ECEFF4',
+            surface: '#3B4252',
+            surface_foreground: '#ECEFF4',
+            border: '#4C566A',
+            sidebar: '#272D39',
+            sidebar_foreground: '#E5E9F0',
+            navbar: '#3B4252',
+            navbar_foreground: '#ECEFF4',
+        },
+    },
+    graphite: {
+        label: 'Graphite',
+        description:
+            'A polished slate workspace with subtle, low-distraction navigation contrast.',
+        light: {
+            background: '#F4F5F7',
+            foreground: '#252B33',
+            surface: '#FFFFFF',
+            surface_foreground: '#252B33',
+            border: '#DDE1E7',
+            sidebar: '#ECEFF2',
+            sidebar_foreground: '#303740',
+            navbar: '#E1E5EA',
+            navbar_foreground: '#303740',
+        },
+        dark: {
+            background: '#171B21',
+            foreground: '#E7EBF0',
+            surface: '#222831',
+            surface_foreground: '#E7EBF0',
+            border: '#343D48',
+            sidebar: '#1C232B',
+            sidebar_foreground: '#E7EBF0',
+            navbar: '#252E38',
+            navbar_foreground: '#E7EBF0',
+        },
+    },
+    teal: {
+        label: 'Teal',
+        description:
+            'Calm sea-glass surfaces pair with composed teal navigation in both modes.',
+        light: {
+            background: '#F3F8F7',
+            foreground: '#1D3B3B',
+            surface: '#FFFFFF',
+            surface_foreground: '#1D3B3B',
+            border: '#D5E4E1',
+            sidebar: '#E4EFED',
+            sidebar_foreground: '#294543',
+            navbar: '#D6E7E3',
+            navbar_foreground: '#23413F',
+        },
+        dark: {
+            background: '#101D1E',
+            foreground: '#DCEBE9',
+            surface: '#172829',
+            surface_foreground: '#DCEBE9',
+            border: '#2D4949',
+            sidebar: '#123536',
+            sidebar_foreground: '#DCEBE9',
+            navbar: '#0D282B',
+            navbar_foreground: '#E6F4F1',
         },
     },
 };
@@ -257,6 +456,7 @@ export function applyTheme(
     themeColor: ThemeColor = 'neutral',
     design: ThemeDesign = 'classic',
     customization: ThemeCustomization = createThemeCustomization(undefined),
+    skin: ThemeSkin = 'default',
 ): void {
     if (typeof window === 'undefined') {
         return;
@@ -277,6 +477,7 @@ export function applyTheme(
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-theme-color', themeColor || 'neutral');
     root.setAttribute('data-theme-design', design);
+    root.setAttribute('data-theme-skin', skin);
 
     const mode: PaletteMode = isDark ? 'dark' : 'light';
     const palette =

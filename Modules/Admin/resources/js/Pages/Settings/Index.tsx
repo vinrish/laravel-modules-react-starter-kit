@@ -13,6 +13,7 @@ import {
     type ThemeCustomization,
     type ThemeDesign,
     type ThemePalette,
+    type ThemeSkin,
 } from '@/lib/appearance';
 import type {
     LanguageOption,
@@ -94,6 +95,23 @@ const themePaletteFields: Array<{
     { key: 'navbar_foreground', label: 'Navbar text' },
 ];
 
+const themeSkinChoices: Array<{
+    id: ThemeSkin;
+    label: string;
+    description: string;
+}> = [
+    {
+        id: 'default',
+        label: 'Default',
+        description: 'Soft, familiar surface edges.',
+    },
+    {
+        id: 'bordered',
+        label: 'Bordered',
+        description: 'Sharper outlines around navigation and content.',
+    },
+];
+
 export default function Index({
     settings,
     sidebarNavigation,
@@ -138,6 +156,7 @@ export default function Index({
         theme: settings.theme || 'system',
         theme_color: settings.theme_color || 'neutral',
         theme_design: settings.theme_design || 'classic',
+        theme_skin: settings.theme_skin || 'default',
         theme_customization: themeCustomization,
     });
 
@@ -146,12 +165,14 @@ export default function Index({
             theme: settings.theme || 'system',
             theme_color: settings.theme_color || 'neutral',
             theme_design: settings.theme_design || 'classic',
+            theme_skin: settings.theme_skin || 'default',
             theme_customization: themeCustomization,
         });
     }, [
         settings.theme,
         settings.theme_color,
         settings.theme_design,
+        settings.theme_skin,
         settings.theme_customization,
     ]);
 
@@ -339,6 +360,7 @@ export default function Index({
             themeForm.data.theme_color as ThemeColor,
             themeForm.data.theme_design as ThemeDesign,
             themeForm.data.theme_customization,
+            themeForm.data.theme_skin as ThemeSkin,
         );
     };
 
@@ -349,6 +371,7 @@ export default function Index({
             newColor,
             themeForm.data.theme_design as ThemeDesign,
             themeForm.data.theme_customization,
+            themeForm.data.theme_skin as ThemeSkin,
         );
     };
 
@@ -362,6 +385,18 @@ export default function Index({
             themeForm.data.theme_color as ThemeColor,
             design,
             customization,
+            themeForm.data.theme_skin as ThemeSkin,
+        );
+    };
+
+    const handleSelectThemeSkin = (skin: ThemeSkin) => {
+        themeForm.setData('theme_skin', skin);
+        applyTheme(
+            themeForm.data.theme,
+            themeForm.data.theme_color as ThemeColor,
+            themeForm.data.theme_design as ThemeDesign,
+            themeForm.data.theme_customization,
+            skin,
         );
     };
 
@@ -384,6 +419,7 @@ export default function Index({
             themeForm.data.theme_color as ThemeColor,
             'custom',
             customization,
+            themeForm.data.theme_skin as ThemeSkin,
         );
     };
 
@@ -397,6 +433,7 @@ export default function Index({
                     themeForm.data.theme_color as ThemeColor,
                     themeForm.data.theme_design as ThemeDesign,
                     themeForm.data.theme_customization,
+                    themeForm.data.theme_skin as ThemeSkin,
                 );
             },
         });
@@ -1233,46 +1270,54 @@ export default function Index({
                                                             preset.light.border,
                                                     }}
                                                 >
-                                                    <div
-                                                        className="flex w-1/2 flex-col justify-between p-2"
-                                                        style={{
-                                                            backgroundColor:
-                                                                preset.light
-                                                                    .background,
-                                                            color: preset.light
-                                                                .foreground,
-                                                        }}
-                                                    >
-                                                        <span className="h-1.5 w-8 rounded-full bg-current opacity-30" />
-                                                        <span
-                                                            className="h-2 w-10 rounded-sm"
-                                                            style={{
-                                                                backgroundColor:
-                                                                    preset.light
-                                                                        .sidebar,
-                                                            }}
-                                                        />
-                                                    </div>
-                                                    <div
-                                                        className="flex w-1/2 flex-col justify-between p-2"
-                                                        style={{
-                                                            backgroundColor:
-                                                                preset.dark
-                                                                    .background,
-                                                            color: preset.dark
-                                                                .foreground,
-                                                        }}
-                                                    >
-                                                        <span className="h-1.5 w-8 rounded-full bg-current opacity-40" />
-                                                        <span
-                                                            className="h-2 w-10 rounded-sm"
-                                                            style={{
-                                                                backgroundColor:
-                                                                    preset.dark
-                                                                        .navbar,
-                                                            }}
-                                                        />
-                                                    </div>
+                                                    {(
+                                                        [
+                                                            'light',
+                                                            'dark',
+                                                        ] as const
+                                                    ).map((mode) => {
+                                                        const palette =
+                                                            preset[mode];
+
+                                                        return (
+                                                            <div
+                                                                key={mode}
+                                                                className="flex w-1/2"
+                                                            >
+                                                                <div
+                                                                    className="w-1/4"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            palette.sidebar,
+                                                                    }}
+                                                                />
+                                                                <div
+                                                                    className="flex min-w-0 flex-1 flex-col gap-1 p-1"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            palette.background,
+                                                                    }}
+                                                                >
+                                                                    <div
+                                                                        className="h-2 rounded-sm"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                palette.navbar,
+                                                                        }}
+                                                                    />
+                                                                    <div
+                                                                        className="min-h-0 flex-1 rounded-sm border"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                palette.surface,
+                                                                            borderColor:
+                                                                                palette.border,
+                                                                        }}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
                                                 </div>
                                                 <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
                                                     <span>Light</span>
@@ -1336,6 +1381,62 @@ export default function Index({
                                             <span>Dark</span>
                                         </div>
                                     </button>
+                                </div>
+
+                                <div className="mt-6 border-t border-border pt-6">
+                                    <h4 className="text-sm font-semibold text-foreground">
+                                        Surface skin
+                                    </h4>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Choose how strongly navigation and
+                                        content boundaries are outlined.
+                                    </p>
+                                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        {themeSkinChoices.map((skin) => (
+                                            <button
+                                                type="button"
+                                                key={skin.id}
+                                                onClick={() =>
+                                                    handleSelectThemeSkin(
+                                                        skin.id,
+                                                    )
+                                                }
+                                                aria-pressed={
+                                                    themeForm.data
+                                                        .theme_skin === skin.id
+                                                }
+                                                className={`rounded-xl border p-4 text-left transition-colors ${
+                                                    themeForm.data
+                                                        .theme_skin === skin.id
+                                                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                        : 'border-border bg-background hover:bg-muted/40'
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="font-semibold text-foreground">
+                                                        {skin.label}
+                                                    </span>
+                                                    {themeForm.data
+                                                        .theme_skin ===
+                                                        skin.id && (
+                                                        <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
+                                                    )}
+                                                </div>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    {skin.description}
+                                                </p>
+                                                <div className="mt-3 grid h-14 grid-cols-[25%_1fr] overflow-hidden rounded-lg border border-border">
+                                                    <div className="border-r border-sidebar-border bg-sidebar" />
+                                                    <div className="flex flex-col gap-1 bg-background p-1">
+                                                        <div className="h-2 rounded-sm bg-navbar" />
+                                                        <div
+                                                            className={`min-h-0 flex-1 rounded-sm bg-card ${skin.id === 'bordered' ? 'border border-border' : ''}`}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
 
                                 {themeForm.data.theme_design === 'custom' && (

@@ -34,7 +34,11 @@ final class UpdateSystemSettingsRequest extends FormRequest
         return [
             'theme' => ['nullable', 'string', 'in:light,dark,system'],
             'theme_color' => ['nullable', 'string', 'max:50'],
-            'theme_design' => ['nullable', 'string', Rule::in(['classic', 'island', 'aura', 'forest', 'sunset', 'custom'])],
+            'theme_design' => ['nullable', 'string', Rule::in([
+                'classic', 'island', 'aura', 'forest', 'emerald', 'sunset', 'materialize', 'rosewood',
+                'catppuccin-mocha', 'nord', 'graphite', 'teal', 'custom',
+            ])],
+            'theme_skin' => ['nullable', 'string', Rule::in(['default', 'bordered'])],
             'theme_customization' => ['sometimes', 'array:light,dark'],
             'theme_customization.light' => ['required_with:theme_customization', 'array:background,foreground,surface,surface_foreground,border,sidebar,sidebar_foreground,navbar,navbar_foreground'],
             'theme_customization.light.background' => ['required_with:theme_customization.light', 'regex:/\A#[0-9A-Fa-f]{6}\z/'],

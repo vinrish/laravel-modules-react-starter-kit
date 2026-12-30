@@ -7,6 +7,7 @@ import {
     type ThemeColor,
     type ThemeDesign,
     type ThemeMode,
+    type ThemeSkin,
 } from '@/lib/appearance';
 
 export function useAppearance() {
@@ -16,6 +17,7 @@ export function useAppearance() {
         'neutral') as ThemeColor;
     const currentThemeDesign = (settings?.theme_design ||
         'classic') as ThemeDesign;
+    const currentThemeSkin = (settings?.theme_skin || 'default') as ThemeSkin;
     const currentThemeCustomization = useMemo(
         () => createThemeCustomization(settings?.theme_customization),
         [settings?.theme_customization],
@@ -27,6 +29,7 @@ export function useAppearance() {
             currentThemeColor,
             currentThemeDesign,
             currentThemeCustomization,
+            currentThemeSkin,
         );
 
         if (currentTheme === 'system' && typeof window !== 'undefined') {
@@ -39,6 +42,7 @@ export function useAppearance() {
                     currentThemeColor,
                     currentThemeDesign,
                     currentThemeCustomization,
+                    currentThemeSkin,
                 );
             };
 
@@ -50,6 +54,7 @@ export function useAppearance() {
         currentThemeColor,
         currentThemeDesign,
         currentThemeCustomization,
+        currentThemeSkin,
     ]);
 
     return {

@@ -110,7 +110,8 @@ test('admin can update theme and appearance settings', function (): void {
     $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
         'theme' => 'dark',
         'theme_color' => 'emerald',
-        'theme_design' => 'island',
+        'theme_design' => 'materialize',
+        'theme_skin' => 'bordered',
     ]);
 
     $response->assertRedirect();
@@ -118,15 +119,30 @@ test('admin can update theme and appearance settings', function (): void {
 
     expect(SystemSetting::get('theme'))->toBe('dark')
         ->and(SystemSetting::get('theme_color'))->toBe('emerald')
-        ->and(SystemSetting::get('theme_design'))->toBe('island');
+        ->and(SystemSetting::get('theme_design'))->toBe('materialize')
+        ->and(SystemSetting::get('theme_skin'))->toBe('bordered');
 
     $this->withoutVite();
     $pageResponse = $this->actingAs($this->admin)->get(route('admin.settings.index'));
     $pageResponse->assertInertia(fn (Assert $page): Assert => $page
         ->where('settings.theme', 'dark')
         ->where('settings.theme_color', 'emerald')
-        ->where('settings.theme_design', 'island')
+        ->where('settings.theme_design', 'materialize')
+        ->where('settings.theme_skin', 'bordered')
     );
+});
+
+test('admin can save professional theme presets', function (): void {
+    foreach (['catppuccin-mocha', 'nord', 'graphite', 'rosewood', 'teal', 'emerald'] as $themeDesign) {
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.update'), [
+                'theme_design' => $themeDesign,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        expect(SystemSetting::get('theme_design'))->toBe($themeDesign);
+    }
 });
 
 test('admin can save a theme design with light and dark custom palettes', function (): void {
@@ -179,6 +195,7 @@ test('theme design rejects unknown presets and unsafe custom colors', function (
     $this->actingAs($this->admin)
         ->post(route('admin.settings.update'), [
             'theme_design' => 'untrusted-preset',
+            'theme_skin' => 'untrusted-skin',
             'theme_customization' => [
                 'light' => [
                     'background' => 'url(javascript:alert(1))',
@@ -187,10 +204,12 @@ test('theme design rejects unknown presets and unsafe custom colors', function (
         ])
         ->assertSessionHasErrors([
             'theme_design',
+            'theme_skin',
             'theme_customization.light.background',
         ]);
 
     expect(SystemSetting::get('theme_design'))->toBe('classic')
+        ->and(SystemSetting::get('theme_skin'))->toBe('default')
         ->and(SystemSetting::get('theme_customization'))->toBe([]);
 });
 

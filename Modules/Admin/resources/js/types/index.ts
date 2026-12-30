@@ -1,4 +1,8 @@
-import type { ThemeCustomization, ThemeDesign } from '@/lib/appearance';
+import type {
+    ThemeCustomization,
+    ThemeDesign,
+    ThemeSkin,
+} from '@/lib/appearance';
 
 export interface Role {
     id: number | string;
@@ -86,6 +90,7 @@ export interface SystemSettings {
     theme: 'light' | 'dark' | 'system';
     theme_color: string;
     theme_design: ThemeDesign;
+    theme_skin: ThemeSkin;
     theme_customization: ThemeCustomization;
     language: string;
     fallback_language: string;
