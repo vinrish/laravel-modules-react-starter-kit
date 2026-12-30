@@ -18,16 +18,21 @@ export default function AppHeaderLayout({
 }: PropsWithChildren<AppLayoutProps>) {
     const { settings = {} } = usePage<SharedData>().props;
     const navbarAtBottom = settings.navbar_position === 'bottom';
-    const navbarBottomPadding = getNavbarReservedPaddingClass(
-        settings.navbar_layout ?? 'attached',
-        settings.navbar_position ?? 'top',
-        settings.navbar_density ?? 'comfortable',
+    const navbarPosition = settings.navbar_position ?? 'top';
+    const navbarLayout = settings.navbar_layout ?? 'attached';
+    const navbarDensity = settings.navbar_density ?? 'comfortable';
+    const navbarBehavior = settings.navbar_behavior ?? 'automatic';
+    const navbarReservedPadding = getNavbarReservedPaddingClass(
+        navbarLayout,
+        navbarPosition,
+        navbarDensity,
+        navbarBehavior,
     );
 
     return (
         <AppShell variant="header">
             {!navbarAtBottom && <AppHeader />}
-            <div className={`flex flex-1 flex-col ${navbarBottomPadding}`}>
+            <div className={`flex flex-1 flex-col ${navbarReservedPadding}`}>
                 <AppContent variant="header">
                     <FlashMessage />
                     <Heading

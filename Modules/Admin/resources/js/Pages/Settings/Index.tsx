@@ -158,6 +158,7 @@ export default function Index({
         navbar_theme: settings.navbar_theme || 'default',
         navbar_layout: settings.navbar_layout || 'attached',
         navbar_position: settings.navbar_position || 'top',
+        navbar_behavior: settings.navbar_behavior || 'automatic',
         navbar_density: settings.navbar_density || 'comfortable',
         navbar_item_order: normalizedOrder(
             settings.navbar_item_order || [],
@@ -1752,7 +1753,8 @@ export default function Index({
                                         </h3>
                                         <p className="text-sm text-muted-foreground">
                                             Choose an IDE-inspired palette,
-                                            placement, shape, and menu density.
+                                            placement, positioning, shape, and
+                                            menu density.
                                         </p>
                                     </div>
                                 </div>
@@ -1839,6 +1841,45 @@ export default function Index({
                                                 Bottom
                                             </option>
                                         </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar behavior
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_behavior
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_behavior',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_behavior,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="automatic">
+                                                Automatic — current top/bottom
+                                                behavior
+                                            </option>
+                                            <option value="static">
+                                                Static — scrolls with the page
+                                            </option>
+                                            <option value="sticky">
+                                                Sticky — stays at the edge while
+                                                scrolling
+                                            </option>
+                                            <option value="fixed">
+                                                Fixed — pinned and space
+                                                reserved for content
+                                            </option>
+                                        </select>
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                            Fixed positioning reserves room so
+                                            the bar does not cover page content;
+                                            automatic preserves current
+                                            behavior.
+                                        </span>
                                     </label>
 
                                     <label className="space-y-1.5 text-sm font-medium text-foreground">

@@ -26,12 +26,13 @@ export default function AppSidebarHeader({
     const { settings = {} } = usePage<SharedData>().props;
     const navbarLayout = settings.navbar_layout ?? 'attached';
     const navbarPosition = settings.navbar_position ?? 'top';
+    const navbarBehavior = settings.navbar_behavior ?? 'automatic';
     const navbarDensity = settings.navbar_density ?? 'comfortable';
 
     return (
         <header
             style={getNavigationThemeStyle(settings.navbar_theme)}
-            className={`z-30 flex items-center justify-between bg-sidebar/90 text-sidebar-foreground backdrop-blur-md ${getNavbarPositionClass(navbarLayout, navbarPosition)} ${getNavbarFrameClass(navbarLayout, navbarPosition)} ${getNavbarHeightClass(navbarDensity)}`}
+            className={`isolate z-50 flex items-center justify-between bg-sidebar text-sidebar-foreground ${getNavbarPositionClass(navbarLayout, navbarPosition, navbarBehavior)} ${getNavbarFrameClass(navbarLayout, navbarPosition)} ${getNavbarHeightClass(navbarDensity)}`}
         >
             <div className="flex items-center gap-4">
                 <button

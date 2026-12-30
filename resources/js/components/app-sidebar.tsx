@@ -46,6 +46,7 @@ export default function AppSidebar() {
     const navbarAtBottom = settings.navbar_position === 'bottom';
     const navbarLayout = settings.navbar_layout ?? 'attached';
     const navbarDensity = settings.navbar_density ?? 'comfortable';
+    const navbarBehavior = settings.navbar_behavior ?? 'automatic';
     const moduleIcons: Record<string, ComponentType<{ className?: string }>> = {
         BookOpen,
         Boxes,
@@ -133,6 +134,7 @@ export default function AppSidebar() {
         navbarLayout,
         navbarAtBottom ? 'bottom' : 'top',
         navbarDensity,
+        navbarBehavior,
     );
     const sidebarStyle = Object.assign(
         {},

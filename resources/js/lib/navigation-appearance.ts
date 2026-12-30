@@ -10,6 +10,7 @@ export type NavigationTheme =
 
 export type NavigationLayout = 'attached' | 'floating' | 'inset';
 export type NavigationPosition = 'top' | 'bottom';
+export type NavigationBehavior = 'automatic' | 'static' | 'sticky' | 'fixed';
 export type NavigationDensity = 'compact' | 'comfortable';
 
 const navigationThemes: Record<
@@ -81,7 +82,51 @@ export function getNavigationThemeStyle(
 export function getNavbarPositionClass(
     layout: NavigationLayout,
     position: NavigationPosition,
+    behavior: NavigationBehavior,
 ): string {
+    const resolvedBehavior =
+        behavior === 'automatic'
+            ? position === 'bottom'
+                ? 'fixed'
+                : 'sticky'
+            : behavior;
+
+    if (resolvedBehavior === 'static') {
+        if (layout === 'floating') {
+            return position === 'bottom' ? 'mx-3 mb-3' : 'mx-3 mt-3';
+        }
+
+        if (layout === 'inset') {
+            return position === 'bottom' ? 'mx-2 mb-2' : 'mx-2 mt-2';
+        }
+
+        return '';
+    }
+
+    if (resolvedBehavior === 'sticky') {
+        if (position === 'bottom') {
+            if (layout === 'floating') {
+                return 'sticky bottom-3 mx-3 mb-3';
+            }
+
+            if (layout === 'inset') {
+                return 'sticky bottom-2 mx-2 mb-2';
+            }
+
+            return 'sticky bottom-0';
+        }
+
+        if (layout === 'floating') {
+            return 'sticky top-3 mx-3 mt-3';
+        }
+
+        if (layout === 'inset') {
+            return 'sticky top-2 mx-2 mt-2';
+        }
+
+        return 'sticky top-0';
+    }
+
     if (position === 'bottom') {
         if (layout === 'floating') {
             return 'fixed inset-x-3 bottom-3';
@@ -95,14 +140,14 @@ export function getNavbarPositionClass(
     }
 
     if (layout === 'floating') {
-        return 'sticky top-3 mx-3 mt-3';
+        return 'fixed inset-x-3 top-3';
     }
 
     if (layout === 'inset') {
-        return 'sticky top-2 mx-2 mt-2';
+        return 'fixed inset-x-2 top-2';
     }
 
-    return 'sticky top-0';
+    return 'fixed inset-x-0 top-0';
 }
 
 export function getNavbarFrameClass(
@@ -132,9 +177,41 @@ export function getNavbarReservedPaddingClass(
     layout: NavigationLayout,
     position: NavigationPosition,
     density: NavigationDensity,
+    behavior: NavigationBehavior,
 ): string {
-    if (position !== 'bottom') {
+    const resolvedBehavior =
+        behavior === 'automatic'
+            ? position === 'bottom'
+                ? 'fixed'
+                : 'sticky'
+            : behavior;
+
+    if (resolvedBehavior !== 'fixed') {
         return '';
+    }
+
+    if (position === 'top') {
+        if (density === 'compact') {
+            if (layout === 'floating') {
+                return 'pt-[3.75rem]';
+            }
+
+            if (layout === 'inset') {
+                return 'pt-[3.5rem]';
+            }
+
+            return 'pt-12';
+        }
+
+        if (layout === 'floating') {
+            return 'pt-[4.75rem]';
+        }
+
+        if (layout === 'inset') {
+            return 'pt-[4.5rem]';
+        }
+
+        return 'pt-16';
     }
 
     if (density === 'compact') {
@@ -165,6 +242,7 @@ export function getSidebarPositionStyle(
     navbarLayout: NavigationLayout,
     navbarPosition: NavigationPosition,
     navbarDensity: NavigationDensity,
+    navbarBehavior: NavigationBehavior,
 ): CSSProperties {
     const navbarHeight = navbarDensity === 'compact' ? '3rem' : '4rem';
     const navbarInset =
@@ -180,11 +258,11 @@ export function getSidebarPositionStyle(
               ? '0.5rem'
               : '0rem';
     const sidebarTop =
-        navbarPosition === 'bottom'
-            ? sidebarInset
-            : `calc(${navbarHeight} + ${navbarInset} + ${sidebarInset})`;
+        navbarPosition === 'top' && navbarBehavior !== 'static'
+            ? `calc(${navbarHeight} + ${navbarInset} + ${sidebarInset})`
+            : sidebarInset;
     const sidebarBottom =
-        navbarPosition === 'bottom'
+        navbarPosition === 'bottom' && navbarBehavior !== 'static'
             ? `calc(${navbarHeight} + ${navbarInset} + ${sidebarInset})`
             : sidebarInset;
 
@@ -196,7 +274,7 @@ export function getSidebarPositionStyle(
                 ? '0px'
                 : `calc(${navbarHeight} + ${navbarInset})`,
         '--sidebar-mobile-bottom':
-            navbarPosition === 'bottom'
+            navbarPosition === 'bottom' && navbarBehavior !== 'static'
                 ? `calc(${navbarHeight} + ${navbarInset})`
                 : '0px',
     } as CSSProperties;

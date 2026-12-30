@@ -20,10 +20,15 @@ export default function AppSidebarLayout({
     const { settings = {} } = usePage<SharedData>().props;
     const sidebarIsRight = settings.sidebar_position === 'right';
     const navbarAtBottom = settings.navbar_position === 'bottom';
-    const navbarBottomPadding = getNavbarReservedPaddingClass(
-        settings.navbar_layout ?? 'attached',
-        settings.navbar_position ?? 'top',
-        settings.navbar_density ?? 'comfortable',
+    const navbarPosition = settings.navbar_position ?? 'top';
+    const navbarLayout = settings.navbar_layout ?? 'attached';
+    const navbarDensity = settings.navbar_density ?? 'comfortable';
+    const navbarBehavior = settings.navbar_behavior ?? 'automatic';
+    const navbarReservedPadding = getNavbarReservedPaddingClass(
+        navbarLayout,
+        navbarPosition,
+        navbarDensity,
+        navbarBehavior,
     );
     const sidebarLayout = settings.sidebar_layout ?? 'attached';
     const contentLayoutClass =
@@ -45,7 +50,7 @@ export default function AppSidebarLayout({
         <AppShell variant="sidebar">
             {!navbarAtBottom && <AppSidebarHeader />}
             <div
-                className={`flex flex-1 ${navbarBottomPadding} ${sidebarIsRight ? 'lg:flex-row-reverse' : ''} ${sidebarGapClass}`}
+                className={`flex flex-1 ${navbarReservedPadding} ${sidebarIsRight ? 'lg:flex-row-reverse' : ''} ${sidebarGapClass}`}
             >
                 <AppSidebar />
                 <div

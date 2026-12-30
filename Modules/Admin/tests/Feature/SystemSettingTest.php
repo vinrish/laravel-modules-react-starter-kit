@@ -223,6 +223,7 @@ test('admin can customize navbar appearance and navigation placement', function 
             'navbar_theme' => 'aura',
             'navbar_layout' => 'floating',
             'navbar_position' => 'bottom',
+            'navbar_behavior' => 'fixed',
             'navbar_density' => 'compact',
             'navbar_item_order' => $itemOrder,
         ])
@@ -232,6 +233,7 @@ test('admin can customize navbar appearance and navigation placement', function 
         ->and(SystemSetting::get('navbar_theme'))->toBe('aura')
         ->and(SystemSetting::get('navbar_layout'))->toBe('floating')
         ->and(SystemSetting::get('navbar_position'))->toBe('bottom')
+        ->and(SystemSetting::get('navbar_behavior'))->toBe('fixed')
         ->and(SystemSetting::get('navbar_density'))->toBe('compact')
         ->and(SystemSetting::get('navbar_item_order'))->toBe($itemOrder);
 
@@ -242,8 +244,28 @@ test('admin can customize navbar appearance and navigation placement', function 
             ->where('settings.navbar_theme', 'aura')
             ->where('settings.navbar_layout', 'floating')
             ->where('settings.navbar_position', 'bottom')
+            ->where('settings.navbar_behavior', 'fixed')
             ->where('settings.navbar_density', 'compact')
             ->where('settings.navbar_item_order.0', 'roles')
+        );
+});
+
+test('navbar customization supports automatic positioning behavior', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'navbar_position' => 'bottom',
+            'navbar_behavior' => 'automatic',
+        ])
+        ->assertRedirect();
+
+    expect(SystemSetting::get('navbar_position'))->toBe('bottom')
+        ->and(SystemSetting::get('navbar_behavior'))->toBe('automatic');
+
+    $this->withoutVite();
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('settings.navbar_behavior', 'automatic')
         );
 });
 
@@ -253,6 +275,7 @@ test('navbar customization rejects unsupported appearance and navigation values'
             'navbar_theme' => 'neon',
             'navbar_layout' => 'stacked',
             'navbar_position' => 'left',
+            'navbar_behavior' => 'absolute',
             'navbar_density' => 'huge',
             'navbar_item_order' => ['unknown-item', 'roles', 'roles'],
         ])
@@ -260,6 +283,7 @@ test('navbar customization rejects unsupported appearance and navigation values'
             'navbar_theme',
             'navbar_layout',
             'navbar_position',
+            'navbar_behavior',
             'navbar_density',
             'navbar_item_order.0',
             'navbar_item_order.2',

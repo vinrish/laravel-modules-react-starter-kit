@@ -92,6 +92,7 @@ export interface SystemSettingsShared {
         | 'aura';
     navbar_layout?: 'attached' | 'floating' | 'inset';
     navbar_position?: 'top' | 'bottom';
+    navbar_behavior?: 'automatic' | 'static' | 'sticky' | 'fixed';
     navbar_density?: 'compact' | 'comfortable';
     navbar_item_order?: string[];
     [key: string]: unknown;

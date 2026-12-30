@@ -55,6 +55,7 @@ final class UpdateSystemSettingsRequest extends FormRequest
             'navbar_theme' => ['nullable', 'string', Rule::in(['default', 'midnight', 'slate', 'ocean', 'island', 'aura'])],
             'navbar_layout' => ['nullable', 'string', Rule::in(['attached', 'floating', 'inset'])],
             'navbar_position' => ['nullable', 'string', Rule::in(['top', 'bottom'])],
+            'navbar_behavior' => ['nullable', 'string', Rule::in(['automatic', 'static', 'sticky', 'fixed'])],
             'navbar_density' => ['nullable', 'string', Rule::in(['compact', 'comfortable'])],
             'navbar_item_order' => ['sometimes', 'array', 'list'],
             'navbar_item_order.*' => ['string', 'distinct:strict', Rule::in(['home', 'admin-dashboard', 'roles', 'permissions', 'create-role'])],

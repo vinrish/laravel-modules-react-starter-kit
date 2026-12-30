@@ -87,6 +87,7 @@ final class HandleInertiaRequests extends Middleware
                 'navbar_theme' => (string) SystemSetting::get('navbar_theme', 'default'),
                 'navbar_layout' => (string) SystemSetting::get('navbar_layout', 'attached'),
                 'navbar_position' => (string) SystemSetting::get('navbar_position', 'top'),
+                'navbar_behavior' => (string) SystemSetting::get('navbar_behavior', 'automatic'),
                 'navbar_density' => (string) SystemSetting::get('navbar_density', 'comfortable'),
                 'navbar_item_order' => SystemSetting::get('navbar_item_order', []),
             ], fn (): array => [
@@ -101,6 +102,7 @@ final class HandleInertiaRequests extends Middleware
                 'navbar_theme' => 'default',
                 'navbar_layout' => 'attached',
                 'navbar_position' => 'top',
+                'navbar_behavior' => 'automatic',
                 'navbar_density' => 'comfortable',
                 'navbar_item_order' => [],
             ]),

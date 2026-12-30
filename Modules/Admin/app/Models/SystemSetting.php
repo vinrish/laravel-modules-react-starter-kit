@@ -56,6 +56,7 @@ final class SystemSetting extends Model
         'navbar_theme' => ['value' => 'default', 'group' => 'navigation', 'type' => 'string'],
         'navbar_layout' => ['value' => 'attached', 'group' => 'navigation', 'type' => 'string'],
         'navbar_position' => ['value' => 'top', 'group' => 'navigation', 'type' => 'string'],
+        'navbar_behavior' => ['value' => 'automatic', 'group' => 'navigation', 'type' => 'string'],
         'navbar_density' => ['value' => 'comfortable', 'group' => 'navigation', 'type' => 'string'],
         'navbar_item_order' => ['value' => [], 'group' => 'navigation', 'type' => 'json'],
         'site_name' => ['value' => 'CampusFlow', 'group' => 'landing', 'type' => 'string'],
