@@ -372,7 +372,7 @@ test('admin can save and render customizable website timelines', function (): vo
         'layout' => 'timeline',
         'timeline_line_color' => '#16a34a',
         'timeline_dot_style' => 'ring',
-        'timeline_appearance' => 'minimal',
+        'timeline_appearance' => 'list',
         'exit_animation' => 'slide',
         'sections' => [[
             'title' => 'First steps',
@@ -395,7 +395,7 @@ test('admin can save and render customizable website timelines', function (): vo
         ->and($savedPages[1]['sections'][0]['timeline_date'])->toBe('Spring 2024')
         ->and($savedPages[1]['additional_section_groups'][0]['timeline_line_color'])->toBe('#16a34a')
         ->and($savedPages[1]['additional_section_groups'][0]['timeline_dot_style'])->toBe('ring')
-        ->and($savedPages[1]['additional_section_groups'][0]['timeline_appearance'])->toBe('minimal')
+        ->and($savedPages[1]['additional_section_groups'][0]['timeline_appearance'])->toBe('list')
         ->and($savedPages[1]['additional_section_groups'][0]['exit_animation'])->toBe('slide')
         ->and($savedPages[1]['additional_section_groups'][0]['sections'][0]['timeline_date'])->toBe('September 2024');
 
@@ -413,7 +413,7 @@ test('admin can save and render customizable website timelines', function (): vo
             ->where('website.page.additional_section_groups.0.layout', 'timeline')
             ->where('website.page.additional_section_groups.0.timeline_line_color', '#16a34a')
             ->where('website.page.additional_section_groups.0.timeline_dot_style', 'ring')
-            ->where('website.page.additional_section_groups.0.timeline_appearance', 'minimal')
+            ->where('website.page.additional_section_groups.0.timeline_appearance', 'list')
             ->where('website.page.additional_section_groups.0.exit_animation', 'slide')
             ->where('website.page.additional_section_groups.0.sections.0.timeline_date', 'September 2024')
         );

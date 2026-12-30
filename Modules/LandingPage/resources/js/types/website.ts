@@ -13,6 +13,7 @@ export type WebsiteSectionTimelineDotStyle = 'solid' | 'ring' | 'diamond';
 export type WebsiteSectionTimelineAppearance =
     | 'cards'
     | 'minimal'
+    | 'list'
     | 'alternating';
 
 export type WebsiteSectionAnimation =

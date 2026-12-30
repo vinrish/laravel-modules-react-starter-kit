@@ -94,6 +94,8 @@ function SectionGroupRenderer({
             : '#94a3b8';
     const isTimeline = layout === 'timeline';
     const isMinimalTimeline = isTimeline && timelineAppearance === 'minimal';
+    const isListTimeline = isTimeline && timelineAppearance === 'list';
+    const isUnboxedTimeline = isMinimalTimeline || isListTimeline;
     const prefersReducedMotion = useReducedMotion();
     const shouldAnimate = animation !== 'none' && !prefersReducedMotion;
     const shouldAnimateExit = exitAnimation !== 'none' && !prefersReducedMotion;
@@ -378,7 +380,9 @@ function SectionGroupRenderer({
     const sectionListClassName = isTimeline
         ? timelineAppearance === 'alternating'
             ? 'relative mx-auto flex w-full max-w-6xl flex-col gap-y-6'
-            : 'relative mx-auto flex w-full max-w-5xl flex-col gap-y-6'
+            : isListTimeline
+              ? 'relative mx-auto flex w-full max-w-4xl flex-col'
+              : 'relative mx-auto flex w-full max-w-5xl flex-col gap-y-6'
         : layout === 'carousel'
           ? 'scrollbar-hidden flex gap-4 overflow-x-auto overscroll-x-contain pb-3 snap-x snap-mandatory'
           : layout === 'list'
@@ -392,7 +396,12 @@ function SectionGroupRenderer({
     const renderSection = (section: WebsiteSection, index: number) => {
         const isList = layout === 'list';
         const sectionImageClassName = isTimeline
-            ? 'h-48 w-full object-cover sm:h-56 lg:h-64'
+            ? timelineAppearance === 'cards' ||
+              timelineAppearance === 'alternating'
+                ? 'h-36 w-full shrink-0 object-cover sm:h-40 sm:w-56 lg:w-64'
+                : timelineAppearance === 'list'
+                  ? 'order-first h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20'
+                  : 'order-last h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20'
             : isList
               ? 'aspect-[16/10] w-full object-cover sm:aspect-auto sm:h-auto sm:w-48'
               : 'aspect-[16/10] w-full object-cover';
@@ -411,6 +420,24 @@ function SectionGroupRenderer({
                     ? 'lg:left-auto lg:right-[-2.125rem] lg:translate-x-0'
                     : 'lg:left-[-2.125rem] lg:translate-x-0'
                 : '';
+        const timelineItemIndentClassName =
+            timelineAppearance === 'alternating' ? 'ml-10 lg:ml-0' : 'ml-10';
+        const timelineItemLayoutClassName = !isTimeline
+            ? ''
+            : timelineAppearance === 'cards' ||
+                timelineAppearance === 'alternating'
+              ? 'flex-col sm:flex-row'
+              : isMinimalTimeline
+                ? 'flex-col gap-3 sm:flex-row sm:items-center'
+                : 'flex-col gap-3 border-b border-border/70 py-4 last:border-b-0 sm:flex-row sm:items-center';
+        const timelineItemSurfaceClassName = isMinimalTimeline
+            ? 'overflow-visible bg-transparent shadow-none'
+            : isListTimeline
+              ? 'overflow-visible rounded-none bg-transparent shadow-none'
+              : 'overflow-hidden border border-border bg-card shadow-xs';
+        const timelineItemRoundedClassName = isUnboxedTimeline
+            ? 'rounded-none'
+            : 'rounded-[1.5rem]';
         const transitionClass = SECTION_TRANSITION_CLASSES[transition];
         const initialScale = animation === 'zoom' ? 0.96 : 1;
         const initialY = animation === 'rise' ? 16 : 0;
@@ -504,7 +531,7 @@ function SectionGroupRenderer({
                           }
                         : undefined
                 }
-                className={`group ${layout === 'carousel' ? `shrink-0 snap-start ${carouselSlideClassName}` : ''} ${isTimeline ? `relative z-10 ml-10 lg:ml-0 ${timelineItemPosition}` : ''} ${shouldAnimateStack ? 'sticky' : ''} rounded-[1.5rem] transition-[transform,box-shadow,background-color] ${transitionClass} ease-out ${SECTION_HOVER_EFFECT_CLASSES[hoverEffect]} motion-reduce:transition-none ${componentLibrary === 'built-in' ? (isMinimalTimeline ? 'bg-transparent shadow-none' : `overflow-hidden border border-border bg-card ${isList ? 'flex flex-col rounded-xl sm:flex-row' : 'shadow-xs'}`) : ''}`}
+                className={`group ${layout === 'carousel' ? `shrink-0 snap-start ${carouselSlideClassName}` : ''} ${isTimeline ? `relative z-10 ${timelineItemIndentClassName} ${timelineItemPosition} ${timelineItemLayoutClassName}` : ''} ${shouldAnimateStack ? 'sticky' : ''} ${isTimeline ? timelineItemRoundedClassName : 'rounded-[1.5rem]'} transition-[transform,box-shadow,background-color] ${transitionClass} ease-out ${SECTION_HOVER_EFFECT_CLASSES[hoverEffect]} motion-reduce:transition-none ${componentLibrary === 'built-in' ? (isTimeline ? timelineItemSurfaceClassName : `overflow-hidden border border-border bg-card ${isList ? 'flex flex-col rounded-xl sm:flex-row' : 'shadow-xs'}`) : ''}`}
             >
                 {isTimeline && (
                     <span
@@ -539,20 +566,22 @@ function SectionGroupRenderer({
                         variant="outlined"
                         sx={{
                             display: 'flex',
-                            flexDirection: isList
-                                ? { xs: 'column', sm: 'row' }
-                                : 'column',
+                            width: '100%',
+                            flexDirection:
+                                isList || isTimeline
+                                    ? { xs: 'column', sm: 'row' }
+                                    : 'column',
                             height: '100%',
                             overflow: 'hidden',
                             borderRadius: 'inherit',
-                            borderColor: isMinimalTimeline
+                            borderColor: isUnboxedTimeline
                                 ? 'transparent'
                                 : 'var(--border)',
-                            bgcolor: isMinimalTimeline
+                            bgcolor: isUnboxedTimeline
                                 ? 'transparent'
                                 : 'var(--card)',
                             color: 'var(--card-foreground)',
-                            boxShadow: isMinimalTimeline ? 'none' : undefined,
+                            boxShadow: isUnboxedTimeline ? 'none' : undefined,
                         }}
                     >
                         {section.image_url && (
@@ -572,9 +601,16 @@ function SectionGroupRenderer({
                                     : 'column',
                                 alignItems: 'flex-start',
                                 gap: 2,
-                                p: { xs: 3, sm: 4 },
+                                p: isMinimalTimeline
+                                    ? { xs: 1, sm: 1 }
+                                    : isListTimeline
+                                      ? { xs: 1, sm: 1.5 }
+                                      : { xs: 3, sm: 4 },
                                 '&:last-child': {
-                                    pb: { xs: 3, sm: 4 },
+                                    pb:
+                                        isMinimalTimeline || isListTimeline
+                                            ? { xs: 1, sm: 1.5 }
+                                            : { xs: 3, sm: 4 },
                                 },
                             }}
                         >
@@ -614,7 +650,7 @@ function SectionGroupRenderer({
                             />
                         )}
                         <div
-                            className={`min-w-0 ${isList ? 'flex flex-1 items-start gap-4 p-5 sm:p-6' : isMinimalTimeline ? 'p-2 sm:p-3' : 'p-7 sm:p-8'}`}
+                            className={`min-w-0 ${isList ? 'flex flex-1 items-start gap-4 p-5 sm:p-6' : isMinimalTimeline ? 'flex min-w-0 flex-1 items-center p-2 sm:p-3' : isListTimeline ? 'flex min-w-0 flex-1 items-center py-2 sm:py-3' : isTimeline ? 'flex min-w-0 flex-1 items-center p-5 sm:p-6' : 'p-7 sm:p-8'}`}
                         >
                             {!isTimeline && (
                                 <span

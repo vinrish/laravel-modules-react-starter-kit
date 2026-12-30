@@ -98,6 +98,7 @@ const SECTION_TIMELINE_DOT_STYLE_OPTIONS = [
 const SECTION_TIMELINE_APPEARANCE_OPTIONS = [
     { value: 'cards', label: 'Cards' },
     { value: 'minimal', label: 'Minimal' },
+    { value: 'list', label: 'Compact list' },
     { value: 'alternating', label: 'Alternating' },
 ] satisfies BuilderOption<WebsiteSectionTimelineAppearance>[];
 
