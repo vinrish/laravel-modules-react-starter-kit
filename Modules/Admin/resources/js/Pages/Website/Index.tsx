@@ -24,8 +24,11 @@ import type {
     WebsiteSectionHoverEffect,
     WebsiteSectionLayout,
     WebsiteSectionListScrollEffect,
+    WebsiteSectionExitAnimation,
     WebsiteSectionGroup,
     WebsiteSectionTheme,
+    WebsiteSectionTimelineAppearance,
+    WebsiteSectionTimelineDotStyle,
     WebsiteSectionTransition,
     WebsiteSettingsData,
 } from '@landingpage/types/website';
@@ -43,6 +46,7 @@ const SECTION_LAYOUT_OPTIONS = [
     { value: 'cards', label: 'Cards grid' },
     { value: 'carousel', label: 'Carousel' },
     { value: 'list', label: 'List rows' },
+    { value: 'timeline', label: 'Timeline' },
 ] satisfies BuilderOption<WebsiteSectionLayout>[];
 
 const SECTION_ANIMATION_OPTIONS = [
@@ -53,6 +57,14 @@ const SECTION_ANIMATION_OPTIONS = [
     { value: 'slide', label: 'Slide in' },
     { value: 'blur', label: 'Blur in' },
 ] satisfies BuilderOption<WebsiteSectionAnimation>[];
+
+const SECTION_EXIT_ANIMATION_OPTIONS = [
+    { value: 'none', label: 'No exit effect' },
+    { value: 'fade', label: 'Fade out' },
+    { value: 'slide', label: 'Slide out' },
+    { value: 'shrink', label: 'Shrink out' },
+    { value: 'blur', label: 'Blur out' },
+] satisfies BuilderOption<WebsiteSectionExitAnimation>[];
 
 const SECTION_HOVER_EFFECT_OPTIONS = [
     { value: 'none', label: 'No hover effect' },
@@ -76,6 +88,18 @@ const SECTION_LIST_SCROLL_EFFECT_OPTIONS = [
     { value: 'none', label: 'No scroll effect' },
     { value: 'stack-zoom', label: 'Stack and zoom' },
 ] satisfies BuilderOption<WebsiteSectionListScrollEffect>[];
+
+const SECTION_TIMELINE_DOT_STYLE_OPTIONS = [
+    { value: 'solid', label: 'Solid dot' },
+    { value: 'ring', label: 'Ring' },
+    { value: 'diamond', label: 'Diamond' },
+] satisfies BuilderOption<WebsiteSectionTimelineDotStyle>[];
+
+const SECTION_TIMELINE_APPEARANCE_OPTIONS = [
+    { value: 'cards', label: 'Cards' },
+    { value: 'minimal', label: 'Minimal' },
+    { value: 'alternating', label: 'Alternating' },
+] satisfies BuilderOption<WebsiteSectionTimelineAppearance>[];
 
 interface BuilderSelectProps<Value extends string> {
     id: string;
@@ -129,42 +153,66 @@ interface SectionBuilderControlsProps {
     idPrefix: string;
     layout?: WebsiteSectionLayout | null;
     animation?: WebsiteSectionAnimation | null;
+    exitAnimation?: WebsiteSectionExitAnimation | null;
     hoverEffect?: WebsiteSectionHoverEffect | null;
     transition?: WebsiteSectionTransition | null;
     componentLibrary?: WebsiteSectionComponentLibrary | null;
     listScrollEffect?: WebsiteSectionListScrollEffect | null;
+    timelineLineColor?: string | null;
+    timelineDotStyle?: WebsiteSectionTimelineDotStyle | null;
+    timelineAppearance?: WebsiteSectionTimelineAppearance | null;
     errors: {
         layout?: string;
         animation?: string;
+        exitAnimation?: string;
         hoverEffect?: string;
         transition?: string;
         componentLibrary?: string;
         listScrollEffect?: string;
+        timelineLineColor?: string;
+        timelineDotStyle?: string;
+        timelineAppearance?: string;
     };
     onLayoutChange: (value: WebsiteSectionLayout) => void;
     onAnimationChange: (value: WebsiteSectionAnimation) => void;
+    onExitAnimationChange: (value: WebsiteSectionExitAnimation) => void;
     onHoverEffectChange: (value: WebsiteSectionHoverEffect) => void;
     onTransitionChange: (value: WebsiteSectionTransition) => void;
     onComponentLibraryChange: (value: WebsiteSectionComponentLibrary) => void;
     onListScrollEffectChange: (value: WebsiteSectionListScrollEffect) => void;
+    onTimelineLineColorChange: (value: string) => void;
+    onTimelineDotStyleChange: (value: WebsiteSectionTimelineDotStyle) => void;
+    onTimelineAppearanceChange: (
+        value: WebsiteSectionTimelineAppearance,
+    ) => void;
 }
 
 function SectionBuilderControls({
     idPrefix,
     layout,
     animation,
+    exitAnimation,
     hoverEffect,
     transition,
     componentLibrary,
     listScrollEffect,
+    timelineLineColor,
+    timelineDotStyle,
+    timelineAppearance,
     errors,
     onLayoutChange,
     onAnimationChange,
+    onExitAnimationChange,
     onHoverEffectChange,
     onTransitionChange,
     onComponentLibraryChange,
     onListScrollEffectChange,
+    onTimelineLineColorChange,
+    onTimelineDotStyleChange,
+    onTimelineAppearanceChange,
 }: SectionBuilderControlsProps) {
+    const activeLayout = layout ?? 'cards';
+
     return (
         <fieldset className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
             <legend className="px-1 text-sm font-semibold text-foreground">
@@ -175,12 +223,12 @@ function SectionBuilderControls({
                 visitors’ reduced-motion preferences.
             </p>
             <div
-                className={`grid gap-4 sm:grid-cols-2 ${(layout ?? 'cards') === 'list' ? 'xl:grid-cols-6' : 'xl:grid-cols-5'}`}
+                className={`grid gap-4 sm:grid-cols-2 ${activeLayout === 'timeline' ? 'xl:grid-cols-5' : activeLayout === 'list' ? 'xl:grid-cols-7' : 'xl:grid-cols-6'}`}
             >
                 <BuilderSelect
                     id={`${idPrefix}-layout`}
                     label="Layout"
-                    value={layout ?? 'cards'}
+                    value={activeLayout}
                     options={SECTION_LAYOUT_OPTIONS}
                     error={errors.layout}
                     onChange={onLayoutChange}
@@ -192,6 +240,14 @@ function SectionBuilderControls({
                     options={SECTION_ANIMATION_OPTIONS}
                     error={errors.animation}
                     onChange={onAnimationChange}
+                />
+                <BuilderSelect
+                    id={`${idPrefix}-exit-animation`}
+                    label="Exit animation"
+                    value={exitAnimation ?? 'none'}
+                    options={SECTION_EXIT_ANIMATION_OPTIONS}
+                    error={errors.exitAnimation}
+                    onChange={onExitAnimationChange}
                 />
                 <BuilderSelect
                     id={`${idPrefix}-hover-effect`}
@@ -217,7 +273,7 @@ function SectionBuilderControls({
                     error={errors.componentLibrary}
                     onChange={onComponentLibraryChange}
                 />
-                {(layout ?? 'cards') === 'list' && (
+                {activeLayout === 'list' && (
                     <BuilderSelect
                         id={`${idPrefix}-list-scroll-effect`}
                         label="List scroll effect"
@@ -226,6 +282,59 @@ function SectionBuilderControls({
                         error={errors.listScrollEffect}
                         onChange={onListScrollEffectChange}
                     />
+                )}
+                {activeLayout === 'timeline' && (
+                    <>
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor={`${idPrefix}-timeline-line-color`}
+                                className="block text-sm font-medium text-foreground"
+                            >
+                                Timeline line color
+                            </label>
+                            <input
+                                id={`${idPrefix}-timeline-line-color`}
+                                type="color"
+                                value={timelineLineColor ?? '#94a3b8'}
+                                onChange={(event) =>
+                                    onTimelineLineColorChange(
+                                        event.target.value,
+                                    )
+                                }
+                                aria-invalid={Boolean(errors.timelineLineColor)}
+                                aria-describedby={
+                                    errors.timelineLineColor
+                                        ? `${idPrefix}-timeline-line-color-error`
+                                        : undefined
+                                }
+                                className="h-10 w-full cursor-pointer rounded-md border border-input bg-background p-1"
+                            />
+                            {errors.timelineLineColor && (
+                                <p
+                                    id={`${idPrefix}-timeline-line-color-error`}
+                                    className="text-xs text-destructive"
+                                >
+                                    {errors.timelineLineColor}
+                                </p>
+                            )}
+                        </div>
+                        <BuilderSelect
+                            id={`${idPrefix}-timeline-dot-style`}
+                            label="Timeline marker"
+                            value={timelineDotStyle ?? 'solid'}
+                            options={SECTION_TIMELINE_DOT_STYLE_OPTIONS}
+                            error={errors.timelineDotStyle}
+                            onChange={onTimelineDotStyleChange}
+                        />
+                        <BuilderSelect
+                            id={`${idPrefix}-timeline-appearance`}
+                            label="Timeline appearance"
+                            value={timelineAppearance ?? 'cards'}
+                            options={SECTION_TIMELINE_APPEARANCE_OPTIONS}
+                            error={errors.timelineAppearance}
+                            onChange={onTimelineAppearanceChange}
+                        />
+                    </>
                 )}
             </div>
         </fieldset>
@@ -633,6 +742,7 @@ export default function Index({ website }: IndexProps) {
         onChange: (value: string) => void,
         error?: string,
         multiline = false,
+        placeholder?: string,
     ) => (
         <div className="space-y-1.5">
             <label
@@ -645,6 +755,7 @@ export default function Index({ website }: IndexProps) {
                 <textarea
                     id={id}
                     value={value}
+                    placeholder={placeholder}
                     onChange={(event) => onChange(event.target.value)}
                     rows={4}
                     className={inputClassName}
@@ -654,6 +765,7 @@ export default function Index({ website }: IndexProps) {
                     id={id}
                     type="text"
                     value={value}
+                    placeholder={placeholder}
                     onChange={(event) => onChange(event.target.value)}
                     className={inputClassName}
                 />
@@ -1608,6 +1720,9 @@ export default function Index({ website }: IndexProps) {
                                                     animation={
                                                         page.sections_animation
                                                     }
+                                                    exitAnimation={
+                                                        page.sections_exit_animation
+                                                    }
                                                     hoverEffect={
                                                         page.sections_hover_effect
                                                     }
@@ -1620,6 +1735,15 @@ export default function Index({ website }: IndexProps) {
                                                     listScrollEffect={
                                                         page.sections_list_scroll_effect
                                                     }
+                                                    timelineLineColor={
+                                                        page.sections_timeline_line_color
+                                                    }
+                                                    timelineDotStyle={
+                                                        page.sections_timeline_dot_style
+                                                    }
+                                                    timelineAppearance={
+                                                        page.sections_timeline_appearance
+                                                    }
                                                     errors={{
                                                         layout: fieldError(
                                                             `pages.${pageIndex}.sections_layout`,
@@ -1627,6 +1751,10 @@ export default function Index({ website }: IndexProps) {
                                                         animation: fieldError(
                                                             `pages.${pageIndex}.sections_animation`,
                                                         ),
+                                                        exitAnimation:
+                                                            fieldError(
+                                                                `pages.${pageIndex}.sections_exit_animation`,
+                                                            ),
                                                         hoverEffect: fieldError(
                                                             `pages.${pageIndex}.sections_hover_effect`,
                                                         ),
@@ -1640,6 +1768,18 @@ export default function Index({ website }: IndexProps) {
                                                         listScrollEffect:
                                                             fieldError(
                                                                 `pages.${pageIndex}.sections_list_scroll_effect`,
+                                                            ),
+                                                        timelineLineColor:
+                                                            fieldError(
+                                                                `pages.${pageIndex}.sections_timeline_line_color`,
+                                                            ),
+                                                        timelineDotStyle:
+                                                            fieldError(
+                                                                `pages.${pageIndex}.sections_timeline_dot_style`,
+                                                            ),
+                                                        timelineAppearance:
+                                                            fieldError(
+                                                                `pages.${pageIndex}.sections_timeline_appearance`,
                                                             ),
                                                     }}
                                                     onLayoutChange={(value) =>
@@ -1655,6 +1795,15 @@ export default function Index({ website }: IndexProps) {
                                                         updatePage(
                                                             pageIndex,
                                                             'sections_animation',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onExitAnimationChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_exit_animation',
                                                             value,
                                                         )
                                                     }
@@ -1691,6 +1840,33 @@ export default function Index({ website }: IndexProps) {
                                                         updatePage(
                                                             pageIndex,
                                                             'sections_list_scroll_effect',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onTimelineLineColorChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_timeline_line_color',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onTimelineDotStyleChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_timeline_dot_style',
+                                                            value,
+                                                        )
+                                                    }
+                                                    onTimelineAppearanceChange={(
+                                                        value,
+                                                    ) =>
+                                                        updatePage(
+                                                            pageIndex,
+                                                            'sections_timeline_appearance',
                                                             value,
                                                         )
                                                     }
@@ -1924,6 +2100,28 @@ export default function Index({ website }: IndexProps) {
                                                                                     `pages.${pageIndex}.sections.${sectionIndex}.title`,
                                                                                 ),
                                                                             )}
+                                                                            {page.sections_layout ===
+                                                                                'timeline' &&
+                                                                                renderField(
+                                                                                    `pages-${pageIndex}-sections-${sectionIndex}-timeline-date`,
+                                                                                    'Milestone date / time',
+                                                                                    section.timeline_date ??
+                                                                                        '',
+                                                                                    (
+                                                                                        value,
+                                                                                    ) =>
+                                                                                        updateSection(
+                                                                                            pageIndex,
+                                                                                            sectionIndex,
+                                                                                            'timeline_date',
+                                                                                            value,
+                                                                                        ),
+                                                                                    fieldError(
+                                                                                        `pages.${pageIndex}.sections.${sectionIndex}.timeline_date`,
+                                                                                    ),
+                                                                                    false,
+                                                                                    'e.g. 2024, Spring 2025, 9:30 AM',
+                                                                                )}
                                                                             {renderField(
                                                                                 `pages-${pageIndex}-sections-${sectionIndex}-body`,
                                                                                 'Section text',
@@ -2139,6 +2337,9 @@ export default function Index({ website }: IndexProps) {
                                                         animation={
                                                             group.animation
                                                         }
+                                                        exitAnimation={
+                                                            group.exit_animation
+                                                        }
                                                         hoverEffect={
                                                             group.hover_effect
                                                         }
@@ -2151,6 +2352,15 @@ export default function Index({ website }: IndexProps) {
                                                         listScrollEffect={
                                                             group.list_scroll_effect
                                                         }
+                                                        timelineLineColor={
+                                                            group.timeline_line_color
+                                                        }
+                                                        timelineDotStyle={
+                                                            group.timeline_dot_style
+                                                        }
+                                                        timelineAppearance={
+                                                            group.timeline_appearance
+                                                        }
                                                         errors={{
                                                             layout: fieldError(
                                                                 `pages.${pageIndex}.additional_section_groups.${groupIndex}.layout`,
@@ -2158,6 +2368,10 @@ export default function Index({ website }: IndexProps) {
                                                             animation:
                                                                 fieldError(
                                                                     `pages.${pageIndex}.additional_section_groups.${groupIndex}.animation`,
+                                                                ),
+                                                            exitAnimation:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.exit_animation`,
                                                                 ),
                                                             hoverEffect:
                                                                 fieldError(
@@ -2174,6 +2388,18 @@ export default function Index({ website }: IndexProps) {
                                                             listScrollEffect:
                                                                 fieldError(
                                                                     `pages.${pageIndex}.additional_section_groups.${groupIndex}.list_scroll_effect`,
+                                                                ),
+                                                            timelineLineColor:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.timeline_line_color`,
+                                                                ),
+                                                            timelineDotStyle:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.timeline_dot_style`,
+                                                                ),
+                                                            timelineAppearance:
+                                                                fieldError(
+                                                                    `pages.${pageIndex}.additional_section_groups.${groupIndex}.timeline_appearance`,
                                                                 ),
                                                         }}
                                                         onLayoutChange={(
@@ -2193,6 +2419,16 @@ export default function Index({ website }: IndexProps) {
                                                                 pageIndex,
                                                                 groupIndex,
                                                                 'animation',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onExitAnimationChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'exit_animation',
                                                                 value,
                                                             )
                                                         }
@@ -2233,6 +2469,36 @@ export default function Index({ website }: IndexProps) {
                                                                 pageIndex,
                                                                 groupIndex,
                                                                 'list_scroll_effect',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onTimelineLineColorChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'timeline_line_color',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onTimelineDotStyleChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'timeline_dot_style',
+                                                                value,
+                                                            )
+                                                        }
+                                                        onTimelineAppearanceChange={(
+                                                            value,
+                                                        ) =>
+                                                            updateSectionGroup(
+                                                                pageIndex,
+                                                                groupIndex,
+                                                                'timeline_appearance',
                                                                 value,
                                                             )
                                                         }
@@ -2509,6 +2775,29 @@ export default function Index({ website }: IndexProps) {
                                                                                         `pages.${pageIndex}.additional_section_groups.${groupIndex}.sections.${sectionIndex}.title`,
                                                                                     ),
                                                                                 )}
+                                                                                {group.layout ===
+                                                                                    'timeline' &&
+                                                                                    renderField(
+                                                                                        `pages-${pageIndex}-additional-section-groups-${groupIndex}-sections-${sectionIndex}-timeline-date`,
+                                                                                        'Milestone date / time',
+                                                                                        section.timeline_date ??
+                                                                                            '',
+                                                                                        (
+                                                                                            value,
+                                                                                        ) =>
+                                                                                            updateGroupSection(
+                                                                                                pageIndex,
+                                                                                                groupIndex,
+                                                                                                sectionIndex,
+                                                                                                'timeline_date',
+                                                                                                value,
+                                                                                            ),
+                                                                                        fieldError(
+                                                                                            `pages.${pageIndex}.additional_section_groups.${groupIndex}.sections.${sectionIndex}.timeline_date`,
+                                                                                        ),
+                                                                                        false,
+                                                                                        'e.g. 2024, Spring 2025, 9:30 AM',
+                                                                                    )}
                                                                                 {renderField(
                                                                                     `pages-${pageIndex}-additional-section-groups-${groupIndex}-sections-${sectionIndex}-body`,
                                                                                     'Section text',
