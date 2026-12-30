@@ -5,9 +5,12 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Tests\TestCase;
+
+pest()->browser()->timeout(10_000);
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
@@ -22,6 +25,8 @@ pest()->extend(TestCase::class)
     })
     ->in('Browser', 'Feature', 'Unit');
 
+pest()->browser()->inFirefox();
+
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in(
@@ -31,6 +36,13 @@ pest()->extend(TestCase::class)
         __DIR__.'/../Modules/AuditTrails/tests',
         __DIR__.'/../Modules/LandingPage/tests',
     );
+
+pest()->beforeEach(function (): void {
+    Vite::useHotFile(storage_path('framework/pest-browser-hot'));
+})->in(
+    __DIR__.'/../Modules/Admin/tests/Browser',
+    __DIR__.'/../Modules/LandingPage/tests/Browser',
+);
 
 pest()->tia()->defaultBranch('master');
 
