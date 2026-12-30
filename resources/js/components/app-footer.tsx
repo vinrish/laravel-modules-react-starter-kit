@@ -8,7 +8,7 @@ interface AppFooterProps {
 export default function AppFooter({ className = '' }: AppFooterProps) {
     const { name } = usePage<SharedData>().props;
     const currentYear = new Date().getFullYear();
-    const appName = name || 'Laravel Modules Starter Kit';
+    const appName = name || 'Laravel Modules Starter React Kit';
 
     return (
         <footer
@@ -16,7 +16,7 @@ export default function AppFooter({ className = '' }: AppFooterProps) {
         >
             <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
                 <p>
-                    &copy; {currentYear} Vinrish Technologies. All rights reserved.
+                    &copy; {currentYear} {appName}. All rights reserved.
                 </p>
                 <div className="flex items-center gap-4">
                     <a
