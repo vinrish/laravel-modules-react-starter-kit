@@ -14,6 +14,8 @@ interface NavMainProps {
     groups?: NavGroup[];
     onItemClick?: () => void;
     className?: string;
+    density?: 'compact' | 'comfortable';
+    variant?: 'sidebar' | 'header';
 }
 
 export default function NavMain({
@@ -21,7 +23,13 @@ export default function NavMain({
     groups,
     onItemClick,
     className = 'space-y-4',
+    density = 'comfortable',
+    variant = 'sidebar',
 }: NavMainProps) {
+    const densityClasses =
+        density === 'compact'
+            ? 'gap-2.5 rounded-md px-2.5 py-1.5 text-xs'
+            : 'gap-3 rounded-lg px-3 py-2 text-sm';
     const renderIcon = (icon?: NavItem['icon'], isActive?: boolean) => {
         if (!icon) return null;
 
@@ -60,7 +68,7 @@ export default function NavMain({
                 <Link
                     href={item.href}
                     onClick={onItemClick}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none ${
+                    className={`flex w-full items-center font-medium transition-colors outline-none ${densityClasses} ${
                         active
                             ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-xs'
                             : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
@@ -84,6 +92,32 @@ export default function NavMain({
         );
     };
 
+    if (variant === 'header') {
+        return (
+            <nav className={className} aria-label="Primary navigation">
+                {items?.map((item) => {
+                    const active = item.isActive ?? item.active ?? false;
+                    const title = item.title || item.name || '';
+
+                    return (
+                        <Link
+                            key={item.id ?? item.href}
+                            href={item.href}
+                            onClick={onItemClick}
+                            className={`inline-flex shrink-0 items-center whitespace-nowrap font-medium transition-colors outline-none ${densityClasses} ${
+                                active
+                                    ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-xs'
+                                    : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                            }`}
+                        >
+                            {title}
+                        </Link>
+                    );
+                })}
+            </nav>
+        );
+    }
+
     return (
         <nav className={className}>
             {items && items.length > 0 && (
@@ -103,7 +137,13 @@ export default function NavMain({
                             className="p-0"
                         >
                             {heading && (
-                                <SidebarGroupLabel className="px-3">
+                                <SidebarGroupLabel
+                                    className={
+                                        density === 'compact'
+                                            ? 'px-2.5 text-[10px] tracking-wide'
+                                            : 'px-3'
+                                    }
+                                >
                                     {heading}
                                 </SidebarGroupLabel>
                             )}

@@ -144,6 +144,183 @@ test('admin can update language and localization settings', function (): void {
         ->and(SystemSetting::get('time_format'))->toBe('24h');
 });
 
+test('admin can configure the module sidebar order', function (): void {
+    $moduleOrder = ['Role', 'LandingPage', 'Admin', 'AuditTrails'];
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'module_sidebar_order' => $moduleOrder,
+        ])
+        ->assertRedirect();
+
+    expect(SystemSetting::get('module_sidebar_order'))->toBe($moduleOrder);
+
+    $this->withoutVite();
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('sidebarModules.0.name', 'Role')
+            ->where('sidebarModules.1.name', 'LandingPage')
+            ->where('sidebarModules.2.name', 'Admin')
+            ->where('sidebarModules.3.name', 'AuditTrails')
+            ->where('module_sidebar_order.0', 'Role')
+            ->where('module_sidebar_order.1', 'LandingPage')
+            ->where('module_sidebar_order.2', 'Admin')
+            ->where('module_sidebar_order.3', 'AuditTrails')
+            ->where('module_navigation.0.heading', 'Website')
+            ->where('module_navigation.1.heading', 'Activity')
+        );
+});
+
+test('admin can customize sidebar appearance and navigation placement', function (): void {
+    $sectionOrder = ['role:roles', 'dashboard'];
+    $itemOrder = ['role-roles', 'role-permissions'];
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'sidebar_theme' => 'midnight',
+            'sidebar_layout' => 'floating',
+            'sidebar_position' => 'right',
+            'sidebar_font_size' => 'compact',
+            'sidebar_section_order' => $sectionOrder,
+            'sidebar_item_order' => $itemOrder,
+        ])
+        ->assertRedirect();
+
+    expect(SystemSetting::get('sidebar_theme'))->toBe('midnight')
+        ->and(SystemSetting::get('sidebar_layout'))->toBe('floating')
+        ->and(SystemSetting::get('sidebar_position'))->toBe('right')
+        ->and(SystemSetting::get('sidebar_font_size'))->toBe('compact')
+        ->and(SystemSetting::get('sidebar_section_order'))->toBe($sectionOrder)
+        ->and(SystemSetting::get('sidebar_item_order'))->toBe($itemOrder);
+
+    $this->withoutVite();
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('settings.sidebar_theme', 'midnight')
+            ->where('settings.sidebar_layout', 'floating')
+            ->where('settings.sidebar_position', 'right')
+            ->where('settings.sidebar_font_size', 'compact')
+            ->where('sidebarNavigation.0.id', 'role:roles')
+            ->where('sidebarNavigation.1.id', 'dashboard')
+            ->where('sidebarNavigation.0.items.0.id', 'role-roles')
+            ->where('sidebarNavigation.0.items.1.id', 'role-permissions')
+            ->where('sidebar_navigation.0.id', 'role:roles')
+            ->where('sidebar_navigation.1.id', 'dashboard')
+        );
+});
+
+test('admin can customize navbar appearance and navigation placement', function (): void {
+    $itemOrder = ['roles', 'admin-dashboard', 'permissions', 'home', 'create-role'];
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'sidebar_theme' => 'island',
+            'navbar_theme' => 'aura',
+            'navbar_layout' => 'floating',
+            'navbar_position' => 'bottom',
+            'navbar_density' => 'compact',
+            'navbar_item_order' => $itemOrder,
+        ])
+        ->assertRedirect();
+
+    expect(SystemSetting::get('sidebar_theme'))->toBe('island')
+        ->and(SystemSetting::get('navbar_theme'))->toBe('aura')
+        ->and(SystemSetting::get('navbar_layout'))->toBe('floating')
+        ->and(SystemSetting::get('navbar_position'))->toBe('bottom')
+        ->and(SystemSetting::get('navbar_density'))->toBe('compact')
+        ->and(SystemSetting::get('navbar_item_order'))->toBe($itemOrder);
+
+    $this->withoutVite();
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('settings.navbar_theme', 'aura')
+            ->where('settings.navbar_layout', 'floating')
+            ->where('settings.navbar_position', 'bottom')
+            ->where('settings.navbar_density', 'compact')
+            ->where('settings.navbar_item_order.0', 'roles')
+        );
+});
+
+test('navbar customization rejects unsupported appearance and navigation values', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'navbar_theme' => 'neon',
+            'navbar_layout' => 'stacked',
+            'navbar_position' => 'left',
+            'navbar_density' => 'huge',
+            'navbar_item_order' => ['unknown-item', 'roles', 'roles'],
+        ])
+        ->assertSessionHasErrors([
+            'navbar_theme',
+            'navbar_layout',
+            'navbar_position',
+            'navbar_density',
+            'navbar_item_order.0',
+            'navbar_item_order.2',
+        ]);
+
+    expect(SystemSetting::get('navbar_theme'))->toBe('default')
+        ->and(SystemSetting::get('navbar_item_order'))->toBe([]);
+});
+
+test('sidebar customization rejects unsupported appearance and navigation values', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'sidebar_theme' => 'neon',
+            'sidebar_layout' => 'stacked',
+            'sidebar_position' => 'top',
+            'sidebar_font_size' => 'huge',
+            'sidebar_section_order' => ['unknown-section'],
+            'sidebar_item_order' => ['unknown-item', 'role-roles', 'role-roles'],
+        ])
+        ->assertSessionHasErrors([
+            'sidebar_theme',
+            'sidebar_layout',
+            'sidebar_position',
+            'sidebar_font_size',
+            'sidebar_section_order.0',
+            'sidebar_item_order.0',
+            'sidebar_item_order.2',
+        ]);
+
+    expect(SystemSetting::get('sidebar_theme'))->toBe('default')
+        ->and(SystemSetting::get('sidebar_section_order'))->toBe([])
+        ->and(SystemSetting::get('sidebar_item_order'))->toBe([]);
+});
+
+test('module sidebar order rejects modules without installed navigation', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'module_sidebar_order' => ['NotInstalled'],
+        ])
+        ->assertSessionHasErrors('module_sidebar_order.0');
+
+    expect(SystemSetting::get('module_sidebar_order'))->toBe([]);
+});
+
+test('module sidebar order rejects duplicate modules', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'module_sidebar_order' => ['AuditTrails', 'AuditTrails'],
+        ])
+        ->assertSessionHasErrors('module_sidebar_order.1');
+
+    expect(SystemSetting::get('module_sidebar_order'))->toBe([]);
+});
+
+test('module sidebar order must be a sequential list', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'module_sidebar_order' => ['first' => 'AuditTrails'],
+        ])
+        ->assertSessionHasErrors('module_sidebar_order');
+
+    expect(SystemSetting::get('module_sidebar_order'))->toBe([]);
+});
+
 test('system settings no longer accepts website content changes', function (): void {
     $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
         'site_name' => 'Unmanaged website content',

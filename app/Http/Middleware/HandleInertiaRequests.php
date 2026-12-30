@@ -69,14 +69,38 @@ final class HandleInertiaRequests extends Middleware
             'module_navigation' => fn (): array => $user?->hasRole(RoleName::Admin->value)
                 ? $this->moduleManager->adminNavigation()
                 : [],
+            'module_sidebar_order' => fn (): array => $user?->hasRole(RoleName::Admin->value)
+                ? array_column($this->moduleManager->adminNavigationModules(), 'name')
+                : [],
+            'sidebar_navigation' => fn (): array => $user?->hasRole(RoleName::Admin->value)
+                ? $this->moduleManager->adminSidebarNavigation()
+                : [],
             'settings' => rescue(fn (): array => [
                 'theme' => (string) SystemSetting::get('theme', 'system'),
                 'theme_color' => (string) SystemSetting::get('theme_color', 'neutral'),
                 'language' => (string) SystemSetting::get('language', 'en'),
+                'sidebar_theme' => (string) SystemSetting::get('sidebar_theme', 'default'),
+                'sidebar_layout' => (string) SystemSetting::get('sidebar_layout', 'attached'),
+                'sidebar_position' => (string) SystemSetting::get('sidebar_position', 'left'),
+                'sidebar_font_size' => (string) SystemSetting::get('sidebar_font_size', 'compact'),
+                'navbar_theme' => (string) SystemSetting::get('navbar_theme', 'default'),
+                'navbar_layout' => (string) SystemSetting::get('navbar_layout', 'attached'),
+                'navbar_position' => (string) SystemSetting::get('navbar_position', 'top'),
+                'navbar_density' => (string) SystemSetting::get('navbar_density', 'comfortable'),
+                'navbar_item_order' => SystemSetting::get('navbar_item_order', []),
             ], fn (): array => [
                 'theme' => 'system',
                 'theme_color' => 'neutral',
                 'language' => 'en',
+                'sidebar_theme' => 'default',
+                'sidebar_layout' => 'attached',
+                'sidebar_position' => 'left',
+                'sidebar_font_size' => 'compact',
+                'navbar_theme' => 'default',
+                'navbar_layout' => 'attached',
+                'navbar_position' => 'top',
+                'navbar_density' => 'comfortable',
+                'navbar_item_order' => [],
             ]),
         ];
     }

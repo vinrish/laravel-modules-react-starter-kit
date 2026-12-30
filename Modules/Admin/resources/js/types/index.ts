@@ -90,6 +90,18 @@ export interface SystemSettings {
     time_format: '12h' | '24h';
     ip_whitelist_enabled: boolean;
     ip_whitelist_mode: 'block' | 'monitor_only';
+    module_sidebar_order: string[];
+    sidebar_theme: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';
+    sidebar_layout: 'attached' | 'floating' | 'inset';
+    sidebar_position: 'left' | 'right';
+    sidebar_font_size: 'compact' | 'comfortable';
+    sidebar_section_order: string[];
+    sidebar_item_order: string[];
+    navbar_theme: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';
+    navbar_layout: 'attached' | 'floating' | 'inset';
+    navbar_position: 'top' | 'bottom';
+    navbar_density: 'compact' | 'comfortable';
+    navbar_item_order: string[];
     [key: string]: any;
 }
 

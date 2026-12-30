@@ -10,6 +10,7 @@ export interface BreadcrumbItem {
 }
 
 export interface NavItem {
+    id?: string;
     title: string;
     name?: string; // For backward compatibility
     href: string;
@@ -36,6 +37,23 @@ export interface ModuleNavigationGroup {
     items: ModuleNavigationItem[];
 }
 
+export interface SidebarModuleNavigationGroup extends ModuleNavigationGroup {
+    module: string;
+}
+
+export interface SidebarNavigationItem extends ModuleNavigationItem {
+    id: string;
+    permission?: string;
+}
+
+export interface SidebarNavigationGroup {
+    id: string;
+    module: string;
+    heading: string | null;
+    enabled: boolean;
+    items: SidebarNavigationItem[];
+}
+
 export interface ManagedModule {
     name: string;
     description: string;
@@ -54,6 +72,15 @@ export interface SystemSettingsShared {
     theme?: 'light' | 'dark' | 'system';
     theme_color?: string;
     language?: string;
+    sidebar_theme?: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';
+    sidebar_layout?: 'attached' | 'floating' | 'inset';
+    sidebar_position?: 'left' | 'right';
+    sidebar_font_size?: 'compact' | 'comfortable';
+    navbar_theme?: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';
+    navbar_layout?: 'attached' | 'floating' | 'inset';
+    navbar_position?: 'top' | 'bottom';
+    navbar_density?: 'compact' | 'comfortable';
+    navbar_item_order?: string[];
     [key: string]: unknown;
 }
 
@@ -62,7 +89,9 @@ export interface SharedData {
     auth: Auth;
     flash?: FlashMessages;
     settings?: SystemSettingsShared;
-    module_navigation?: ModuleNavigationGroup[];
+    module_navigation?: SidebarModuleNavigationGroup[];
+    module_sidebar_order?: string[];
+    sidebar_navigation?: SidebarNavigationGroup[];
     [key: string]: unknown;
 }
 
