@@ -19,7 +19,8 @@ it('renders saved Material UI section cards on the public website', function ():
     visit('/')
         ->assertSee('Material UI highlights')
         ->assertSee('A more connected campus')
-        ->assertScript("document.querySelector('.MuiCard-root') !== null");
+        ->assertScript("document.querySelector('.MuiCard-root') !== null")
+        ->assertNoJavaScriptErrors();
 });
 
 it('renders timeline sections with their saved appearance and marker styles', function (): void {
