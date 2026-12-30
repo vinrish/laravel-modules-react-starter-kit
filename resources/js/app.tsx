@@ -1,5 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react';
-import { hydrateRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -80,7 +80,11 @@ void createInertiaApp({
             return <App {...props} />;
         }
 
-        hydrateRoot(el, <App {...props} />);
+        if (el.dataset.serverRendered === 'true') {
+            hydrateRoot(el, <App {...props} />);
+        } else {
+            createRoot(el).render(<App {...props} />);
+        }
     },
     progress: {
         color: '#4B5563',

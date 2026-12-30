@@ -20,7 +20,7 @@ pest()->extend(TestCase::class)
 
         $this->freezeTime();
     })
-    ->in('Browser', 'Feature', 'Unit');
+    ->in('Feature', 'Unit');
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)

@@ -281,13 +281,25 @@ test('admin can save an uploaded hero image and content headings with empty page
         );
 });
 
-test('admin can save additional website section groups with card images', function (): void {
+test('admin can save and render website section builder styles and list scroll effects', function (): void {
     $payload = websiteUpdatePayload();
     $payload['pages'][1]['sections_theme'] = 'ocean';
+    $payload['pages'][1]['sections_layout'] = 'carousel';
+    $payload['pages'][1]['sections_animation'] = 'slide';
+    $payload['pages'][1]['sections_hover_effect'] = 'scale';
+    $payload['pages'][1]['sections_transition'] = 'slow';
+    $payload['pages'][1]['sections_component_library'] = 'material-ui';
+    $payload['pages'][1]['sections_list_scroll_effect'] = 'none';
     $payload['pages'][1]['additional_section_groups'] = [
         [
             'heading' => 'Learning pathways',
             'theme' => 'forest',
+            'layout' => 'list',
+            'animation' => 'blur',
+            'hover_effect' => 'glow',
+            'transition' => 'fast',
+            'component_library' => 'built-in',
+            'list_scroll_effect' => 'stack-zoom',
             'sections' => [
                 [
                     'title' => 'Early learning',
@@ -312,6 +324,12 @@ test('admin can save additional website section groups with card images', functi
     $savedPages = SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY);
     expect($savedPages[1]['sections'])->toBe($payload['pages'][1]['sections'])
         ->and($savedPages[1]['sections_theme'])->toBe('ocean')
+        ->and($savedPages[1]['sections_layout'])->toBe('carousel')
+        ->and($savedPages[1]['sections_animation'])->toBe('slide')
+        ->and($savedPages[1]['sections_hover_effect'])->toBe('scale')
+        ->and($savedPages[1]['sections_transition'])->toBe('slow')
+        ->and($savedPages[1]['sections_component_library'])->toBe('material-ui')
+        ->and($savedPages[1]['sections_list_scroll_effect'])->toBe('none')
         ->and($savedPages[1]['additional_section_groups'])->toBe($payload['pages'][1]['additional_section_groups']);
 
     $this->withoutVite();
@@ -320,13 +338,126 @@ test('admin can save additional website section groups with card images', functi
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('website.page.sections_theme', 'ocean')
+            ->where('website.page.sections_layout', 'carousel')
+            ->where('website.page.sections_animation', 'slide')
+            ->where('website.page.sections_hover_effect', 'scale')
+            ->where('website.page.sections_transition', 'slow')
+            ->where('website.page.sections_component_library', 'material-ui')
+            ->where('website.page.sections_list_scroll_effect', 'none')
             ->where('website.page.additional_section_groups.0.heading', 'Learning pathways')
             ->where('website.page.additional_section_groups.0.theme', 'forest')
+            ->where('website.page.additional_section_groups.0.layout', 'list')
+            ->where('website.page.additional_section_groups.0.animation', 'blur')
+            ->where('website.page.additional_section_groups.0.hover_effect', 'glow')
+            ->where('website.page.additional_section_groups.0.transition', 'fast')
+            ->where('website.page.additional_section_groups.0.component_library', 'built-in')
+            ->where('website.page.additional_section_groups.0.list_scroll_effect', 'stack-zoom')
             ->where('website.page.additional_section_groups.0.sections.0.image_url', '/storage/website/early-learning.jpg')
             ->where('website.page.additional_section_groups.1.heading', 'Campus life')
             ->where('website.page.additional_section_groups.1.theme', 'violet')
             ->where('website.page.additional_section_groups.1.sections', [])
         );
+});
+
+test('admin can save and render customizable website timelines', function (): void {
+    $payload = websiteUpdatePayload();
+    $payload['pages'][1]['sections_layout'] = 'timeline';
+    $payload['pages'][1]['sections_timeline_line_color'] = '#2563eb';
+    $payload['pages'][1]['sections_timeline_dot_style'] = 'diamond';
+    $payload['pages'][1]['sections_timeline_appearance'] = 'alternating';
+    $payload['pages'][1]['sections_exit_animation'] = 'blur';
+    $payload['pages'][1]['sections'][0]['timeline_date'] = 'Spring 2024';
+    $payload['pages'][1]['additional_section_groups'] = [[
+        'heading' => 'Learning milestones',
+        'layout' => 'timeline',
+        'timeline_line_color' => '#16a34a',
+        'timeline_dot_style' => 'ring',
+        'timeline_appearance' => 'list',
+        'exit_animation' => 'slide',
+        'sections' => [[
+            'title' => 'First steps',
+            'body' => 'Begin the learning journey.',
+            'timeline_date' => 'September 2024',
+        ]],
+    ]];
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.website.update'), $payload)
+        ->assertRedirect(route('admin.website.index'))
+        ->assertSessionHasNoErrors();
+
+    $savedPages = SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY);
+    expect($savedPages[1]['sections_layout'])->toBe('timeline')
+        ->and($savedPages[1]['sections_timeline_line_color'])->toBe('#2563eb')
+        ->and($savedPages[1]['sections_timeline_dot_style'])->toBe('diamond')
+        ->and($savedPages[1]['sections_timeline_appearance'])->toBe('alternating')
+        ->and($savedPages[1]['sections_exit_animation'])->toBe('blur')
+        ->and($savedPages[1]['sections'][0]['timeline_date'])->toBe('Spring 2024')
+        ->and($savedPages[1]['additional_section_groups'][0]['timeline_line_color'])->toBe('#16a34a')
+        ->and($savedPages[1]['additional_section_groups'][0]['timeline_dot_style'])->toBe('ring')
+        ->and($savedPages[1]['additional_section_groups'][0]['timeline_appearance'])->toBe('list')
+        ->and($savedPages[1]['additional_section_groups'][0]['exit_animation'])->toBe('slide')
+        ->and($savedPages[1]['additional_section_groups'][0]['sections'][0]['timeline_date'])->toBe('September 2024');
+
+    $this->withoutVite();
+    config(['inertia.ssr.enabled' => false]);
+    $this->get('/features')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('website.page.sections_layout', 'timeline')
+            ->where('website.page.sections_timeline_line_color', '#2563eb')
+            ->where('website.page.sections_timeline_dot_style', 'diamond')
+            ->where('website.page.sections_timeline_appearance', 'alternating')
+            ->where('website.page.sections_exit_animation', 'blur')
+            ->where('website.page.sections.0.timeline_date', 'Spring 2024')
+            ->where('website.page.additional_section_groups.0.layout', 'timeline')
+            ->where('website.page.additional_section_groups.0.timeline_line_color', '#16a34a')
+            ->where('website.page.additional_section_groups.0.timeline_dot_style', 'ring')
+            ->where('website.page.additional_section_groups.0.timeline_appearance', 'list')
+            ->where('website.page.additional_section_groups.0.exit_animation', 'slide')
+            ->where('website.page.additional_section_groups.0.sections.0.timeline_date', 'September 2024')
+        );
+});
+
+test('timeline dates and times are limited in page and group sections', function (): void {
+    $payload = websiteUpdatePayload();
+    $payload['pages'][0]['sections'][0]['timeline_date'] = str_repeat('a', 81);
+    $payload['pages'][1]['additional_section_groups'] = [[
+        'heading' => 'Learning milestones',
+        'sections' => [[
+            'title' => 'First steps',
+            'body' => 'Begin the learning journey.',
+            'timeline_date' => str_repeat('b', 81),
+        ]],
+    ]];
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.website.update'), $payload)
+        ->assertInvalid([
+            'pages.0.sections.0.timeline_date' => 'must not be greater than 80 characters',
+            'pages.1.additional_section_groups.0.sections.0.timeline_date' => 'must not be greater than 80 characters',
+        ]);
+
+    expect(SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY))->toBe([]);
+});
+
+test('section exit animations are limited to supported options', function (): void {
+    $payload = websiteUpdatePayload();
+    $payload['pages'][0]['sections_exit_animation'] = 'bounce';
+    $payload['pages'][1]['additional_section_groups'] = [[
+        'heading' => 'Learning milestones',
+        'sections' => [],
+        'exit_animation' => 'spin',
+    ]];
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.website.update'), $payload)
+        ->assertInvalid([
+            'pages.0.sections_exit_animation' => 'is invalid',
+            'pages.1.additional_section_groups.0.exit_animation' => 'is invalid',
+        ]);
+
+    expect(SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY))->toBe([]);
 });
 
 test('additional website section groups are optional for existing website content', function (): void {
@@ -367,6 +498,56 @@ test('website section groups reject unknown color themes without saving', functi
             'pages.1.additional_section_groups.0.theme',
         ]);
 
+    expect(SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY))->toBe([]);
+});
+
+test('website section builder rejects unsupported choices without saving', function (): void {
+    $payload = websiteUpdatePayload();
+    $payload['pages'][0]['sections_layout'] = 'custom';
+    $payload['pages'][0]['sections_animation'] = 'bounce';
+    $payload['pages'][0]['sections_hover_effect'] = 'tilt';
+    $payload['pages'][0]['sections_transition'] = 'instant';
+    $payload['pages'][0]['sections_component_library'] = 'unknown';
+    $payload['pages'][0]['sections_list_scroll_effect'] = 'jump';
+    $payload['pages'][0]['sections_timeline_line_color'] = 'url(javascript:alert(1))';
+    $payload['pages'][0]['sections_timeline_dot_style'] = 'star';
+    $payload['pages'][0]['sections_timeline_appearance'] = 'diagonal';
+    $payload['pages'][1]['additional_section_groups'] = [[
+        'heading' => 'Learning pathways',
+        'layout' => 'custom',
+        'animation' => 'bounce',
+        'hover_effect' => 'tilt',
+        'transition' => 'instant',
+        'component_library' => 'unknown',
+        'list_scroll_effect' => 'jump',
+        'timeline_line_color' => 'red',
+        'timeline_dot_style' => 'star',
+        'timeline_appearance' => 'diagonal',
+        'sections' => [],
+    ]];
+
+    $response = $this->actingAs($this->admin)->put(route('admin.website.update'), $payload);
+
+    $response->assertInvalid([
+        'pages.0.sections_layout' => 'is invalid',
+        'pages.0.sections_animation' => 'is invalid',
+        'pages.0.sections_hover_effect' => 'is invalid',
+        'pages.0.sections_transition' => 'is invalid',
+        'pages.0.sections_component_library' => 'is invalid',
+        'pages.0.sections_list_scroll_effect' => 'is invalid',
+        'pages.0.sections_timeline_line_color' => 'is invalid',
+        'pages.0.sections_timeline_dot_style' => 'is invalid',
+        'pages.0.sections_timeline_appearance' => 'is invalid',
+        'pages.1.additional_section_groups.0.layout' => 'is invalid',
+        'pages.1.additional_section_groups.0.animation' => 'is invalid',
+        'pages.1.additional_section_groups.0.hover_effect' => 'is invalid',
+        'pages.1.additional_section_groups.0.transition' => 'is invalid',
+        'pages.1.additional_section_groups.0.component_library' => 'is invalid',
+        'pages.1.additional_section_groups.0.list_scroll_effect' => 'is invalid',
+        'pages.1.additional_section_groups.0.timeline_line_color' => 'is invalid',
+        'pages.1.additional_section_groups.0.timeline_dot_style' => 'is invalid',
+        'pages.1.additional_section_groups.0.timeline_appearance' => 'is invalid',
+    ]);
     expect(SystemSetting::get(SystemSetting::WEBSITE_PAGES_KEY))->toBe([]);
 });
 
