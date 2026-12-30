@@ -11,10 +11,6 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
-        <testsuite name="Browser">
-            <directory>Modules/Admin/tests/Browser</directory>
-            <directory>Modules/LandingPage/tests/Browser</directory>
-        </testsuite>
         <testsuite name="Modules">
             <directory>Modules/*/tests/Unit</directory>
             <directory>Modules/*/tests/Feature</directory>

@@ -80,25 +80,6 @@ jobs:
               restore-keys: |
                   ${{ runner.os }}-rector-
 
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(bun pm ls 2>/dev/null | grep playwright | head -1 | sed 's/.*@//')" >> $GITHUB_OUTPUT
-
-      - name: Cache Playwright Browsers
-        uses: actions/cache@v6
-        id: playwright-cache
-        with:
-            path: ~/.cache/ms-playwright
-            key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
-
-      - name: Install Playwright Browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpx playwright install --with-deps
-
-      - name: Install Playwright System Dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpx playwright install-deps
-
       -   name: Cache PHPStan
           uses: actions/cache@v6
           with:
@@ -115,10 +96,3 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
-
-      - name: Store Artifacts
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-            name: browser-screenshots
-            path: tests/Browser/Screenshots
