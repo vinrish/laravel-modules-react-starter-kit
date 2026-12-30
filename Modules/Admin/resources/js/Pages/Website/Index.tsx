@@ -10,6 +10,11 @@ import {
     Trash2,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
+import WebsiteTemplateChooser from './WebsiteTemplateChooser';
+import {
+    buildWebsiteFromTemplate,
+    type WebsiteTemplate,
+} from './website-templates';
 import { update as updateWebsite } from '@/routes/admin/website';
 import { store as uploadWebsiteImage } from '@/routes/admin/website/images';
 import {
@@ -617,6 +622,12 @@ function ImageUpload({
 export default function Index({ website }: IndexProps) {
     const websiteForm = useForm<WebsiteSettingsData>(website);
     const [uploadCount, setUploadCount] = useState(0);
+    const [editorMode, setEditorMode] = useState<'manual' | 'templates'>(
+        'manual',
+    );
+    const [appliedTemplateName, setAppliedTemplateName] = useState<
+        string | null
+    >(null);
     const [activePageIndex, setActivePageIndex] = useState(0);
     const [activeSectionGroupIndex, setActiveSectionGroupIndex] = useState(0);
     const [expandedSections, setExpandedSections] = useState<
@@ -1150,6 +1161,18 @@ export default function Index({ website }: IndexProps) {
         }
     };
 
+    const applyTemplate = (template: WebsiteTemplate): void => {
+        websiteForm.setData(
+            buildWebsiteFromTemplate(template, websiteForm.data),
+        );
+        websiteForm.clearErrors();
+        setActivePageIndex(0);
+        setActiveSectionGroupIndex(0);
+        setExpandedSections({});
+        setAppliedTemplateName(template.name);
+        setEditorMode('manual');
+    };
+
     return (
         <AppLayout
             title="Website editor"
@@ -1162,7 +1185,65 @@ export default function Index({ website }: IndexProps) {
             <Head title="Website editor" />
 
             <form onSubmit={submit} className="mx-auto max-w-5xl space-y-8">
-                <section className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
+                <section className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="max-w-2xl">
+                            <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
+                                Website starting point
+                            </p>
+                            <h2 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                                Start with a template or build your own
+                            </h2>
+                            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                                Templates create editable pages for your
+                                industry. You can also keep organizing every
+                                page and section yourself.
+                            </p>
+                        </div>
+                        <div
+                            role="group"
+                            aria-label="Website starting point"
+                            className="flex shrink-0 flex-col gap-2 sm:flex-row"
+                        >
+                            <button
+                                type="button"
+                                aria-pressed={editorMode === 'manual'}
+                                onClick={() => setEditorMode('manual')}
+                                className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${editorMode === 'manual' ? 'border-primary bg-primary/5 text-foreground' : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                            >
+                                Organize pages yourself
+                            </button>
+                            <button
+                                type="button"
+                                aria-pressed={editorMode === 'templates'}
+                                onClick={() => setEditorMode('templates')}
+                                disabled={uploadCount > 0}
+                                className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 ${editorMode === 'templates' ? 'border-primary bg-primary/5 text-foreground' : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                            >
+                                Choose a template
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                {editorMode === 'templates' && (
+                    <WebsiteTemplateChooser
+                        onApply={applyTemplate}
+                        onClose={() => setEditorMode('manual')}
+                    />
+                )}
+                {editorMode === 'manual' && appliedTemplateName && (
+                    <p
+                        role="status"
+                        className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-foreground"
+                    >
+                        {appliedTemplateName} is now an editable draft. Save the
+                        website to publish it.
+                    </p>
+                )}
+                <section
+                    className={`rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8 ${editorMode === 'templates' ? 'hidden' : ''}`}
+                >
                     <div className="max-w-2xl">
                         <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
                             Brand identity
@@ -1210,7 +1291,9 @@ export default function Index({ website }: IndexProps) {
                     </div>
                 </section>
 
-                <section className="space-y-5">
+                <section
+                    className={`space-y-5 ${editorMode === 'templates' ? 'hidden' : ''}`}
+                >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
