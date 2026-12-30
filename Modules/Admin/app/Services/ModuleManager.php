@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use JsonException;
+use Modules\Admin\Models\SystemSetting;
 use RuntimeException;
 use Throwable;
 use ZipArchive;
@@ -100,19 +101,194 @@ final readonly class ModuleManager
     }
 
     /**
-     * @return list<array{heading: string, items: list<array{title: string, href: string, icon: string}>}>
+     * @return list<array{module: string, heading: string, items: list<array{title: string, href: string, icon: string}>}>
      */
     public function adminNavigation(): array
     {
         $navigation = [];
 
-        foreach ($this->installedModules() as $module) {
+        foreach ($this->orderedSidebarModules() as $module) {
             if ($module['enabled'] && $module['navigation'] !== null) {
-                $navigation[] = $module['navigation'];
+                $navigation[] = [
+                    'module' => $module['name'],
+                    ...$module['navigation'],
+                ];
             }
         }
 
         return $navigation;
+    }
+
+    /**
+     * @return list<array{
+     *     id: string,
+     *     module: string,
+     *     heading: string|null,
+     *     enabled: bool,
+     *     items: list<array{id: string, title: string, href: string, icon: string, permission?: string}>
+     * }>
+     */
+    public function adminSidebarNavigation(): array
+    {
+        $navigation = [];
+
+        foreach ($this->orderedSidebarModules() as $module) {
+            if ($module['name'] === 'Admin') {
+                $navigation[] = [
+                    'id' => 'admin:accounts',
+                    'module' => 'Admin',
+                    'heading' => 'Accounts',
+                    'enabled' => $module['enabled'],
+                    'items' => [
+                        [
+                            'id' => 'admin-users',
+                            'title' => 'Users',
+                            'href' => '/admin/users',
+                            'icon' => 'Users',
+                            'permission' => 'users.view-all',
+                        ],
+                        [
+                            'id' => 'admin-profile',
+                            'title' => 'My Profile',
+                            'href' => '/profile',
+                            'icon' => 'User',
+                        ],
+                    ],
+                ];
+                $navigation[] = [
+                    'id' => 'admin:settings',
+                    'module' => 'Admin',
+                    'heading' => 'Settings',
+                    'enabled' => $module['enabled'],
+                    'items' => [[
+                        'id' => 'admin-settings',
+                        'title' => 'System Settings',
+                        'href' => '/settings',
+                        'icon' => 'Settings',
+                    ]],
+                ];
+                $navigation[] = [
+                    'id' => 'admin:modules',
+                    'module' => 'Admin',
+                    'heading' => 'Modules',
+                    'enabled' => $module['enabled'],
+                    'items' => [[
+                        'id' => 'admin-module-manager',
+                        'title' => 'Module manager',
+                        'href' => '/admin/modules',
+                        'icon' => 'Boxes',
+                    ]],
+                ];
+
+                continue;
+            }
+
+            if ($module['name'] === 'Role') {
+                $navigation[] = [
+                    'id' => 'role:roles',
+                    'module' => 'Role',
+                    'heading' => 'Roles',
+                    'enabled' => $module['enabled'],
+                    'items' => [
+                        [
+                            'id' => 'role-roles',
+                            'title' => 'Roles',
+                            'href' => '/roles',
+                            'icon' => 'ShieldCheck',
+                            'permission' => 'roles.view-all',
+                        ],
+                        [
+                            'id' => 'role-permissions',
+                            'title' => 'Permissions',
+                            'href' => '/permissions',
+                            'icon' => 'KeyRound',
+                            'permission' => 'roles.view-all',
+                        ],
+                        [
+                            'id' => 'role-create',
+                            'title' => 'Create Role',
+                            'href' => '/roles/create',
+                            'icon' => 'ShieldCheck',
+                            'permission' => 'roles.create',
+                        ],
+                    ],
+                ];
+
+                continue;
+            }
+
+            if ($module['navigation'] !== null) {
+                $navigation[] = [
+                    'id' => 'module:'.$module['name'],
+                    'module' => $module['name'],
+                    'heading' => $module['navigation']['heading'],
+                    'enabled' => $module['enabled'],
+                    'items' => array_map(
+                        static fn (array $item): array => [
+                            'id' => 'module:'.$module['name'].':'.$item['href'],
+                            ...$item,
+                        ],
+                        $module['navigation']['items'],
+                    ),
+                ];
+            }
+        }
+
+        array_unshift($navigation, [
+            'id' => 'dashboard',
+            'module' => 'Admin',
+            'heading' => null,
+            'enabled' => true,
+            'items' => [[
+                'id' => 'admin-dashboard',
+                'title' => 'Admin Dashboard',
+                'href' => '/admin/dashboard',
+                'icon' => 'LayoutDashboard',
+            ]],
+        ]);
+
+        $configuredSectionOrder = SystemSetting::get('sidebar_section_order', []);
+        $sectionPositions = is_array($configuredSectionOrder)
+            ? array_flip(array_values(array_filter($configuredSectionOrder, 'is_string')))
+            : [];
+        $configuredItemOrder = SystemSetting::get('sidebar_item_order', []);
+        $itemPositions = is_array($configuredItemOrder)
+            ? array_flip(array_values(array_filter($configuredItemOrder, 'is_string')))
+            : [];
+
+        foreach ($navigation as $sectionIndex => &$section) {
+            usort($section['items'], static fn (array $first, array $second): int => (
+                $itemPositions[$first['id']] ?? PHP_INT_MAX
+            ) <=> (
+                $itemPositions[$second['id']] ?? PHP_INT_MAX
+            ));
+            $section['_default_position'] = $sectionIndex;
+        }
+        unset($section);
+
+        usort($navigation, static fn (array $first, array $second): int => (
+            $sectionPositions[$first['id']] ?? PHP_INT_MAX
+        ) <=> (
+            $sectionPositions[$second['id']] ?? PHP_INT_MAX
+        ) ?: $first['_default_position'] <=> $second['_default_position']);
+
+        return array_map(static function (array $section): array {
+            unset($section['_default_position']);
+
+            return $section;
+        }, $navigation);
+    }
+
+    /**
+     * @return list<array{name: string, heading: string, enabled: bool}>
+     */
+    public function adminNavigationModules(): array
+    {
+        return array_map(static fn (array $module): array => [
+            'name' => $module['name'],
+            'heading' => $module['heading'],
+            'enabled' => $module['enabled'],
+        ], $this->orderedSidebarModules());
     }
 
     public function install(UploadedFile $archive): string
@@ -253,6 +429,48 @@ final readonly class ModuleManager
         $this->writeStatuses($statuses);
 
         return $module['name'];
+    }
+
+    /**
+     * @return list<array{name: string, heading: string, enabled: bool, navigation: array{heading: string, items: list<array{title: string, href: string, icon: string}>}|null}>
+     */
+    private function orderedSidebarModules(): array
+    {
+        $modules = [];
+
+        foreach ($this->installedModules() as $module) {
+            $heading = match ($module['name']) {
+                'Admin' => 'Administration',
+                'Role' => 'Roles & Permissions',
+                default => $module['navigation']['heading'] ?? null,
+            };
+
+            if ($heading === null) {
+                continue;
+            }
+
+            $modules[] = [
+                'name' => $module['name'],
+                'heading' => $heading,
+                'enabled' => $module['enabled'],
+                'navigation' => $module['navigation'],
+            ];
+        }
+
+        $configuredOrder = SystemSetting::get('module_sidebar_order', []);
+        $modulePositions = is_array($configuredOrder)
+            ? array_flip(array_values(array_filter($configuredOrder, 'is_string')))
+            : [];
+
+        usort($modules, static function (array $first, array $second) use ($modulePositions): int {
+            $firstPosition = $modulePositions[$first['name']] ?? PHP_INT_MAX;
+            $secondPosition = $modulePositions[$second['name']] ?? PHP_INT_MAX;
+
+            return $firstPosition <=> $secondPosition
+                ?: strnatcasecmp($first['name'], $second['name']);
+        });
+
+        return $modules;
     }
 
     /**

@@ -22,12 +22,14 @@ use Modules\Admin\Http\Requests\UpdateSystemSettingsRequest;
 use Modules\Admin\Http\Requests\UpdateWhitelistedIpRequest;
 use Modules\Admin\Models\SystemSetting;
 use Modules\Admin\Models\WhitelistedIp;
+use Modules\Admin\Services\ModuleManager;
 use Modules\Admin\Services\SystemSettingService;
 use Modules\Auth\Models\User;
 
 final readonly class SystemSettingController
 {
     public function __construct(
+        private ModuleManager $moduleManager,
         private SystemSettingService $systemSettingService,
         private UpdateSystemSettingsAction $updateSystemSettingsAction,
         private StoreWhitelistedIpAction $storeWhitelistedIpAction,
@@ -49,6 +51,8 @@ final readonly class SystemSettingController
 
         return Inertia::render('Admin/Settings/Index', [
             'settings' => $this->systemSettingService->getSettings(),
+            'sidebarModules' => $this->moduleManager->adminNavigationModules(),
+            'sidebarNavigation' => $this->moduleManager->adminSidebarNavigation(),
             'whitelistedIps' => $this->systemSettingService->getPaginatedWhitelistedIps($filters),
             'stats' => $this->systemSettingService->getStats(),
             'languages' => $this->systemSettingService->getAvailableLanguages(),

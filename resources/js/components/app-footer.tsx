@@ -8,7 +8,7 @@ interface AppFooterProps {
 export default function AppFooter({ className = '' }: AppFooterProps) {
     const { name } = usePage<SharedData>().props;
     const currentYear = new Date().getFullYear();
-    const appName = name || 'Laravel Starter Kit';
+    const appName = name || 'Laravel Modules Starter React Kit';
 
     return (
         <footer
@@ -28,7 +28,7 @@ export default function AppFooter({ className = '' }: AppFooterProps) {
                         Documentation
                     </a>
                     <a
-                        href="https://github.com"
+                        href="https://github.com/vinrish/laravel-modules-react-starter-kit"
                         target="_blank"
                         rel="noreferrer"
                         className="transition-colors hover:text-foreground"

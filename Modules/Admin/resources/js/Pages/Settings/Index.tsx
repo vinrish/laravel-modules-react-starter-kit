@@ -1,7 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
-import { applyTheme, type ThemeColor } from '@/lib/appearance';
+import { update as updateSystemSettings } from '@/routes/admin/settings';
+import type { SidebarNavigationGroup } from '@/types';
+import {
+    applyTheme,
+    createThemeCustomization,
+    getThemeCustomizationForDesign,
+    themeDesignPresets,
+    type PaletteMode,
+    type ThemeColor,
+    type ThemeCustomization,
+    type ThemeDesign,
+    type ThemePalette,
+    type ThemeSkin,
+} from '@/lib/appearance';
 import type {
     LanguageOption,
     PaginatedData,
@@ -26,6 +39,10 @@ import {
     Globe,
     Lock,
     Unlock,
+    ArrowDown,
+    ArrowUp,
+    Boxes,
+    PanelTop,
     Copy,
     Check,
     Sparkles,
@@ -34,6 +51,7 @@ import {
 
 interface IndexProps {
     settings: SystemSettings;
+    sidebarNavigation: SidebarNavigationGroup[];
     whitelistedIps: PaginatedData<WhitelistedIp>;
     stats: SettingStats;
     languages: LanguageOption[];
@@ -42,8 +60,61 @@ interface IndexProps {
     filters: SettingsFilters;
 }
 
+const navbarItemChoices = [
+    { id: 'home', title: 'Home', audience: 'Non-admin users' },
+    {
+        id: 'admin-dashboard',
+        title: 'Admin Dashboard',
+        audience: 'Administrators',
+    },
+    { id: 'roles', title: 'Roles', audience: 'Users with role access' },
+    {
+        id: 'permissions',
+        title: 'Permissions',
+        audience: 'Users with role access',
+    },
+    {
+        id: 'create-role',
+        title: 'Create Role',
+        audience: 'Users who can create roles',
+    },
+] as const;
+
+const themePaletteFields: Array<{
+    key: keyof ThemePalette;
+    label: string;
+}> = [
+    { key: 'background', label: 'Page background' },
+    { key: 'foreground', label: 'Page text' },
+    { key: 'surface', label: 'Cards and menus' },
+    { key: 'surface_foreground', label: 'Card and menu text' },
+    { key: 'border', label: 'Borders' },
+    { key: 'sidebar', label: 'Sidebar background' },
+    { key: 'sidebar_foreground', label: 'Sidebar text' },
+    { key: 'navbar', label: 'Navbar background' },
+    { key: 'navbar_foreground', label: 'Navbar text' },
+];
+
+const themeSkinChoices: Array<{
+    id: ThemeSkin;
+    label: string;
+    description: string;
+}> = [
+    {
+        id: 'default',
+        label: 'Default',
+        description: 'Soft, familiar surface edges.',
+    },
+    {
+        id: 'bordered',
+        label: 'Bordered',
+        description: 'Sharper outlines around navigation and content.',
+    },
+];
+
 export default function Index({
     settings,
+    sidebarNavigation,
     whitelistedIps,
     // stats,
     languages,
@@ -51,12 +122,22 @@ export default function Index({
     currentIp,
     filters,
 }: IndexProps) {
-    const [activeTab, setActiveTab] = useState<'ips' | 'theme' | 'language'>(
-        'ips',
-    );
+    const [activeTab, setActiveTab] = useState<
+        'ips' | 'theme' | 'language' | 'sidebar' | 'navbar'
+    >('ips');
     const [search, setSearch] = useState(filters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
     const [copiedIp, setCopiedIp] = useState<string | null>(null);
+    const [editingPaletteMode, setEditingPaletteMode] =
+        useState<PaletteMode>('light');
+    const themeCustomization =
+        settings.theme_customization &&
+        Object.keys(settings.theme_customization).length > 0
+            ? createThemeCustomization(settings.theme_customization)
+            : getThemeCustomizationForDesign(
+                  settings.theme_design || 'classic',
+                  createThemeCustomization(undefined),
+              );
 
     // Modal state for Add/Edit IP
     const [isIpModalOpen, setIsIpModalOpen] = useState(false);
@@ -74,14 +155,26 @@ export default function Index({
     const themeForm = useForm({
         theme: settings.theme || 'system',
         theme_color: settings.theme_color || 'neutral',
+        theme_design: settings.theme_design || 'classic',
+        theme_skin: settings.theme_skin || 'default',
+        theme_customization: themeCustomization,
     });
 
     useEffect(() => {
         themeForm.setData({
             theme: settings.theme || 'system',
             theme_color: settings.theme_color || 'neutral',
+            theme_design: settings.theme_design || 'classic',
+            theme_skin: settings.theme_skin || 'default',
+            theme_customization: themeCustomization,
         });
-    }, [settings.theme, settings.theme_color]);
+    }, [
+        settings.theme,
+        settings.theme_color,
+        settings.theme_design,
+        settings.theme_skin,
+        settings.theme_customization,
+    ]);
 
     // Localization form
     const languageForm = useForm({
@@ -90,6 +183,52 @@ export default function Index({
         timezone: settings.timezone || 'UTC',
         date_format: settings.date_format || 'YYYY-MM-DD',
         time_format: settings.time_format || '24h',
+    });
+
+    const availableSectionIds = sidebarNavigation.map((section) => section.id);
+    const availableItemIds = sidebarNavigation.flatMap((section) =>
+        section.items.map((item) => item.id),
+    );
+    const normalizedOrder = (
+        savedOrder: string[],
+        availableOrder: string[],
+    ) => {
+        const availableIds = new Set(availableOrder);
+        const savedIds = [...new Set(savedOrder)].filter((id) =>
+            availableIds.has(id),
+        );
+
+        return [
+            ...savedIds,
+            ...availableOrder.filter((id) => !savedIds.includes(id)),
+        ];
+    };
+
+    const sidebarForm = useForm({
+        sidebar_theme: settings.sidebar_theme || 'default',
+        sidebar_layout: settings.sidebar_layout || 'attached',
+        sidebar_position: settings.sidebar_position || 'left',
+        sidebar_font_size: settings.sidebar_font_size || 'compact',
+        sidebar_content_divider: settings.sidebar_content_divider ?? true,
+        sidebar_section_order: normalizedOrder(
+            settings.sidebar_section_order || [],
+            availableSectionIds,
+        ),
+        sidebar_item_order: normalizedOrder(
+            settings.sidebar_item_order || [],
+            availableItemIds,
+        ),
+    });
+    const navbarForm = useForm({
+        navbar_theme: settings.navbar_theme || 'default',
+        navbar_layout: settings.navbar_layout || 'attached',
+        navbar_position: settings.navbar_position || 'top',
+        navbar_behavior: settings.navbar_behavior || 'automatic',
+        navbar_density: settings.navbar_density || 'comfortable',
+        navbar_item_order: normalizedOrder(
+            settings.navbar_item_order || [],
+            navbarItemChoices.map((item) => item.id),
+        ),
     });
 
     const handleCopyIp = async (ip: string) => {
@@ -216,12 +355,72 @@ export default function Index({
 
     const handleSelectTheme = (newTheme: 'light' | 'dark' | 'system') => {
         themeForm.setData('theme', newTheme);
-        applyTheme(newTheme, themeForm.data.theme_color as ThemeColor);
+        applyTheme(
+            newTheme,
+            themeForm.data.theme_color as ThemeColor,
+            themeForm.data.theme_design as ThemeDesign,
+            themeForm.data.theme_customization,
+            themeForm.data.theme_skin as ThemeSkin,
+        );
     };
 
     const handleSelectThemeColor = (newColor: ThemeColor) => {
         themeForm.setData('theme_color', newColor);
-        applyTheme(themeForm.data.theme, newColor);
+        applyTheme(
+            themeForm.data.theme,
+            newColor,
+            themeForm.data.theme_design as ThemeDesign,
+            themeForm.data.theme_customization,
+            themeForm.data.theme_skin as ThemeSkin,
+        );
+    };
+
+    const handleSelectThemeDesign = (design: ThemeDesign) => {
+        const customization = themeForm.data.theme_customization;
+
+        themeForm.setData('theme_design', design);
+        themeForm.setData('theme_customization', customization);
+        applyTheme(
+            themeForm.data.theme,
+            themeForm.data.theme_color as ThemeColor,
+            design,
+            customization,
+            themeForm.data.theme_skin as ThemeSkin,
+        );
+    };
+
+    const handleSelectThemeSkin = (skin: ThemeSkin) => {
+        themeForm.setData('theme_skin', skin);
+        applyTheme(
+            themeForm.data.theme,
+            themeForm.data.theme_color as ThemeColor,
+            themeForm.data.theme_design as ThemeDesign,
+            themeForm.data.theme_customization,
+            skin,
+        );
+    };
+
+    const handleUpdateThemePalette = (
+        field: keyof ThemePalette,
+        color: string,
+    ) => {
+        const customization: ThemeCustomization = {
+            ...themeForm.data.theme_customization,
+            [editingPaletteMode]: {
+                ...themeForm.data.theme_customization[editingPaletteMode],
+                [field]: color,
+            },
+        };
+
+        themeForm.setData('theme_design', 'custom');
+        themeForm.setData('theme_customization', customization);
+        applyTheme(
+            themeForm.data.theme,
+            themeForm.data.theme_color as ThemeColor,
+            'custom',
+            customization,
+            themeForm.data.theme_skin as ThemeSkin,
+        );
     };
 
     const handleSaveTheme = (e: React.FormEvent) => {
@@ -232,6 +431,9 @@ export default function Index({
                 applyTheme(
                     themeForm.data.theme,
                     themeForm.data.theme_color as ThemeColor,
+                    themeForm.data.theme_design as ThemeDesign,
+                    themeForm.data.theme_customization,
+                    themeForm.data.theme_skin as ThemeSkin,
                 );
             },
         });
@@ -240,6 +442,115 @@ export default function Index({
     const handleSaveLanguage = (e: React.FormEvent) => {
         e.preventDefault();
         languageForm.post('/admin/settings', {
+            preserveScroll: true,
+        });
+    };
+
+    const handleMoveSidebarSection = (index: number, direction: -1 | 1) => {
+        const targetIndex = index + direction;
+
+        if (
+            targetIndex < 0 ||
+            targetIndex >= sidebarForm.data.sidebar_section_order.length
+        ) {
+            return;
+        }
+
+        const sectionOrder = [...sidebarForm.data.sidebar_section_order];
+        [sectionOrder[index], sectionOrder[targetIndex]] = [
+            sectionOrder[targetIndex],
+            sectionOrder[index],
+        ];
+        sidebarForm.setData('sidebar_section_order', sectionOrder);
+    };
+
+    const orderedItemsForSection = (section: SidebarNavigationGroup) => {
+        const itemPositions = new Map(
+            sidebarForm.data.sidebar_item_order.map((id, index) => [id, index]),
+        );
+
+        return [...section.items].sort(
+            (first, second) =>
+                (itemPositions.get(first.id) ?? Number.MAX_SAFE_INTEGER) -
+                (itemPositions.get(second.id) ?? Number.MAX_SAFE_INTEGER),
+        );
+    };
+
+    const orderedSidebarSections = sidebarForm.data.sidebar_section_order
+        .map((sectionId) =>
+            sidebarNavigation.find((section) => section.id === sectionId),
+        )
+        .filter((section): section is SidebarNavigationGroup => !!section);
+
+    const handleMoveSidebarItem = (
+        sectionId: string,
+        index: number,
+        direction: -1 | 1,
+    ) => {
+        const section = sidebarNavigation.find((item) => item.id === sectionId);
+        if (!section) {
+            return;
+        }
+
+        const sectionItems = orderedItemsForSection(section);
+        const targetIndex = index + direction;
+
+        if (targetIndex < 0 || targetIndex >= sectionItems.length) {
+            return;
+        }
+
+        [sectionItems[index], sectionItems[targetIndex]] = [
+            sectionItems[targetIndex],
+            sectionItems[index],
+        ];
+
+        const itemOrder = sidebarForm.data.sidebar_section_order.flatMap(
+            (orderedSectionId) => {
+                const orderedSection = sidebarNavigation.find(
+                    (item) => item.id === orderedSectionId,
+                );
+
+                return orderedSection
+                    ? orderedSectionId === sectionId
+                        ? sectionItems.map((item) => item.id)
+                        : orderedItemsForSection(orderedSection).map(
+                              (item) => item.id,
+                          )
+                    : [];
+            },
+        );
+
+        sidebarForm.setData('sidebar_item_order', itemOrder);
+    };
+
+    const handleSaveSidebarCustomization = (e: React.FormEvent) => {
+        e.preventDefault();
+        sidebarForm.post(updateSystemSettings.url(), {
+            preserveScroll: true,
+        });
+    };
+
+    const handleMoveNavbarItem = (index: number, direction: -1 | 1) => {
+        const targetIndex = index + direction;
+
+        if (
+            targetIndex < 0 ||
+            targetIndex >= navbarForm.data.navbar_item_order.length
+        ) {
+            return;
+        }
+
+        const itemOrder = [...navbarForm.data.navbar_item_order];
+        [itemOrder[index], itemOrder[targetIndex]] = [
+            itemOrder[targetIndex],
+            itemOrder[index],
+        ];
+        navbarForm.setData('navbar_item_order', itemOrder);
+    };
+
+    const handleSaveNavbarCustomization = (e: React.FormEvent) => {
+        e.preventDefault();
+        navbarForm.post(updateSystemSettings.url(), {
             preserveScroll: true,
         });
     };
@@ -291,7 +602,7 @@ export default function Index({
     return (
         <AppLayout
             title="System Settings"
-            subtitle="Manage access controls, appearance, and localization."
+            subtitle="Manage access controls, appearance, localization, and module navigation."
             breadcrumbs={[
                 { label: 'Admin', href: '/admin/dashboard' },
                 { label: 'System Settings' },
@@ -352,6 +663,32 @@ export default function Index({
                         >
                             <Languages className="h-4 w-4" />
                             <span>Language & Region</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('sidebar')}
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
+                                activeTab === 'sidebar'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
+                            }`}
+                        >
+                            <Boxes className="h-4 w-4" />
+                            <span>Module Sidebar</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('navbar')}
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
+                                activeTab === 'navbar'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
+                            }`}
+                        >
+                            <PanelTop className="h-4 w-4" />
+                            <span>Navigation Bar</span>
                         </button>
                     </nav>
                 </div>
@@ -878,6 +1215,318 @@ export default function Index({
                                 </div>
                             </div>
 
+                            {/* Theme Design Presets and Customizer */}
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <h3 className="text-base font-semibold text-foreground">
+                                    Workspace Theme Design
+                                </h3>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Choose a coordinated design for the page,
+                                    sidebar, and navbar. Each preset includes a
+                                    light and dark palette. Unified designs take
+                                    precedence over the separate sidebar and
+                                    navbar color presets.
+                                </p>
+
+                                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                                    {Object.entries(themeDesignPresets).map(
+                                        ([design, preset]) => (
+                                            <button
+                                                type="button"
+                                                key={design}
+                                                onClick={() =>
+                                                    handleSelectThemeDesign(
+                                                        design as ThemeDesign,
+                                                    )
+                                                }
+                                                aria-pressed={
+                                                    themeForm.data
+                                                        .theme_design === design
+                                                }
+                                                className={`rounded-xl border p-4 text-left transition-colors ${
+                                                    themeForm.data
+                                                        .theme_design === design
+                                                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                        : 'border-border bg-background hover:bg-muted/40'
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="font-semibold text-foreground">
+                                                        {preset.label}
+                                                    </span>
+                                                    {themeForm.data
+                                                        .theme_design ===
+                                                        design && (
+                                                        <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
+                                                    )}
+                                                </div>
+                                                <p className="mt-1 min-h-10 text-xs text-muted-foreground">
+                                                    {preset.description}
+                                                </p>
+                                                <div
+                                                    className="mt-3 flex h-12 overflow-hidden rounded-lg border"
+                                                    style={{
+                                                        borderColor:
+                                                            preset.light.border,
+                                                    }}
+                                                >
+                                                    {(
+                                                        [
+                                                            'light',
+                                                            'dark',
+                                                        ] as const
+                                                    ).map((mode) => {
+                                                        const palette =
+                                                            preset[mode];
+
+                                                        return (
+                                                            <div
+                                                                key={mode}
+                                                                className="flex w-1/2"
+                                                            >
+                                                                <div
+                                                                    className="w-1/4"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            palette.sidebar,
+                                                                    }}
+                                                                />
+                                                                <div
+                                                                    className="flex min-w-0 flex-1 flex-col gap-1 p-1"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            palette.background,
+                                                                    }}
+                                                                >
+                                                                    <div
+                                                                        className="h-2 rounded-sm"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                palette.navbar,
+                                                                        }}
+                                                                    />
+                                                                    <div
+                                                                        className="min-h-0 flex-1 rounded-sm border"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                palette.surface,
+                                                                            borderColor:
+                                                                                palette.border,
+                                                                        }}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                                <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+                                                    <span>Light</span>
+                                                    <span>Dark</span>
+                                                </div>
+                                            </button>
+                                        ),
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleSelectThemeDesign('custom')
+                                        }
+                                        aria-pressed={
+                                            themeForm.data.theme_design ===
+                                            'custom'
+                                        }
+                                        className={`rounded-xl border p-4 text-left transition-colors ${
+                                            themeForm.data.theme_design ===
+                                            'custom'
+                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                : 'border-border bg-background hover:bg-muted/40'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="font-semibold text-foreground">
+                                                Custom palette
+                                            </span>
+                                            {themeForm.data.theme_design ===
+                                                'custom' && (
+                                                <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
+                                            )}
+                                        </div>
+                                        <p className="mt-1 min-h-10 text-xs text-muted-foreground">
+                                            Tune each surface and navigation
+                                            color for both appearance modes.
+                                        </p>
+                                        <div className="mt-3 flex h-12 overflow-hidden rounded-lg border border-border">
+                                            <div
+                                                className="w-1/2"
+                                                style={{
+                                                    backgroundColor:
+                                                        themeForm.data
+                                                            .theme_customization
+                                                            .light.background,
+                                                }}
+                                            />
+                                            <div
+                                                className="w-1/2"
+                                                style={{
+                                                    backgroundColor:
+                                                        themeForm.data
+                                                            .theme_customization
+                                                            .dark.background,
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+                                            <span>Light</span>
+                                            <span>Dark</span>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <div className="mt-6 border-t border-border pt-6">
+                                    <h4 className="text-sm font-semibold text-foreground">
+                                        Surface skin
+                                    </h4>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Choose how strongly navigation and
+                                        content boundaries are outlined.
+                                    </p>
+                                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        {themeSkinChoices.map((skin) => (
+                                            <button
+                                                type="button"
+                                                key={skin.id}
+                                                onClick={() =>
+                                                    handleSelectThemeSkin(
+                                                        skin.id,
+                                                    )
+                                                }
+                                                aria-pressed={
+                                                    themeForm.data
+                                                        .theme_skin === skin.id
+                                                }
+                                                className={`rounded-xl border p-4 text-left transition-colors ${
+                                                    themeForm.data
+                                                        .theme_skin === skin.id
+                                                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                        : 'border-border bg-background hover:bg-muted/40'
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="font-semibold text-foreground">
+                                                        {skin.label}
+                                                    </span>
+                                                    {themeForm.data
+                                                        .theme_skin ===
+                                                        skin.id && (
+                                                        <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
+                                                    )}
+                                                </div>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    {skin.description}
+                                                </p>
+                                                <div className="mt-3 grid h-14 grid-cols-[25%_1fr] overflow-hidden rounded-lg border border-border">
+                                                    <div className="border-r border-sidebar-border bg-sidebar" />
+                                                    <div className="flex flex-col gap-1 bg-background p-1">
+                                                        <div className="h-2 rounded-sm bg-navbar" />
+                                                        <div
+                                                            className={`min-h-0 flex-1 rounded-sm bg-card ${skin.id === 'bordered' ? 'border border-border' : ''}`}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {themeForm.data.theme_design === 'custom' && (
+                                    <div className="mt-6 border-t border-border pt-6">
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <h4 className="text-sm font-semibold text-foreground">
+                                                    Custom color palette
+                                                </h4>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    Customize the light and dark
+                                                    variants independently.
+                                                </p>
+                                            </div>
+                                            <div
+                                                className="inline-flex rounded-lg border border-border bg-background p-1"
+                                                aria-label="Palette appearance variant"
+                                            >
+                                                {(
+                                                    ['light', 'dark'] as const
+                                                ).map((mode) => (
+                                                    <button
+                                                        type="button"
+                                                        key={mode}
+                                                        onClick={() =>
+                                                            setEditingPaletteMode(
+                                                                mode,
+                                                            )
+                                                        }
+                                                        aria-pressed={
+                                                            editingPaletteMode ===
+                                                            mode
+                                                        }
+                                                        className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                                                            editingPaletteMode ===
+                                                            mode
+                                                                ? 'bg-primary text-primary-foreground'
+                                                                : 'text-muted-foreground hover:text-foreground'
+                                                        }`}
+                                                    >
+                                                        {mode}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                                            {themePaletteFields.map((field) => (
+                                                <label
+                                                    key={field.key}
+                                                    className="flex items-center gap-3 rounded-lg border border-border bg-background p-3"
+                                                >
+                                                    <input
+                                                        type="color"
+                                                        value={
+                                                            themeForm.data
+                                                                .theme_customization[
+                                                                editingPaletteMode
+                                                            ][field.key]
+                                                        }
+                                                        onChange={(event) =>
+                                                            handleUpdateThemePalette(
+                                                                field.key,
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        aria-label={`${field.label} (${editingPaletteMode} mode)`}
+                                                        className="h-9 w-10 cursor-pointer rounded border-0 bg-transparent p-0"
+                                                    />
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block text-xs font-medium text-foreground">
+                                                            {field.label}
+                                                        </span>
+                                                        <span className="block text-[11px] text-muted-foreground uppercase">
+                                                            {
+                                                                themeForm.data
+                                                                    .theme_customization[
+                                                                    editingPaletteMode
+                                                                ][field.key]
+                                                            }
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
                             {/* Theme Accent Color */}
                             <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
                                 <h3 className="text-base font-semibold text-foreground">
@@ -1153,6 +1802,669 @@ export default function Index({
                                     {languageForm.processing
                                         ? 'Saving...'
                                         : 'Save Localization Settings'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {activeTab === 'sidebar' && (
+                    <div className="max-w-4xl space-y-6">
+                        <form
+                            onSubmit={handleSaveSidebarCustomization}
+                            className="space-y-6"
+                        >
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                                        <Palette className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Sidebar appearance
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Adjust the sidebar background,
+                                            placement, shape, and menu density.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Sidebar background
+                                        <select
+                                            value={
+                                                sidebarForm.data.sidebar_theme
+                                            }
+                                            onChange={(event) =>
+                                                sidebarForm.setData(
+                                                    'sidebar_theme',
+                                                    event.target
+                                                        .value as typeof sidebarForm.data.sidebar_theme,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="default">
+                                                Match application theme
+                                            </option>
+                                            <option value="midnight">
+                                                Midnight charcoal
+                                            </option>
+                                            <option value="slate">
+                                                Soft slate
+                                            </option>
+                                            <option value="ocean">
+                                                Deep ocean blue
+                                            </option>
+                                            <option value="island">
+                                                Island-inspired — soft blue
+                                            </option>
+                                            <option value="aura">
+                                                Aura-inspired — violet
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Sidebar layout
+                                        <select
+                                            value={
+                                                sidebarForm.data.sidebar_layout
+                                            }
+                                            onChange={(event) =>
+                                                sidebarForm.setData(
+                                                    'sidebar_layout',
+                                                    event.target
+                                                        .value as typeof sidebarForm.data.sidebar_layout,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="attached">
+                                                Attached to page
+                                            </option>
+                                            <option value="floating">
+                                                Floating panel
+                                            </option>
+                                            <option value="inset">
+                                                Inset content panel
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Sidebar side
+                                        <select
+                                            value={
+                                                sidebarForm.data
+                                                    .sidebar_position
+                                            }
+                                            onChange={(event) =>
+                                                sidebarForm.setData(
+                                                    'sidebar_position',
+                                                    event.target
+                                                        .value as typeof sidebarForm.data.sidebar_position,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="left">Left</option>
+                                            <option value="right">Right</option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Menu density
+                                        <select
+                                            value={
+                                                sidebarForm.data
+                                                    .sidebar_font_size
+                                            }
+                                            onChange={(event) =>
+                                                sidebarForm.setData(
+                                                    'sidebar_font_size',
+                                                    event.target
+                                                        .value as typeof sidebarForm.data.sidebar_font_size,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="compact">
+                                                Compact — smaller labels and
+                                                tighter spacing
+                                            </option>
+                                            <option value="comfortable">
+                                                Comfortable — larger labels
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Sidebar/content boundary
+                                        <select
+                                            value={
+                                                sidebarForm.data
+                                                    .sidebar_content_divider
+                                                    ? 'visible'
+                                                    : 'hidden'
+                                            }
+                                            onChange={(event) =>
+                                                sidebarForm.setData(
+                                                    'sidebar_content_divider',
+                                                    event.target.value ===
+                                                        'visible',
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="visible">
+                                                Show divider
+                                            </option>
+                                            <option value="hidden">
+                                                Hide divider
+                                            </option>
+                                        </select>
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                            Add a subtle line between the
+                                            sidebar and page content.
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                                        <Boxes className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Section and link placement
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Move whole sections, then arrange
+                                            links within each section. Disabled
+                                            modules remain configurable.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {orderedSidebarSections.length > 0 ? (
+                                    <ol className="mt-6 max-h-[42rem] space-y-3 overflow-y-auto pr-1">
+                                        {orderedSidebarSections.map(
+                                            (section, sectionIndex) => {
+                                                const sectionItems =
+                                                    orderedItemsForSection(
+                                                        section,
+                                                    );
+
+                                                return (
+                                                    <li
+                                                        key={section.id}
+                                                        className="rounded-lg border border-border bg-background p-3"
+                                                    >
+                                                        <div className="flex items-center justify-between gap-4">
+                                                            <div className="flex min-w-0 items-center gap-3">
+                                                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                                                                    {sectionIndex +
+                                                                        1}
+                                                                </span>
+                                                                <div className="min-w-0">
+                                                                    <p className="truncate text-sm font-medium text-foreground">
+                                                                        {section.heading ??
+                                                                            'Dashboard'}
+                                                                    </p>
+                                                                    <p className="text-xs text-muted-foreground">
+                                                                        {
+                                                                            section.module
+                                                                        }
+                                                                    </p>
+                                                                </div>
+                                                                <span
+                                                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                                                        section.enabled
+                                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                                                            : 'bg-muted text-muted-foreground'
+                                                                    }`}
+                                                                >
+                                                                    {section.enabled
+                                                                        ? 'Enabled'
+                                                                        : 'Disabled'}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex shrink-0 items-center gap-1">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleMoveSidebarSection(
+                                                                            sectionIndex,
+                                                                            -1,
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        sectionIndex ===
+                                                                            0 ||
+                                                                        sidebarForm.processing
+                                                                    }
+                                                                    aria-label={`Move ${section.heading ?? 'Dashboard'} section up`}
+                                                                    className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                                >
+                                                                    <ArrowUp className="h-4 w-4" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleMoveSidebarSection(
+                                                                            sectionIndex,
+                                                                            1,
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        sectionIndex ===
+                                                                            orderedSidebarSections.length -
+                                                                                1 ||
+                                                                        sidebarForm.processing
+                                                                    }
+                                                                    aria-label={`Move ${section.heading ?? 'Dashboard'} section down`}
+                                                                    className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                                >
+                                                                    <ArrowDown className="h-4 w-4" />
+                                                                </button>
+                                                            </div>
+                                                        </div>
+
+                                                        <ol className="mt-3 space-y-1 border-t border-border pt-3">
+                                                            {sectionItems.map(
+                                                                (
+                                                                    item,
+                                                                    itemIndex,
+                                                                ) => (
+                                                                    <li
+                                                                        key={
+                                                                            item.id
+                                                                        }
+                                                                        className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5"
+                                                                    >
+                                                                        <span className="min-w-0 truncate text-sm text-foreground">
+                                                                            {
+                                                                                item.title
+                                                                            }
+                                                                        </span>
+                                                                        <span className="flex shrink-0 items-center gap-1">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() =>
+                                                                                    handleMoveSidebarItem(
+                                                                                        section.id,
+                                                                                        itemIndex,
+                                                                                        -1,
+                                                                                    )
+                                                                                }
+                                                                                disabled={
+                                                                                    itemIndex ===
+                                                                                        0 ||
+                                                                                    sidebarForm.processing
+                                                                                }
+                                                                                aria-label={`Move ${item.title} up`}
+                                                                                className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                                            >
+                                                                                <ArrowUp className="h-3.5 w-3.5" />
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() =>
+                                                                                    handleMoveSidebarItem(
+                                                                                        section.id,
+                                                                                        itemIndex,
+                                                                                        1,
+                                                                                    )
+                                                                                }
+                                                                                disabled={
+                                                                                    itemIndex ===
+                                                                                        sectionItems.length -
+                                                                                            1 ||
+                                                                                    sidebarForm.processing
+                                                                                }
+                                                                                aria-label={`Move ${item.title} down`}
+                                                                                className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                                            >
+                                                                                <ArrowDown className="h-3.5 w-3.5" />
+                                                                            </button>
+                                                                        </span>
+                                                                    </li>
+                                                                ),
+                                                            )}
+                                                        </ol>
+                                                    </li>
+                                                );
+                                            },
+                                        )}
+                                    </ol>
+                                ) : (
+                                    <p className="mt-6 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                                        No sidebar sections are available.
+                                    </p>
+                                )}
+
+                                {Object.entries(sidebarForm.errors).map(
+                                    ([field, message]) => (
+                                        <p
+                                            key={field}
+                                            className="mt-3 text-sm text-destructive"
+                                        >
+                                            {message}
+                                        </p>
+                                    ),
+                                )}
+                            </div>
+
+                            <div className="flex justify-end">
+                                <button
+                                    type="submit"
+                                    disabled={sidebarForm.processing}
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
+                                >
+                                    <Boxes className="h-4 w-4" />
+                                    {sidebarForm.processing
+                                        ? 'Saving...'
+                                        : 'Save Sidebar Customization'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {activeTab === 'navbar' && (
+                    <div className="max-w-4xl space-y-6">
+                        <form
+                            onSubmit={handleSaveNavbarCustomization}
+                            className="space-y-6"
+                        >
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                                        <PanelTop className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Navigation bar appearance
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Choose an IDE-inspired palette,
+                                            placement, positioning, shape, and
+                                            menu density.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar theme
+                                        <select
+                                            value={navbarForm.data.navbar_theme}
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_theme',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_theme,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="default">
+                                                Match application theme
+                                            </option>
+                                            <option value="island">
+                                                Island-inspired — soft blue
+                                            </option>
+                                            <option value="aura">
+                                                Aura-inspired — violet
+                                            </option>
+                                            <option value="midnight">
+                                                Midnight charcoal
+                                            </option>
+                                            <option value="slate">
+                                                Soft slate
+                                            </option>
+                                            <option value="ocean">
+                                                Deep ocean blue
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar layout
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_layout
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_layout',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_layout,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="attached">
+                                                Attached to page
+                                            </option>
+                                            <option value="floating">
+                                                Floating panel
+                                            </option>
+                                            <option value="inset">
+                                                Inset panel
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar position
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_position
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_position',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_position,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="top">Top</option>
+                                            <option value="bottom">
+                                                Bottom
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar behavior
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_behavior
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_behavior',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_behavior,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="automatic">
+                                                Automatic — current top/bottom
+                                                behavior
+                                            </option>
+                                            <option value="static">
+                                                Static — scrolls with the page
+                                            </option>
+                                            <option value="sticky">
+                                                Sticky — stays at the edge while
+                                                scrolling
+                                            </option>
+                                            <option value="fixed">
+                                                Fixed — pinned and space
+                                                reserved for content
+                                            </option>
+                                        </select>
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                            Fixed positioning reserves room so
+                                            the bar does not cover page content;
+                                            automatic preserves current
+                                            behavior.
+                                        </span>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Menu density
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_density
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_density',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_density,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="compact">
+                                                Compact — smaller labels and
+                                                tighter spacing
+                                            </option>
+                                            <option value="comfortable">
+                                                Comfortable — larger labels
+                                            </option>
+                                        </select>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                                        <Boxes className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Navigation link order
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Reorder the available links. Users
+                                            only see entries allowed by their
+                                            role and permissions.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <ol className="mt-6 space-y-2">
+                                    {navbarForm.data.navbar_item_order.map(
+                                        (itemId, index) => {
+                                            const item = navbarItemChoices.find(
+                                                (choice) =>
+                                                    choice.id === itemId,
+                                            );
+
+                                            if (!item) {
+                                                return null;
+                                            }
+
+                                            return (
+                                                <li
+                                                    key={item.id}
+                                                    className="flex items-center justify-between gap-4 rounded-lg border border-border bg-background px-3 py-2"
+                                                >
+                                                    <div className="flex min-w-0 items-center gap-3">
+                                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                                                            {index + 1}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-sm font-medium text-foreground">
+                                                                {item.title}
+                                                            </p>
+                                                            <p className="text-xs text-muted-foreground">
+                                                                {item.audience}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <span className="flex shrink-0 items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleMoveNavbarItem(
+                                                                    index,
+                                                                    -1,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                index === 0 ||
+                                                                navbarForm.processing
+                                                            }
+                                                            aria-label={`Move ${item.title} up`}
+                                                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <ArrowUp className="h-3.5 w-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleMoveNavbarItem(
+                                                                    index,
+                                                                    1,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                index ===
+                                                                    navbarForm
+                                                                        .data
+                                                                        .navbar_item_order
+                                                                        .length -
+                                                                        1 ||
+                                                                navbarForm.processing
+                                                            }
+                                                            aria-label={`Move ${item.title} down`}
+                                                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <ArrowDown className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </span>
+                                                </li>
+                                            );
+                                        },
+                                    )}
+                                </ol>
+
+                                {Object.entries(navbarForm.errors).map(
+                                    ([field, message]) => (
+                                        <p
+                                            key={field}
+                                            className="mt-3 text-sm text-destructive"
+                                        >
+                                            {message}
+                                        </p>
+                                    ),
+                                )}
+                            </div>
+
+                            <div className="flex justify-end">
+                                <button
+                                    type="submit"
+                                    disabled={navbarForm.processing}
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
+                                >
+                                    <PanelTop className="h-4 w-4" />
+                                    {navbarForm.processing
+                                        ? 'Saving...'
+                                        : 'Save Navigation Bar Settings'}
                                 </button>
                             </div>
                         </form>
