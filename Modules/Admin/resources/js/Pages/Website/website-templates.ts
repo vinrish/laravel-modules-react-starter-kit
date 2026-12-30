@@ -27,9 +27,14 @@ type WebsiteTemplatePage = Pick<
         >
     >;
 
-const section = (title: string, body: string): WebsiteSection => ({
+const section = (
+    title: string,
+    body: string,
+    timelineDate?: string,
+): WebsiteSection => ({
     title,
     body,
+    ...(timelineDate ? { timeline_date: timelineDate } : {}),
 });
 
 const sectionGroup = (
@@ -37,6 +42,9 @@ const sectionGroup = (
     sections: WebsiteSection[],
     layout: WebsiteSectionGroup['layout'] = 'cards',
     theme: WebsiteSectionGroup['theme'] = 'primary',
+    options: Partial<
+        Omit<WebsiteSectionGroup, 'heading' | 'layout' | 'sections' | 'theme'>
+    > = {},
 ): WebsiteSectionGroup => ({
     heading,
     theme,
@@ -47,6 +55,7 @@ const sectionGroup = (
     transition: 'normal',
     component_library: 'built-in',
     list_scroll_effect: 'none',
+    ...options,
     sections,
 });
 
@@ -79,53 +88,75 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
         name: 'Software development company',
         category: 'Technology',
         organization: 'Northstar Digital',
-        tagline: 'Thoughtful software. Measurable progress.',
+        tagline: 'Future-ready software. Human-centered engineering.',
         description:
-            'A confident, product-led starting point for engineering studios and software consultancies.',
-        accentColor: '#2563eb',
+            'A modern, product-led starting point for software teams building intelligent products, resilient platforms, and lasting customer experiences.',
+        accentColor: '#4f46e5',
         pages: [
             page({
                 slug: 'home',
                 label: 'Home',
-                eyebrow: 'Digital products, built to move you forward',
+                eyebrow: 'Software for the world being built now',
                 title: 'Make your next big idea work in the real world.',
                 description:
-                    'We partner with ambitious teams to design, build, and improve software that solves meaningful business problems.',
-                sections_heading: 'Engineering for what comes next',
+                    'We help ambitious teams turn complex ideas into secure, intelligent digital products—from first prototype to resilient platform—with strategy, thoughtful design, and senior engineering in one team.',
+                sections_heading: 'A software partner for your next horizon',
+                sections_layout: 'carousel',
                 sections_theme: 'ocean',
+                sections_animation: 'fade',
+                sections_hover_effect: 'glow',
+                sections_transition: 'slow',
+                sections_component_library: 'material-ui',
                 sections: [
                     section(
-                        'Product engineering',
-                        'Turn an early idea into a dependable product with discovery, design, and full-stack development working as one team.',
+                        'Digital product engineering',
+                        'Shape a clear product vision, then bring it to life with intuitive interfaces and dependable web and mobile applications.',
                     ),
                     section(
-                        'Cloud platforms',
-                        'Build secure, scalable foundations that keep your services responsive as your customers and ambitions grow.',
+                        'Applied AI and automation',
+                        'Find practical uses for AI, intelligent assistants, and workflow automation—with human oversight, measurable goals, and responsible data practices.',
                     ),
                     section(
-                        'Modernization',
-                        'Improve existing systems in practical steps, preserving the value you have already built while reducing friction.',
+                        'Cloud-native platforms',
+                        'Design resilient cloud architecture, deployment pipelines, and platform foundations that can grow with real demand.',
+                    ),
+                    section(
+                        'Data and connected systems',
+                        'Connect APIs and business systems, make trusted data easier to use, and turn operational signals into useful decisions.',
+                    ),
+                    section(
+                        'Security and software quality',
+                        'Build privacy, accessibility, testing, and observability into the product lifecycle instead of leaving them until launch.',
+                    ),
+                    section(
+                        'Modernization and architecture',
+                        'Evolve legacy platforms in manageable steps, reduce technical friction, and protect the business capabilities that already work.',
                     ),
                 ],
                 additional_section_groups: [
                     sectionGroup(
-                        'A clear path from idea to impact',
+                        'Built for the details that earn trust',
                         [
                             section(
-                                'Discover',
-                                'Align on user needs, business goals, and a focused first release.',
+                                'Security from day one',
+                                'Make threat awareness, access controls, and safe defaults part of product decisions from the start.',
                             ),
                             section(
-                                'Deliver',
-                                'Ship in small, reviewable increments with transparent progress.',
+                                'Accessible by design',
+                                'Create inclusive experiences that work across devices, input methods, and a range of user needs.',
                             ),
                             section(
-                                'Improve',
-                                'Use real feedback and performance data to guide what comes next.',
+                                'Operational clarity',
+                                'Give teams practical visibility into performance, reliability, and what to improve next.',
                             ),
                         ],
-                        'timeline',
-                        'violet',
+                        'cards',
+                        'forest',
+                        {
+                            animation: 'zoom',
+                            hover_effect: 'scale',
+                            transition: 'slow',
+                        },
                     ),
                 ],
                 cta_label: 'Plan a project',
@@ -133,25 +164,62 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
             page({
                 slug: 'services',
                 label: 'Services',
-                eyebrow: 'Expertise that meets your roadmap',
-                title: 'The right skills for your next release.',
+                eyebrow: 'Capabilities across the product lifecycle',
+                title: 'One team for the hard, high-value work.',
                 description:
-                    'Bring product strategy, design, engineering, and delivery together around the outcomes your organization needs.',
-                sections_heading: 'Ways we can work together',
-                sections_layout: 'list',
+                    'Bring product strategy, experience design, software engineering, and modern operations together around the outcomes your organization needs.',
+                sections_heading: 'Engineering services that move the roadmap',
+                sections_layout: 'cards',
                 sections_theme: 'violet',
+                sections_animation: 'rise',
+                sections_hover_effect: 'glow',
+                sections_transition: 'slow',
+                sections_component_library: 'material-ui',
                 sections: [
                     section(
-                        'Web and mobile products',
-                        'Create accessible customer and team experiences across the devices people already use.',
+                        'Product strategy and experience',
+                        'Turn customer insight and business goals into a focused roadmap, clear architecture, and accessible product experience.',
+                    ),
+                    section(
+                        'Custom software engineering',
+                        'Build maintainable web applications, mobile products, internal tools, and the services that power them.',
+                    ),
+                    section(
+                        'AI and intelligent automation',
+                        'Prototype and integrate AI capabilities, automate repeatable work, and keep people accountable for important decisions.',
                     ),
                     section(
                         'Cloud and platform engineering',
-                        'Improve reliability, deployment confidence, and the foundations behind your product.',
+                        'Create cloud foundations, automated delivery workflows, and reliable services that are easier to operate.',
                     ),
                     section(
-                        'Quality and delivery',
-                        'Make releases safer with pragmatic testing, automation, and clear engineering practices.',
+                        'Data, APIs, and integrations',
+                        'Connect the tools you rely on and make information flow securely across products, teams, and customer journeys.',
+                    ),
+                    section(
+                        'Modernization and reliability',
+                        'Reduce technical debt, improve resilience, and evolve core systems without putting essential operations on hold.',
+                    ),
+                ],
+                additional_section_groups: [
+                    sectionGroup(
+                        'Flexible ways to extend your team',
+                        [
+                            section(
+                                'Launch a focused product squad',
+                                'Bring product, design, and engineering together around a defined outcome and a reviewable delivery plan.',
+                            ),
+                            section(
+                                'Strengthen an existing team',
+                                'Add experienced specialists who collaborate with your people, tools, and delivery practices.',
+                            ),
+                            section(
+                                'Get clarity before you commit',
+                                'Use an architecture review or discovery sprint to understand options, risks, and the best next step.',
+                            ),
+                        ],
+                        'list',
+                        'ocean',
                     ),
                 ],
                 cta_label: 'Discuss your roadmap',
@@ -159,20 +227,59 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
             page({
                 slug: 'approach',
                 label: 'Our approach',
-                eyebrow: 'Practical partnership, no black boxes',
-                title: 'A team that works in the open.',
+                eyebrow: 'A practical partnership, without black boxes',
+                title: 'Move with clarity. Build for the long term.',
                 description:
-                    'We keep decisions visible, invite the right people into the process, and shape the work around what we learn together.',
-                sections_heading: 'What you can expect',
-                sections_theme: 'forest',
+                    'We make decisions visible, work closely with the people who know your business, and adapt the plan as evidence—not guesswork—guides the next step.',
+                sections_heading: 'A delivery system designed for momentum',
+                sections_layout: 'timeline',
+                sections_theme: 'ocean',
+                sections_animation: 'rise',
+                sections_hover_effect: 'glow',
+                sections_timeline_line_color: '#4f46e5',
+                sections_timeline_dot_style: 'diamond',
+                sections_timeline_appearance: 'alternating',
                 sections: [
                     section(
-                        'Small, useful milestones',
-                        'Frequent reviews keep the work understandable and make it easier to adapt as priorities change.',
+                        'Align on the outcome',
+                        'Bring stakeholders, user needs, and technical realities together to define the right problem and a useful first milestone.',
+                        '01 / ALIGN',
                     ),
                     section(
-                        'Security by design',
-                        'Treat privacy, access, and operational needs as part of product quality from the start.',
+                        'Prototype the experience',
+                        'Make assumptions tangible with workflows and prototypes, then learn from users before investing in a larger build.',
+                        '02 / EXPLORE',
+                    ),
+                    section(
+                        'Engineer in the open',
+                        'Deliver tested increments with clear demos, documented decisions, and a shared view of progress and risk.',
+                        '03 / DELIVER',
+                    ),
+                    section(
+                        'Improve with evidence',
+                        'Use real usage, operational signals, and team feedback to decide what to strengthen or build next.',
+                        '04 / EVOLVE',
+                    ),
+                ],
+                additional_section_groups: [
+                    sectionGroup(
+                        'Principles that keep quality visible',
+                        [
+                            section(
+                                'Secure and responsible by default',
+                                'Treat privacy, threat awareness, and appropriate human oversight as first-class product requirements.',
+                            ),
+                            section(
+                                'Quality at every handoff',
+                                'Use pragmatic testing, code review, and observability to make software easier to trust and operate.',
+                            ),
+                            section(
+                                'Your team stays in control',
+                                'Share knowledge, decisions, and practical documentation so your organization can own what comes next.',
+                            ),
+                        ],
+                        'cards',
+                        'forest',
                     ),
                 ],
                 cta_label: 'Meet the team',
@@ -180,22 +287,27 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
             page({
                 slug: 'contact',
                 label: 'Contact',
-                eyebrow: 'Start a conversation',
-                title: 'Tell us what you are working toward.',
+                eyebrow: 'Start with the opportunity',
+                title: 'Tell us what you are building toward.',
                 description:
-                    'Share a little about your product, your team, or the challenge you want to solve. We will help you find a practical next step.',
-                sections_heading: 'A useful first conversation',
+                    'Share the opportunity, the constraint, or the idea your team is exploring. We will help you turn the conversation into a clear, practical next step.',
+                sections_heading: 'A first conversation with momentum',
+                sections_theme: 'violet',
                 sections: [
                     section(
-                        'Bring your questions',
-                        'No polished brief required. A goal, a rough idea, or a tricky constraint is a good place to begin.',
+                        'A new product or AI opportunity',
+                        'Explore the users, business outcome, and smallest valuable experiment before committing to a full build.',
                     ),
                     section(
-                        'Leave with direction',
-                        'We will talk through your context and suggest a clear way to explore the opportunity.',
+                        'A platform ready to evolve',
+                        'Talk through reliability, modernization, integrations, or the technical decisions slowing your roadmap.',
+                    ),
+                    section(
+                        'A team that needs a partner',
+                        'Discuss where additional product and engineering experience can help your people move forward with confidence.',
                     ),
                 ],
-                cta_label: 'Send an inquiry',
+                cta_label: 'Book a discovery call',
             }),
         ],
     },
