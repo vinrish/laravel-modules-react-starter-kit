@@ -50,6 +50,7 @@ final class SystemSetting extends Model
         'sidebar_layout' => ['value' => 'attached', 'group' => 'navigation', 'type' => 'string'],
         'sidebar_position' => ['value' => 'left', 'group' => 'navigation', 'type' => 'string'],
         'sidebar_font_size' => ['value' => 'compact', 'group' => 'navigation', 'type' => 'string'],
+        'sidebar_content_divider' => ['value' => true, 'group' => 'navigation', 'type' => 'boolean'],
         'sidebar_section_order' => ['value' => [], 'group' => 'navigation', 'type' => 'json'],
         'sidebar_item_order' => ['value' => [], 'group' => 'navigation', 'type' => 'json'],
         'navbar_theme' => ['value' => 'default', 'group' => 'navigation', 'type' => 'string'],

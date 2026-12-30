@@ -95,6 +95,7 @@ export interface SystemSettings {
     sidebar_layout: 'attached' | 'floating' | 'inset';
     sidebar_position: 'left' | 'right';
     sidebar_font_size: 'compact' | 'comfortable';
+    sidebar_content_divider: boolean;
     sidebar_section_order: string[];
     sidebar_item_order: string[];
     navbar_theme: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';

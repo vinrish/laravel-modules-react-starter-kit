@@ -2,9 +2,16 @@ import { useSidebar } from '@/components/app-shell';
 import AppLogo from '@/components/app-logo';
 import NavUser from '@/components/nav-user';
 import Breadcrumbs from '@/components/breadcrumbs';
-import type { BreadcrumbItem } from '@/types';
+import {
+    getNavbarFrameClass,
+    getNavbarHeightClass,
+    getNavbarPositionClass,
+    getNavigationThemeStyle,
+} from '@/lib/navigation-appearance';
+import type { BreadcrumbItem, SharedData } from '@/types';
 import type { ReactNode } from 'react';
 import { Menu } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
 
 interface AppSidebarHeaderProps {
     breadcrumbs?: BreadcrumbItem[];
@@ -16,14 +23,21 @@ export default function AppSidebarHeader({
     children,
 }: AppSidebarHeaderProps) {
     const { toggleSidebar } = useSidebar();
+    const { settings = {} } = usePage<SharedData>().props;
+    const navbarLayout = settings.navbar_layout ?? 'attached';
+    const navbarPosition = settings.navbar_position ?? 'top';
+    const navbarDensity = settings.navbar_density ?? 'comfortable';
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header
+            style={getNavigationThemeStyle(settings.navbar_theme)}
+            className={`z-30 flex items-center justify-between bg-sidebar/90 text-sidebar-foreground backdrop-blur-md ${getNavbarPositionClass(navbarLayout, navbarPosition)} ${getNavbarFrameClass(navbarLayout, navbarPosition)} ${getNavbarHeightClass(navbarDensity)}`}
+        >
             <div className="flex items-center gap-4">
                 <button
                     type="button"
                     onClick={toggleSidebar}
-                    className="rounded-lg p-2 text-muted-foreground hover:bg-muted focus:outline-none lg:hidden"
+                    className="rounded-lg p-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus:outline-none lg:hidden"
                     aria-label="Toggle sidebar"
                 >
                     <Menu className="h-5 w-5" />

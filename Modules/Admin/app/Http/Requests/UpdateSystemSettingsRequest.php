@@ -47,6 +47,7 @@ final class UpdateSystemSettingsRequest extends FormRequest
             'sidebar_layout' => ['nullable', 'string', Rule::in(['attached', 'floating', 'inset'])],
             'sidebar_position' => ['nullable', 'string', Rule::in(['left', 'right'])],
             'sidebar_font_size' => ['nullable', 'string', Rule::in(['compact', 'comfortable'])],
+            'sidebar_content_divider' => ['nullable', 'boolean'],
             'sidebar_section_order' => ['sometimes', 'array', 'list'],
             'sidebar_section_order.*' => ['string', 'distinct:strict', Rule::in($sidebarSectionIds)],
             'sidebar_item_order' => ['sometimes', 'array', 'list'],

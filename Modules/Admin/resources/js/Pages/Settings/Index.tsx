@@ -31,6 +31,7 @@ import {
     ArrowDown,
     ArrowUp,
     Boxes,
+    PanelTop,
     Copy,
     Check,
     Sparkles,
@@ -48,6 +49,26 @@ interface IndexProps {
     filters: SettingsFilters;
 }
 
+const navbarItemChoices = [
+    { id: 'home', title: 'Home', audience: 'Non-admin users' },
+    {
+        id: 'admin-dashboard',
+        title: 'Admin Dashboard',
+        audience: 'Administrators',
+    },
+    { id: 'roles', title: 'Roles', audience: 'Users with role access' },
+    {
+        id: 'permissions',
+        title: 'Permissions',
+        audience: 'Users with role access',
+    },
+    {
+        id: 'create-role',
+        title: 'Create Role',
+        audience: 'Users who can create roles',
+    },
+] as const;
+
 export default function Index({
     settings,
     sidebarNavigation,
@@ -59,7 +80,7 @@ export default function Index({
     filters,
 }: IndexProps) {
     const [activeTab, setActiveTab] = useState<
-        'ips' | 'theme' | 'language' | 'sidebar'
+        'ips' | 'theme' | 'language' | 'sidebar' | 'navbar'
     >('ips');
     const [search, setSearch] = useState(filters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
@@ -123,6 +144,7 @@ export default function Index({
         sidebar_layout: settings.sidebar_layout || 'attached',
         sidebar_position: settings.sidebar_position || 'left',
         sidebar_font_size: settings.sidebar_font_size || 'compact',
+        sidebar_content_divider: settings.sidebar_content_divider ?? true,
         sidebar_section_order: normalizedOrder(
             settings.sidebar_section_order || [],
             availableSectionIds,
@@ -130,6 +152,16 @@ export default function Index({
         sidebar_item_order: normalizedOrder(
             settings.sidebar_item_order || [],
             availableItemIds,
+        ),
+    });
+    const navbarForm = useForm({
+        navbar_theme: settings.navbar_theme || 'default',
+        navbar_layout: settings.navbar_layout || 'attached',
+        navbar_position: settings.navbar_position || 'top',
+        navbar_density: settings.navbar_density || 'comfortable',
+        navbar_item_order: normalizedOrder(
+            settings.navbar_item_order || [],
+            navbarItemChoices.map((item) => item.id),
         ),
     });
 
@@ -369,6 +401,31 @@ export default function Index({
         });
     };
 
+    const handleMoveNavbarItem = (index: number, direction: -1 | 1) => {
+        const targetIndex = index + direction;
+
+        if (
+            targetIndex < 0 ||
+            targetIndex >= navbarForm.data.navbar_item_order.length
+        ) {
+            return;
+        }
+
+        const itemOrder = [...navbarForm.data.navbar_item_order];
+        [itemOrder[index], itemOrder[targetIndex]] = [
+            itemOrder[targetIndex],
+            itemOrder[index],
+        ];
+        navbarForm.setData('navbar_item_order', itemOrder);
+    };
+
+    const handleSaveNavbarCustomization = (e: React.FormEvent) => {
+        e.preventDefault();
+        navbarForm.post(updateSystemSettings.url(), {
+            preserveScroll: true,
+        });
+    };
+
     const themeColors: {
         id: ThemeColor;
         name: string;
@@ -490,6 +547,19 @@ export default function Index({
                         >
                             <Boxes className="h-4 w-4" />
                             <span>Module Sidebar</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('navbar')}
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
+                                activeTab === 'navbar'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
+                            }`}
+                        >
+                            <PanelTop className="h-4 w-4" />
+                            <span>Navigation Bar</span>
                         </button>
                     </nav>
                 </div>
@@ -1347,6 +1417,12 @@ export default function Index({
                                             <option value="ocean">
                                                 Deep ocean blue
                                             </option>
+                                            <option value="island">
+                                                Island-inspired — soft blue
+                                            </option>
+                                            <option value="aura">
+                                                Aura-inspired — violet
+                                            </option>
                                         </select>
                                     </label>
 
@@ -1422,6 +1498,37 @@ export default function Index({
                                                 Comfortable — larger labels
                                             </option>
                                         </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Sidebar/content boundary
+                                        <select
+                                            value={
+                                                sidebarForm.data
+                                                    .sidebar_content_divider
+                                                    ? 'visible'
+                                                    : 'hidden'
+                                            }
+                                            onChange={(event) =>
+                                                sidebarForm.setData(
+                                                    'sidebar_content_divider',
+                                                    event.target.value ===
+                                                        'visible',
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="visible">
+                                                Show divider
+                                            </option>
+                                            <option value="hidden">
+                                                Hide divider
+                                            </option>
+                                        </select>
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                            Add a subtle line between the
+                                            sidebar and page content.
+                                        </span>
                                     </label>
                                 </div>
                             </div>
@@ -1622,6 +1729,261 @@ export default function Index({
                                     {sidebarForm.processing
                                         ? 'Saving...'
                                         : 'Save Sidebar Customization'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {activeTab === 'navbar' && (
+                    <div className="max-w-4xl space-y-6">
+                        <form
+                            onSubmit={handleSaveNavbarCustomization}
+                            className="space-y-6"
+                        >
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                                        <PanelTop className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Navigation bar appearance
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Choose an IDE-inspired palette,
+                                            placement, shape, and menu density.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar theme
+                                        <select
+                                            value={navbarForm.data.navbar_theme}
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_theme',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_theme,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="default">
+                                                Match application theme
+                                            </option>
+                                            <option value="island">
+                                                Island-inspired — soft blue
+                                            </option>
+                                            <option value="aura">
+                                                Aura-inspired — violet
+                                            </option>
+                                            <option value="midnight">
+                                                Midnight charcoal
+                                            </option>
+                                            <option value="slate">
+                                                Soft slate
+                                            </option>
+                                            <option value="ocean">
+                                                Deep ocean blue
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar layout
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_layout
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_layout',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_layout,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="attached">
+                                                Attached to page
+                                            </option>
+                                            <option value="floating">
+                                                Floating panel
+                                            </option>
+                                            <option value="inset">
+                                                Inset panel
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Navigation bar position
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_position
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_position',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_position,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="top">Top</option>
+                                            <option value="bottom">
+                                                Bottom
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                        Menu density
+                                        <select
+                                            value={
+                                                navbarForm.data.navbar_density
+                                            }
+                                            onChange={(event) =>
+                                                navbarForm.setData(
+                                                    'navbar_density',
+                                                    event.target
+                                                        .value as typeof navbarForm.data.navbar_density,
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:ring-1 focus:ring-ring focus:outline-hidden"
+                                        >
+                                            <option value="compact">
+                                                Compact — smaller labels and
+                                                tighter spacing
+                                            </option>
+                                            <option value="comfortable">
+                                                Comfortable — larger labels
+                                            </option>
+                                        </select>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                                        <Boxes className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Navigation link order
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Reorder the available links. Users
+                                            only see entries allowed by their
+                                            role and permissions.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <ol className="mt-6 space-y-2">
+                                    {navbarForm.data.navbar_item_order.map(
+                                        (itemId, index) => {
+                                            const item = navbarItemChoices.find(
+                                                (choice) =>
+                                                    choice.id === itemId,
+                                            );
+
+                                            if (!item) {
+                                                return null;
+                                            }
+
+                                            return (
+                                                <li
+                                                    key={item.id}
+                                                    className="flex items-center justify-between gap-4 rounded-lg border border-border bg-background px-3 py-2"
+                                                >
+                                                    <div className="flex min-w-0 items-center gap-3">
+                                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                                                            {index + 1}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-sm font-medium text-foreground">
+                                                                {item.title}
+                                                            </p>
+                                                            <p className="text-xs text-muted-foreground">
+                                                                {item.audience}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <span className="flex shrink-0 items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleMoveNavbarItem(
+                                                                    index,
+                                                                    -1,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                index === 0 ||
+                                                                navbarForm.processing
+                                                            }
+                                                            aria-label={`Move ${item.title} up`}
+                                                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <ArrowUp className="h-3.5 w-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleMoveNavbarItem(
+                                                                    index,
+                                                                    1,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                index ===
+                                                                    navbarForm
+                                                                        .data
+                                                                        .navbar_item_order
+                                                                        .length -
+                                                                        1 ||
+                                                                navbarForm.processing
+                                                            }
+                                                            aria-label={`Move ${item.title} down`}
+                                                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <ArrowDown className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </span>
+                                                </li>
+                                            );
+                                        },
+                                    )}
+                                </ol>
+
+                                {Object.entries(navbarForm.errors).map(
+                                    ([field, message]) => (
+                                        <p
+                                            key={field}
+                                            className="mt-3 text-sm text-destructive"
+                                        >
+                                            {message}
+                                        </p>
+                                    ),
+                                )}
+                            </div>
+
+                            <div className="flex justify-end">
+                                <button
+                                    type="submit"
+                                    disabled={navbarForm.processing}
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
+                                >
+                                    <PanelTop className="h-4 w-4" />
+                                    {navbarForm.processing
+                                        ? 'Saving...'
+                                        : 'Save Navigation Bar Settings'}
                                 </button>
                             </div>
                         </form>

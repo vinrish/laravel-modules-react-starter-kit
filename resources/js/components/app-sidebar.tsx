@@ -3,7 +3,10 @@ import type { ComponentType } from 'react';
 import { useSidebar } from '@/components/app-shell';
 import NavMain from '@/components/nav-main';
 import { Sidebar, SidebarContent } from '@/components/ui/sidebar';
-import { getNavigationThemeStyle } from '@/lib/navigation-appearance';
+import {
+    getNavigationThemeStyle,
+    getSidebarPositionStyle,
+} from '@/lib/navigation-appearance';
 import type { NavGroup, NavItem, SharedData } from '@/types';
 import {
     LayoutDashboard,
@@ -41,6 +44,7 @@ export default function AppSidebar() {
     const sidebarPosition = settings.sidebar_position ?? 'left';
     const sidebarFontSize = settings.sidebar_font_size ?? 'compact';
     const navbarAtBottom = settings.navbar_position === 'bottom';
+    const navbarLayout = settings.navbar_layout ?? 'attached';
     const navbarDensity = settings.navbar_density ?? 'comfortable';
     const moduleIcons: Record<string, ComponentType<{ className?: string }>> = {
         BookOpen,
@@ -120,18 +124,24 @@ export default function AppSidebar() {
         : `left-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`;
     const sidebarLayoutClass =
         sidebarLayout === 'floating'
-            ? `lg:my-3 ${isRight ? 'lg:mr-3' : 'lg:ml-3'} lg:h-[calc(100vh-5.5rem)] lg:rounded-2xl lg:border lg:shadow-xl`
+            ? `lg:my-3 ${isRight ? 'lg:mr-3' : 'lg:ml-3'} lg:rounded-2xl lg:border lg:border-sidebar-border lg:shadow-xl`
             : sidebarLayout === 'inset'
-              ? `lg:my-2 ${isRight ? 'lg:mr-2' : 'lg:ml-2'} lg:h-[calc(100vh-5rem)] lg:rounded-xl lg:border lg:shadow-sm`
-              : isRight
-                ? 'border-r-0 border-l'
-                : '';
-
-    const headerOffsetClass = navbarAtBottom
-        ? 'pt-0 lg:top-0 lg:h-screen'
-        : navbarDensity === 'compact'
-          ? 'pt-12 lg:top-12 lg:h-[calc(100vh-3rem)]'
-          : 'pt-16 lg:top-16 lg:h-[calc(100vh-4rem)]';
+              ? `lg:my-2 ${isRight ? 'lg:mr-2' : 'lg:ml-2'} lg:rounded-xl lg:border lg:border-sidebar-border lg:shadow-sm`
+              : 'border-0';
+    const sidebarPositionStyle = getSidebarPositionStyle(
+        sidebarLayout,
+        navbarLayout,
+        navbarAtBottom ? 'bottom' : 'top',
+        navbarDensity,
+    );
+    const sidebarStyle = Object.assign(
+        {},
+        getNavigationThemeStyle(sidebarTheme) ?? {},
+        sidebarPositionStyle,
+    );
+    const mobileTopPaddingClass = navbarAtBottom
+        ? 'pt-0'
+        : 'pt-[var(--sidebar-mobile-top)]';
 
     return (
         <>
@@ -145,10 +155,8 @@ export default function AppSidebar() {
 
             {/* Sidebar Navigation */}
             <Sidebar
-                style={
-                    getNavigationThemeStyle(sidebarTheme)
-                }
-                className={`fixed inset-y-0 z-50 flex flex-col transition-transform duration-200 ease-in-out lg:sticky lg:translate-x-0 ${headerOffsetClass} ${sidebarPositionClass} ${sidebarLayoutClass}`}
+                style={sidebarStyle}
+                className={`fixed top-0 bottom-[var(--sidebar-mobile-bottom)] z-50 flex h-auto shrink-0 flex-col transition-transform duration-200 ease-in-out ${mobileTopPaddingClass} lg:sticky lg:inset-y-auto lg:top-[var(--sidebar-sticky-top)] lg:h-[var(--sidebar-sticky-height)] lg:translate-x-0 lg:pt-0 ${sidebarPositionClass} ${sidebarLayoutClass}`}
             >
                 {/* Mobile Header */}
                 <div className="flex items-center justify-between border-b border-sidebar-border p-4 lg:hidden">

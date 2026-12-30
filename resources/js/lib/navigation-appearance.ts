@@ -8,7 +8,14 @@ export type NavigationTheme =
     | 'island'
     | 'aura';
 
-const navigationThemes: Record<Exclude<NavigationTheme, 'default'>, CSSProperties> = {
+export type NavigationLayout = 'attached' | 'floating' | 'inset';
+export type NavigationPosition = 'top' | 'bottom';
+export type NavigationDensity = 'compact' | 'comfortable';
+
+const navigationThemes: Record<
+    Exclude<NavigationTheme, 'default'>,
+    CSSProperties
+> = {
     midnight: {
         '--sidebar': '#111827',
         '--sidebar-foreground': '#f8fafc',
@@ -69,4 +76,128 @@ export function getNavigationThemeStyle(
     }
 
     return navigationThemes[theme as Exclude<NavigationTheme, 'default'>];
+}
+
+export function getNavbarPositionClass(
+    layout: NavigationLayout,
+    position: NavigationPosition,
+): string {
+    if (position === 'bottom') {
+        if (layout === 'floating') {
+            return 'fixed inset-x-3 bottom-3';
+        }
+
+        if (layout === 'inset') {
+            return 'fixed inset-x-2 bottom-2';
+        }
+
+        return 'fixed inset-x-0 bottom-0';
+    }
+
+    if (layout === 'floating') {
+        return 'sticky top-3 mx-3 mt-3';
+    }
+
+    if (layout === 'inset') {
+        return 'sticky top-2 mx-2 mt-2';
+    }
+
+    return 'sticky top-0';
+}
+
+export function getNavbarFrameClass(
+    layout: NavigationLayout,
+    position: NavigationPosition,
+): string {
+    if (layout === 'floating') {
+        return 'rounded-2xl border border-sidebar-border shadow-xl';
+    }
+
+    if (layout === 'inset') {
+        return 'rounded-xl border border-sidebar-border shadow-sm';
+    }
+
+    return position === 'bottom'
+        ? 'border-t border-sidebar-border'
+        : 'border-b border-sidebar-border';
+}
+
+export function getNavbarHeightClass(density: NavigationDensity): string {
+    return density === 'compact'
+        ? 'h-12 px-3 sm:px-5'
+        : 'h-16 px-4 sm:px-6 lg:px-8';
+}
+
+export function getNavbarReservedPaddingClass(
+    layout: NavigationLayout,
+    position: NavigationPosition,
+    density: NavigationDensity,
+): string {
+    if (position !== 'bottom') {
+        return '';
+    }
+
+    if (density === 'compact') {
+        if (layout === 'floating') {
+            return 'pb-[3.75rem]';
+        }
+
+        if (layout === 'inset') {
+            return 'pb-[3.5rem]';
+        }
+
+        return 'pb-12';
+    }
+
+    if (layout === 'floating') {
+        return 'pb-[4.75rem]';
+    }
+
+    if (layout === 'inset') {
+        return 'pb-[4.5rem]';
+    }
+
+    return 'pb-16';
+}
+
+export function getSidebarPositionStyle(
+    sidebarLayout: NavigationLayout,
+    navbarLayout: NavigationLayout,
+    navbarPosition: NavigationPosition,
+    navbarDensity: NavigationDensity,
+): CSSProperties {
+    const navbarHeight = navbarDensity === 'compact' ? '3rem' : '4rem';
+    const navbarInset =
+        navbarLayout === 'floating'
+            ? '0.75rem'
+            : navbarLayout === 'inset'
+              ? '0.5rem'
+              : '0rem';
+    const sidebarInset =
+        sidebarLayout === 'floating'
+            ? '0.75rem'
+            : sidebarLayout === 'inset'
+              ? '0.5rem'
+              : '0rem';
+    const sidebarTop =
+        navbarPosition === 'bottom'
+            ? sidebarInset
+            : `calc(${navbarHeight} + ${navbarInset} + ${sidebarInset})`;
+    const sidebarBottom =
+        navbarPosition === 'bottom'
+            ? `calc(${navbarHeight} + ${navbarInset} + ${sidebarInset})`
+            : sidebarInset;
+
+    return {
+        '--sidebar-sticky-top': sidebarTop,
+        '--sidebar-sticky-height': `calc(100dvh - ${sidebarTop} - ${sidebarBottom})`,
+        '--sidebar-mobile-top':
+            navbarPosition === 'bottom'
+                ? '0px'
+                : `calc(${navbarHeight} + ${navbarInset})`,
+        '--sidebar-mobile-bottom':
+            navbarPosition === 'bottom'
+                ? `calc(${navbarHeight} + ${navbarInset})`
+                : '0px',
+    } as CSSProperties;
 }

@@ -5,7 +5,9 @@ import AppContent from '@/components/app-content';
 import AppFooter from '@/components/app-footer';
 import FlashMessage from '@/components/flash-message';
 import Heading from '@/components/heading';
-import type { AppLayoutProps } from '@/types';
+import { usePage } from '@inertiajs/react';
+import type { AppLayoutProps, SharedData } from '@/types';
+import { getNavbarReservedPaddingClass } from '@/lib/navigation-appearance';
 
 export default function AppHeaderLayout({
     title,
@@ -14,10 +16,18 @@ export default function AppHeaderLayout({
     breadcrumbs = [],
     children,
 }: PropsWithChildren<AppLayoutProps>) {
+    const { settings = {} } = usePage<SharedData>().props;
+    const navbarAtBottom = settings.navbar_position === 'bottom';
+    const navbarBottomPadding = getNavbarReservedPaddingClass(
+        settings.navbar_layout ?? 'attached',
+        settings.navbar_position ?? 'top',
+        settings.navbar_density ?? 'comfortable',
+    );
+
     return (
         <AppShell variant="header">
-            <AppHeader />
-            <div className="flex min-h-[calc(100vh-4rem)] flex-1 flex-col">
+            {!navbarAtBottom && <AppHeader />}
+            <div className={`flex flex-1 flex-col ${navbarBottomPadding}`}>
                 <AppContent variant="header">
                     <FlashMessage />
                     <Heading
@@ -30,6 +40,7 @@ export default function AppHeaderLayout({
                 </AppContent>
                 <AppFooter />
             </div>
+            {navbarAtBottom && <AppHeader />}
         </AppShell>
     );
 }

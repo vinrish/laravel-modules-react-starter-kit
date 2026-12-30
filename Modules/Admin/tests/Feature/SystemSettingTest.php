@@ -182,6 +182,7 @@ test('admin can customize sidebar appearance and navigation placement', function
             'sidebar_layout' => 'floating',
             'sidebar_position' => 'right',
             'sidebar_font_size' => 'compact',
+            'sidebar_content_divider' => false,
             'sidebar_section_order' => $sectionOrder,
             'sidebar_item_order' => $itemOrder,
         ])
@@ -191,6 +192,7 @@ test('admin can customize sidebar appearance and navigation placement', function
         ->and(SystemSetting::get('sidebar_layout'))->toBe('floating')
         ->and(SystemSetting::get('sidebar_position'))->toBe('right')
         ->and(SystemSetting::get('sidebar_font_size'))->toBe('compact')
+        ->and(SystemSetting::get('sidebar_content_divider'))->toBeFalse()
         ->and(SystemSetting::get('sidebar_section_order'))->toBe($sectionOrder)
         ->and(SystemSetting::get('sidebar_item_order'))->toBe($itemOrder);
 
@@ -202,6 +204,7 @@ test('admin can customize sidebar appearance and navigation placement', function
             ->where('settings.sidebar_layout', 'floating')
             ->where('settings.sidebar_position', 'right')
             ->where('settings.sidebar_font_size', 'compact')
+            ->where('settings.sidebar_content_divider', false)
             ->where('sidebarNavigation.0.id', 'role:roles')
             ->where('sidebarNavigation.1.id', 'dashboard')
             ->where('sidebarNavigation.0.items.0.id', 'role-roles')
@@ -273,6 +276,7 @@ test('sidebar customization rejects unsupported appearance and navigation values
             'sidebar_layout' => 'stacked',
             'sidebar_position' => 'top',
             'sidebar_font_size' => 'huge',
+            'sidebar_content_divider' => 'yes',
             'sidebar_section_order' => ['unknown-section'],
             'sidebar_item_order' => ['unknown-item', 'role-roles', 'role-roles'],
         ])
@@ -281,6 +285,7 @@ test('sidebar customization rejects unsupported appearance and navigation values
             'sidebar_layout',
             'sidebar_position',
             'sidebar_font_size',
+            'sidebar_content_divider',
             'sidebar_section_order.0',
             'sidebar_item_order.0',
             'sidebar_item_order.2',

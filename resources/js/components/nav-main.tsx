@@ -104,7 +104,7 @@ export default function NavMain({
                             key={item.id ?? item.href}
                             href={item.href}
                             onClick={onItemClick}
-                            className={`inline-flex shrink-0 items-center whitespace-nowrap font-medium transition-colors outline-none ${densityClasses} ${
+                            className={`inline-flex shrink-0 items-center font-medium whitespace-nowrap transition-colors outline-none ${densityClasses} ${
                                 active
                                     ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-xs'
                                     : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'

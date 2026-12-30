@@ -72,11 +72,24 @@ export interface SystemSettingsShared {
     theme?: 'light' | 'dark' | 'system';
     theme_color?: string;
     language?: string;
-    sidebar_theme?: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';
+    sidebar_theme?:
+        | 'default'
+        | 'midnight'
+        | 'slate'
+        | 'ocean'
+        | 'island'
+        | 'aura';
     sidebar_layout?: 'attached' | 'floating' | 'inset';
     sidebar_position?: 'left' | 'right';
     sidebar_font_size?: 'compact' | 'comfortable';
-    navbar_theme?: 'default' | 'midnight' | 'slate' | 'ocean' | 'island' | 'aura';
+    sidebar_content_divider?: boolean;
+    navbar_theme?:
+        | 'default'
+        | 'midnight'
+        | 'slate'
+        | 'ocean'
+        | 'island'
+        | 'aura';
     navbar_layout?: 'attached' | 'floating' | 'inset';
     navbar_position?: 'top' | 'bottom';
     navbar_density?: 'compact' | 'comfortable';
