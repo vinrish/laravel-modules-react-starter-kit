@@ -44,7 +44,7 @@ export default function VerifyEmail({ status }: VerifyEmailProps) {
                         href="/logout"
                         method="post"
                         as="button"
-                        className="text-sm font-medium text-gray-600 underline hover:text-gray-900 focus:outline-none dark:text-gray-400 dark:hover:text-gray-100"
+                        className="text-sm font-medium text-muted-foreground underline hover:text-foreground focus:outline-none"
                     >
                         Log Out
                     </Link>

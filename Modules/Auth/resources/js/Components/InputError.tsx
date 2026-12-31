@@ -8,7 +8,7 @@ export default function InputError({
     return message ? (
         <p
             {...props}
-            className={`mt-1.5 text-sm text-red-600 dark:text-red-400 ${className}`}
+            className={`mt-1.5 text-sm text-destructive ${className}`}
         >
             {message}
         </p>

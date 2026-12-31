@@ -61,11 +61,11 @@ export default function ForgotPassword({ status }: ForgotPasswordProps) {
                     </PrimaryButton>
                 </div>
 
-                <div className="pt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+                <div className="pt-2 text-center text-sm text-muted-foreground">
                     Remember your password?{' '}
                     <Link
                         href="/login"
-                        className="font-medium text-red-600 hover:text-red-500 focus:underline focus:outline-none dark:text-red-400 dark:hover:text-red-300"
+                        className="font-medium text-primary hover:text-primary/80 focus:underline focus:outline-none"
                     >
                         Back to login
                     </Link>
