@@ -1,0 +1,48 @@
+{
+    "name": "nwidart/user-management",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\UserManagement\\": "app/",
+            "Modules\\Auth\\Actions\\": "app/Actions/Auth/",
+            "Modules\\Auth\\DataTransferObjects\\": "app/DataTransferObjects/Auth/",
+            "Modules\\Auth\\Http\\Controllers\\": "app/Http/Controllers/Auth/",
+            "Modules\\Auth\\Http\\Requests\\": "app/Http/Requests/Auth/",
+            "Modules\\Auth\\Models\\": "app/Models/Auth/",
+            "Modules\\Auth\\Providers\\": "app/Providers/Auth/",
+            "Modules\\Auth\\Services\\": "app/Services/Auth/",
+            "Modules\\Role\\Actions\\": "app/Actions/Role/",
+            "Modules\\Role\\DataTransferObjects\\": "app/DataTransferObjects/Role/",
+            "Modules\\Role\\Enums\\": "app/Enums/Role/",
+            "Modules\\Role\\Http\\Controllers\\": "app/Http/Controllers/Role/",
+            "Modules\\Role\\Http\\Requests\\": "app/Http/Requests/Role/",
+            "Modules\\Role\\Policies\\": "app/Policies/Role/",
+            "Modules\\Role\\Services\\": "app/Services/Role/",
+            "Modules\\Auth\\Database\\Factories\\": "database/factories/",
+            "Modules\\Auth\\Database\\Seeders\\": "database/seeders/",
+            "Modules\\Role\\Database\\Factories\\": "database/factories/",
+            "Modules\\Role\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Auth\\Tests\\": "tests/",
+            "Modules\\Roles\\Tests\\": "tests/",
+            "Modules\\UserManagement\\Tests\\": "tests/"
+        }
+    }
+}

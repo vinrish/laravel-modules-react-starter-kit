@@ -58,7 +58,7 @@ return RectorConfig::configure()
         AddOverrideAttributeToOverriddenPropertiesRector::class,
         EloquentQueryToModelStaticMethodRector::class,
         PrivatizeFinalClassPropertyRector::class => [
-            __DIR__.'/Modules/Auth/app/Models/User.php',
+            __DIR__.'/Modules/UserManagement/app/Models/Auth/User.php',
         ],
     ])
     ->withPreparedSets(

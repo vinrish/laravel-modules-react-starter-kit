@@ -12,11 +12,9 @@ use Modules\Admin\Models\WhitelistedIp;
 use Modules\Admin\Policies\DashboardPolicy;
 use Modules\Admin\Policies\ModuleInstallerPolicy;
 use Modules\Admin\Policies\SystemSettingPolicy;
-use Modules\Admin\Policies\UserPolicy;
 use Modules\Admin\Policies\WebsitePolicy;
 use Modules\Admin\Policies\WhitelistedIpPolicy;
 use Modules\Admin\Services\ModuleManager;
-use Modules\Auth\Models\User;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 final class AdminServiceProvider extends ModuleServiceProvider
@@ -52,7 +50,6 @@ final class AdminServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        Gate::policy(User::class, UserPolicy::class);
         Gate::policy(DashboardController::class, DashboardPolicy::class);
         Gate::policy(ModuleManager::class, ModuleInstallerPolicy::class);
         Gate::policy(SystemSetting::class, SystemSettingPolicy::class);

@@ -39,6 +39,10 @@ void createInertiaApp({
             `../../Modules/${moduleName}/resources/js/Pages/${name}.jsx`,
             `../../Modules/${parts[0]}/resources/js/Pages/${name}.tsx`,
             `../../Modules/${parts[0]}/resources/js/Pages/${name}.jsx`,
+            `/Modules/UserManagement/resources/js/Pages/${pagePath}.tsx`,
+            `/Modules/UserManagement/resources/js/Pages/${pagePath}.jsx`,
+            `../../Modules/UserManagement/resources/js/Pages/${pagePath}.tsx`,
+            `../../Modules/UserManagement/resources/js/Pages/${pagePath}.jsx`,
         ];
 
         for (const path of candidateModulePaths) {

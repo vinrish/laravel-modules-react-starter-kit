@@ -45,8 +45,21 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\Admin\\": "Modules/Admin/app/",
-            "Modules\\Auth\\": "Modules/Auth/app/",
-            "Modules\\Role\\": "Modules/Role/app/",
+            "Modules\\UserManagement\\": "Modules/UserManagement/app/",
+            "Modules\\Auth\\Actions\\": "Modules/UserManagement/app/Actions/Auth/",
+            "Modules\\Auth\\DataTransferObjects\\": "Modules/UserManagement/app/DataTransferObjects/Auth/",
+            "Modules\\Auth\\Http\\Controllers\\": "Modules/UserManagement/app/Http/Controllers/Auth/",
+            "Modules\\Auth\\Http\\Requests\\": "Modules/UserManagement/app/Http/Requests/Auth/",
+            "Modules\\Auth\\Models\\": "Modules/UserManagement/app/Models/Auth/",
+            "Modules\\Auth\\Providers\\": "Modules/UserManagement/app/Providers/Auth/",
+            "Modules\\Auth\\Services\\": "Modules/UserManagement/app/Services/Auth/",
+            "Modules\\Role\\Actions\\": "Modules/UserManagement/app/Actions/Role/",
+            "Modules\\Role\\DataTransferObjects\\": "Modules/UserManagement/app/DataTransferObjects/Role/",
+            "Modules\\Role\\Enums\\": "Modules/UserManagement/app/Enums/Role/",
+            "Modules\\Role\\Http\\Controllers\\": "Modules/UserManagement/app/Http/Controllers/Role/",
+            "Modules\\Role\\Http\\Requests\\": "Modules/UserManagement/app/Http/Requests/Role/",
+            "Modules\\Role\\Policies\\": "Modules/UserManagement/app/Policies/Role/",
+            "Modules\\Role\\Services\\": "Modules/UserManagement/app/Services/Role/",
             "Modules\\AuditTrails\\": "Modules/AuditTrails/app/",
             "Modules\\LandingPage\\": "Modules/LandingPage/app/"
         }
@@ -54,7 +67,9 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
-            "Modules\\Auth\\Tests\\": "Modules/Auth/tests/"
+            "Modules\\Auth\\Tests\\": "Modules/UserManagement/tests/",
+            "Modules\\Roles\\Tests\\": "Modules/UserManagement/tests/",
+            "Modules\\UserManagement\\Tests\\": "Modules/UserManagement/tests/"
         }
     },
     "scripts": {

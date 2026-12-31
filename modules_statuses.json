@@ -1,6 +1,5 @@
 {
-    "Auth": true,
-    "Role": true,
+    "UserManagement": true,
     "Admin": true,
     "AuditTrails": true,
     "LandingPage": true

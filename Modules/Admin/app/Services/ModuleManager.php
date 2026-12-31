@@ -25,7 +25,7 @@ final readonly class ModuleManager
 
     private const int MAX_MANIFEST_BYTES = 1048576;
 
-    private const array PROTECTED_MODULES = ['Admin', 'Auth', 'Role'];
+    private const array PROTECTED_MODULES = ['Admin', 'UserManagement'];
 
     private const array ADMIN_NAVIGATION_ICONS = [
         'BookOpen',
@@ -135,27 +135,6 @@ final readonly class ModuleManager
         foreach ($this->orderedSidebarModules() as $module) {
             if ($module['name'] === 'Admin') {
                 $navigation[] = [
-                    'id' => 'admin:accounts',
-                    'module' => 'Admin',
-                    'heading' => 'Accounts',
-                    'enabled' => $module['enabled'],
-                    'items' => [
-                        [
-                            'id' => 'admin-users',
-                            'title' => 'Users',
-                            'href' => '/admin/users',
-                            'icon' => 'Users',
-                            'permission' => 'users.view-all',
-                        ],
-                        [
-                            'id' => 'admin-profile',
-                            'title' => 'My Profile',
-                            'href' => '/profile',
-                            'icon' => 'User',
-                        ],
-                    ],
-                ];
-                $navigation[] = [
                     'id' => 'admin:settings',
                     'module' => 'Admin',
                     'heading' => 'Settings',
@@ -183,13 +162,20 @@ final readonly class ModuleManager
                 continue;
             }
 
-            if ($module['name'] === 'Role') {
+            if ($module['name'] === 'UserManagement') {
                 $navigation[] = [
                     'id' => 'role:roles',
-                    'module' => 'Role',
-                    'heading' => 'Roles',
+                    'module' => 'UserManagement',
+                    'heading' => 'User Management',
                     'enabled' => $module['enabled'],
                     'items' => [
+                        [
+                            'id' => 'user-management-users',
+                            'title' => 'Users',
+                            'href' => '/admin/users',
+                            'icon' => 'Users',
+                            'permission' => 'users.view-all',
+                        ],
                         [
                             'id' => 'role-roles',
                             'title' => 'Roles',
@@ -441,7 +427,7 @@ final readonly class ModuleManager
         foreach ($this->installedModules() as $module) {
             $heading = match ($module['name']) {
                 'Admin' => 'Administration',
-                'Role' => 'Roles & Permissions',
+                'UserManagement' => 'User Management',
                 default => $module['navigation']['heading'] ?? null,
             };
 

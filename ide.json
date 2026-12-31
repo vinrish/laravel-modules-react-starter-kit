@@ -7,11 +7,11 @@
                     "path": "/resources/js/Pages"
                 },
                 {
-                    "path": "/Modules/Auth/resources/js/Pages",
+                    "path": "/Modules/UserManagement/resources/js/Pages",
                     "prefix": "Auth/"
                 },
                 {
-                    "path": "/Modules/Role/resources/js/Pages",
+                    "path": "/Modules/UserManagement/resources/js/Pages",
                     "prefix": "Role/"
                 },
                 {

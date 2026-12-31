@@ -20,8 +20,7 @@ beforeEach(function (): void {
     File::makeDirectory($this->moduleRoot, 0755, true, true);
     File::put($this->statusesPath, json_encode([
         'Admin' => true,
-        'Auth' => true,
-        'Role' => true,
+        'UserManagement' => true,
     ], JSON_THROW_ON_ERROR));
 
     config([
@@ -333,8 +332,7 @@ test('admins can uninstall a module and remove its status and sidebar link', fun
     expect(File::isDirectory($this->moduleRoot.DIRECTORY_SEPARATOR.'Catalog'))->toBeFalse()
         ->and(array_key_exists('Catalog', $statuses))->toBeFalse()
         ->and($statuses['Admin'])->toBeTrue()
-        ->and($statuses['Auth'])->toBeTrue()
-        ->and($statuses['Role'])->toBeTrue();
+        ->and($statuses['UserManagement'])->toBeTrue();
 
     $this->actingAs($admin)
         ->get(route('admin.modules.index'))
@@ -353,8 +351,7 @@ test('modules remain disabled if their files cannot be removed', function (): vo
     ], JSON_THROW_ON_ERROR));
     File::put($this->statusesPath, json_encode([
         'Admin' => true,
-        'Auth' => true,
-        'Role' => true,
+        'UserManagement' => true,
         'Catalog' => true,
     ], JSON_THROW_ON_ERROR));
     $files = new class extends Filesystem
@@ -388,19 +385,21 @@ test('non-admin users cannot uninstall modules', function (): void {
 });
 
 test('core modules cannot be uninstalled', function (): void {
-    $modulePath = $this->moduleRoot.DIRECTORY_SEPARATOR.'Admin';
-    File::makeDirectory($modulePath, 0755, true, true);
-    File::put($modulePath.DIRECTORY_SEPARATOR.'module.json', json_encode([
-        'name' => 'Admin',
-        'providers' => [],
-    ], JSON_THROW_ON_ERROR));
+    foreach (['Admin', 'UserManagement'] as $moduleName) {
+        $modulePath = $this->moduleRoot.DIRECTORY_SEPARATOR.$moduleName;
+        File::makeDirectory($modulePath, 0755, true, true);
+        File::put($modulePath.DIRECTORY_SEPARATOR.'module.json', json_encode([
+            'name' => $moduleName,
+            'providers' => [],
+        ], JSON_THROW_ON_ERROR));
 
-    $this->actingAs(createModuleInstallerAdmin())
-        ->delete(route('admin.modules.destroy', ['module' => 'Admin']))
-        ->assertForbidden();
+        $this->actingAs(createModuleInstallerAdmin())
+            ->delete(route('admin.modules.destroy', ['module' => $moduleName]))
+            ->assertForbidden();
 
-    expect(File::isDirectory($modulePath))->toBeTrue()
-        ->and(json_decode(File::get($this->statusesPath), true, 512, JSON_THROW_ON_ERROR)['Admin'])->toBeTrue();
+        expect(File::isDirectory($modulePath))->toBeTrue()
+            ->and(json_decode(File::get($this->statusesPath), true, 512, JSON_THROW_ON_ERROR)[$moduleName])->toBeTrue();
+    }
 });
 
 test('unknown module uninstall routes return not found', function (): void {

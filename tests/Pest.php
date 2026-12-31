@@ -25,8 +25,7 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in(
-        __DIR__.'/../Modules/Auth/tests',
-        __DIR__.'/../Modules/Role/tests',
+        __DIR__.'/../Modules/UserManagement/tests',
         __DIR__.'/../Modules/Admin/tests',
         __DIR__.'/../Modules/AuditTrails/tests',
         __DIR__.'/../Modules/LandingPage/tests',

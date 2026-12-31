@@ -9,7 +9,7 @@ use Inertia\Response;
 use Modules\Admin\Http\Requests\IndexDashboardRequest;
 use Modules\Auth\Models\User;
 use Modules\Role\Enums\PermissionName;
-use Modules\Role\Enums\RoleName;
+use Modules\UserManagement\Services\UserService;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -18,46 +18,29 @@ final readonly class DashboardController
     /**
      * Display the admin dashboard.
      */
-    public function index(IndexDashboardRequest $request): Response
+    public function index(IndexDashboardRequest $request, UserService $userService): Response
     {
         $canViewUsers = $request->user()?->can('viewAny', User::class) ?? false;
         $canViewRoles = $request->user()?->can(PermissionName::ViewAllRoles->value) ?? false;
         $canCreateRoles = $request->user()?->can(PermissionName::CreateRole->value) ?? false;
 
-        $totalUsers = $canViewUsers ? User::query()->count() : 0;
-        $teachersCount = $canViewUsers ? User::query()->role(RoleName::Teacher->value)->count() : 0;
-        $studentsCount = $canViewUsers ? User::query()->role(RoleName::Student->value)->count() : 0;
-        $parentsCount = $canViewUsers ? User::query()->role(RoleName::Parent->value)->count() : 0;
-        $adminsCount = $canViewUsers ? User::query()->role(RoleName::Admin->value)->count() : 0;
+        $userStats = $canViewUsers ? $userService->getUserStats() : [];
+        $recentUsers = $canViewUsers ? $userService->getRecentUsers() : [];
         $totalRoles = $canViewRoles ? Role::query()->count() : 0;
         $totalPermissions = $canViewRoles ? Permission::query()->count() : 0;
-
-        $recentUsers = $canViewUsers
-            ? User::with('roles')
-                ->latest('id')
-                ->take(5)
-                ->get()
-                ->map(static fn (User $user): array => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'roles' => $user->getRoleNames()->toArray(),
-                    'created_at' => $user->created_at?->toISOString() ?? '',
-                ])
-            : collect();
 
         return Inertia::render('Admin/Dashboard', [
             'canViewUsers' => $canViewUsers,
             'canViewRoles' => $canViewRoles,
             'canCreateRoles' => $canCreateRoles,
             'stats' => [
-                'total_users' => $totalUsers,
+                'total_users' => $userStats['total_users'] ?? 0,
                 'total_roles' => $totalRoles,
                 'total_permissions' => $totalPermissions,
-                'teachers_count' => $teachersCount,
-                'students_count' => $studentsCount,
-                'parents_count' => $parentsCount,
-                'admins_count' => $adminsCount,
+                'teachers_count' => $userStats['teachers_count'] ?? 0,
+                'students_count' => $userStats['students_count'] ?? 0,
+                'parents_count' => $userStats['parents_count'] ?? 0,
+                'admins_count' => $userStats['admins_count'] ?? 0,
             ],
             'recentUsers' => $recentUsers,
         ]);

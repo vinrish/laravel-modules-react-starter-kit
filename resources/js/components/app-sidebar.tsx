@@ -102,8 +102,6 @@ export default function AppSidebar() {
                           isActive:
                               currentPath === item.href ||
                               currentPath.startsWith(`${item.href}/`) ||
-                              (item.id === 'admin-users' &&
-                                  currentPath.startsWith('/users')) ||
                               (item.id === 'role-roles' &&
                                   currentPath.startsWith('/admin/roles')) ||
                               (item.id === 'role-permissions' &&

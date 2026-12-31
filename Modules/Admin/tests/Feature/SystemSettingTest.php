@@ -272,7 +272,7 @@ test('admin can update language and localization settings', function (): void {
 });
 
 test('admin can configure the module sidebar order', function (): void {
-    $moduleOrder = ['Role', 'LandingPage', 'Admin', 'AuditTrails'];
+    $moduleOrder = ['UserManagement', 'LandingPage', 'Admin', 'AuditTrails'];
 
     $this->actingAs($this->admin)
         ->post(route('admin.settings.update'), [
@@ -286,11 +286,12 @@ test('admin can configure the module sidebar order', function (): void {
     $this->actingAs($this->admin)
         ->get(route('admin.settings.index'))
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('sidebarModules.0.name', 'Role')
+            ->where('sidebarModules.0.name', 'UserManagement')
+            ->where('sidebarModules.0.heading', 'User Management')
             ->where('sidebarModules.1.name', 'LandingPage')
             ->where('sidebarModules.2.name', 'Admin')
             ->where('sidebarModules.3.name', 'AuditTrails')
-            ->where('module_sidebar_order.0', 'Role')
+            ->where('module_sidebar_order.0', 'UserManagement')
             ->where('module_sidebar_order.1', 'LandingPage')
             ->where('module_sidebar_order.2', 'Admin')
             ->where('module_sidebar_order.3', 'AuditTrails')
@@ -333,9 +334,15 @@ test('admin can customize sidebar appearance and navigation placement', function
             ->where('settings.sidebar_font_size', 'compact')
             ->where('settings.sidebar_content_divider', false)
             ->where('sidebarNavigation.0.id', 'role:roles')
+            ->where('sidebarNavigation.0.module', 'UserManagement')
+            ->where('sidebarNavigation.0.heading', 'User Management')
             ->where('sidebarNavigation.1.id', 'dashboard')
             ->where('sidebarNavigation.0.items.0.id', 'role-roles')
+            ->where('sidebarNavigation.0.items.0.href', '/roles')
             ->where('sidebarNavigation.0.items.1.id', 'role-permissions')
+            ->where('sidebarNavigation.0.items.1.href', '/permissions')
+            ->where('sidebarNavigation.0.items.2.id', 'user-management-users')
+            ->where('sidebarNavigation.0.items.2.href', '/admin/users')
             ->where('sidebar_navigation.0.id', 'role:roles')
             ->where('sidebar_navigation.1.id', 'dashboard')
         );
