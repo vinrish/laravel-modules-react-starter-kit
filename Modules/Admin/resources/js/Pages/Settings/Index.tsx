@@ -56,6 +56,7 @@ import {
 
 interface IndexProps {
     settings: SystemSettings;
+    googleLoginConfigured: boolean;
     sidebarNavigation: SidebarNavigationGroup[];
     whitelistedIps: PaginatedData<WhitelistedIp>;
     stats: SettingStats;
@@ -119,6 +120,7 @@ const themeSkinChoices: Array<{
 
 export default function Index({
     settings,
+    googleLoginConfigured,
     sidebarNavigation,
     whitelistedIps,
     // stats,
@@ -158,6 +160,7 @@ export default function Index({
 
     const authForm = useForm({
         auth_layout: settings.auth_layout || 'centered',
+        google_login_enabled: settings.google_login_enabled ?? false,
     });
 
     // Theme form
@@ -841,6 +844,47 @@ export default function Index({
                                 )}
                             </div>
 
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                    <div>
+                                        <h3 className="text-base font-semibold text-foreground">
+                                            Google sign-in
+                                        </h3>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Allow existing active users with a
+                                            verified Google email to sign in.
+                                        </p>
+                                    </div>
+                                    <label className="inline-flex shrink-0 items-center gap-3 text-sm font-medium text-foreground">
+                                        <input
+                                            type="checkbox"
+                                            checked={
+                                                authForm.data
+                                                    .google_login_enabled
+                                            }
+                                            onChange={(event) =>
+                                                authForm.setData(
+                                                    'google_login_enabled',
+                                                    event.target.checked,
+                                                )
+                                            }
+                                            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                                        />
+                                        Enable Google sign-in
+                                    </label>
+                                </div>
+                                <p className="mt-3 text-sm text-muted-foreground">
+                                    {googleLoginConfigured
+                                        ? 'Google OAuth credentials are configured.'
+                                        : 'Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to the server environment before enabling sign-in.'}
+                                </p>
+                                {authForm.errors.google_login_enabled && (
+                                    <p className="mt-2 text-sm text-destructive">
+                                        {authForm.errors.google_login_enabled}
+                                    </p>
+                                )}
+                            </div>
+
                             <div className="flex justify-end">
                                 <button
                                     type="submit"
@@ -850,7 +894,7 @@ export default function Index({
                                     <KeyRound className="h-4 w-4" />
                                     {authForm.processing
                                         ? 'Saving...'
-                                        : 'Save Authentication Layout'}
+                                        : 'Save Authentication Settings'}
                                 </button>
                             </div>
                         </form>

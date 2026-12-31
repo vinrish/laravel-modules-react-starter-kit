@@ -51,6 +51,8 @@ final readonly class SystemSettingController
 
         return Inertia::render('Admin/Settings/Index', [
             'settings' => $this->systemSettingService->getSettings(),
+            'googleLoginConfigured' => filled(config('services.google.client_id'))
+                && filled(config('services.google.client_secret')),
             'sidebarModules' => $this->moduleManager->adminNavigationModules(),
             'sidebarNavigation' => $this->moduleManager->adminSidebarNavigation(),
             'whitelistedIps' => $this->systemSettingService->getPaginatedWhitelistedIps($filters),

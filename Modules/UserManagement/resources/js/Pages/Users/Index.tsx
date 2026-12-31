@@ -95,7 +95,11 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
         setSearch('');
         setSelectedRole('');
         setSelectedStatus('');
-        router.get(usersIndex.url(), {}, { preserveState: true, replace: true });
+        router.get(
+            usersIndex.url(),
+            {},
+            { preserveState: true, replace: true },
+        );
     };
 
     const handleToggleStatus = (user: ManagedUser) => {
@@ -158,9 +162,7 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
             title="User Management"
             subtitle="Manage system accounts, assign roles, and control activation status."
             breadcrumbs={[
-                ...(isAdmin
-                    ? [{ label: 'Admin', href: dashboard.url() }]
-                    : []),
+                ...(isAdmin ? [{ label: 'Admin', href: dashboard.url() }] : []),
                 { label: 'Users' },
             ]}
             action={
@@ -350,7 +352,11 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                     <div className="min-w-0">
                                                         {canViewUser ? (
                                                             <Link
-                                                                href={showUser.url(String(user.id))}
+                                                                href={showUser.url(
+                                                                    String(
+                                                                        user.id,
+                                                                    ),
+                                                                )}
                                                                 className="font-medium text-foreground hover:underline"
                                                             >
                                                                 {user.name}
@@ -453,7 +459,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
                                                 <div className="flex items-center justify-end gap-2">
                                                     {canViewUser && (
                                                         <Link
-                                                            href={showUser.url(String(user.id))}
+                                                            href={showUser.url(
+                                                                String(user.id),
+                                                            )}
                                                             className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                             title="View user"
                                                         >
@@ -463,7 +471,9 @@ export default function Index({ users, stats, roles, filters }: IndexProps) {
 
                                                     {canEditUser && (
                                                         <Link
-                                                            href={editUser.url(String(user.id))}
+                                                            href={editUser.url(
+                                                                String(user.id),
+                                                            )}
                                                             className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                             title="Edit user"
                                                         >

@@ -12,6 +12,7 @@
         "php": "^8.4 | ^8.5 | ^8.6",
         "inertiajs/inertia-laravel": "^3.8.0",
         "laravel/framework": "^13.48",
+        "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.2.0",
         "laravel/wayfinder": "^0.1.23",
         "nwidart/laravel-modules": "^13.6.1",

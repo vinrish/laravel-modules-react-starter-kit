@@ -149,6 +149,43 @@ test('admin can select a shared authentication page layout', function (): void {
         );
 });
 
+test('admin can enable and disable Google sign-in', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'google_login_enabled' => true,
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect(SystemSetting::get('google_login_enabled'))->toBeTrue();
+
+    $this->withoutVite();
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('settings.google_login_enabled', true)
+        );
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'google_login_enabled' => false,
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect(SystemSetting::get('google_login_enabled'))->toBeFalse();
+});
+
+test('Google sign-in setting rejects non-boolean values', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'google_login_enabled' => 'enabled',
+        ])
+        ->assertSessionHasErrors('google_login_enabled');
+
+    expect(SystemSetting::get('google_login_enabled'))->toBeFalse();
+});
+
 test('authentication layout settings reject unknown variants', function (): void {
     $this->actingAs($this->admin)
         ->post(route('admin.settings.update'), [

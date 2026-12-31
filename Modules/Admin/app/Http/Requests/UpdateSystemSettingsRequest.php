@@ -35,6 +35,7 @@ final class UpdateSystemSettingsRequest extends FormRequest
             'auth_layout' => ['nullable', 'string', Rule::in([
                 'centered', 'split', 'minimal', 'split-editorial', 'split-midnight',
             ])],
+            'google_login_enabled' => ['sometimes', 'boolean'],
             'theme' => ['nullable', 'string', 'in:light,dark,system'],
             'theme_color' => ['nullable', 'string', 'max:50'],
             'theme_design' => ['nullable', 'string', Rule::in([

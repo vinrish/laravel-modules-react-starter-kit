@@ -119,7 +119,12 @@ export default function Edit({ user, roles }: EditProps) {
                     ? [{ label: 'Users', href: usersIndex.url() }]
                     : [{ label: 'Users' }]),
                 ...(canViewUser
-                    ? [{ label: user.name, href: showUser.url(String(user.id)) }]
+                    ? [
+                          {
+                              label: user.name,
+                              href: showUser.url(String(user.id)),
+                          },
+                      ]
                     : [{ label: user.name }]),
                 { label: 'Edit' },
             ]}

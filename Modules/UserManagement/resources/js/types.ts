@@ -1,13 +1,22 @@
+export interface Permission {
+    id: number | string;
+    name: string;
+    guard_name: string;
+}
+
 export interface Role {
     id: number | string;
     name: string;
     guard_name: string;
     created_at?: string;
     updated_at?: string;
-    permissions?: Array<{
-        id: number | string;
-        name: string;
-    }>;
+    permissions?: Permission[];
+}
+
+export interface RoleFormData {
+    name: string;
+    guard_name: string;
+    permissions: string[];
 }
 
 export interface ManagedUser {

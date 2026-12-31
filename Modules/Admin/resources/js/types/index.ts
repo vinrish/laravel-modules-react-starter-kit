@@ -28,6 +28,7 @@ export interface SystemSettings {
         | 'minimal'
         | 'split-editorial'
         | 'split-midnight';
+    google_login_enabled: boolean;
     theme: 'light' | 'dark' | 'system';
     theme_color: string;
     theme_design: ThemeDesign;

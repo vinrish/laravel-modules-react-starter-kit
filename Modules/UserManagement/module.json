@@ -4,6 +4,8 @@
     "description": "User identity, authentication, and access control.",
     "keywords": [],
     "priority": 0,
-    "providers": ["Modules\\UserManagement\\Providers\\UserManagementServiceProvider"],
+    "providers": [
+        "Modules\\UserManagement\\Providers\\UserManagementServiceProvider"
+    ],
     "files": []
 }

@@ -7,14 +7,20 @@ import SocialAuthButton from '../Components/SocialAuthButton';
 import AuthLayout from '../Layouts/AuthLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEventHandler } from 'react';
+import google from '@/routes/auth/google';
 import type { SharedData } from '@/types';
 
 interface LoginProps {
     canResetPassword?: boolean;
+    canLoginWithGoogle?: boolean;
     status?: string | null;
 }
 
-export default function Login({ canResetPassword, status }: LoginProps) {
+export default function Login({
+    canResetPassword,
+    canLoginWithGoogle,
+    status,
+}: LoginProps) {
     const { props } = usePage<SharedData>();
     const isMidnightLayout = props.settings?.auth_layout === 'split-midnight';
     const appName = props.name ?? 'workspace';
@@ -50,17 +56,23 @@ export default function Login({ canResetPassword, status }: LoginProps) {
                 </div>
             )}
 
-            {isMidnightLayout && (
+            {canLoginWithGoogle && (
                 <div className="space-y-5">
                     <SocialAuthButton
-                        type="button"
-                        disabled
-                        title="Google sign-in is not configured"
+                        href={google.redirect.url()}
+                        className={
+                            isMidnightLayout
+                                ? ''
+                                : 'border-border bg-background text-foreground hover:bg-muted'
+                        }
                         icon={<GoogleMark />}
                     >
                         Continue with Google
                     </SocialAuthButton>
-                    <AuthDivider label="or sign in with email" />
+                    <AuthDivider
+                        label="or sign in with email"
+                        isDark={isMidnightLayout}
+                    />
                 </div>
             )}
 

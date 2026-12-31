@@ -37,6 +37,7 @@ final class SystemSetting extends Model
      */
     public const array DEFAULTS = [
         'auth_layout' => ['value' => 'centered', 'group' => 'authentication', 'type' => 'string'],
+        'google_login_enabled' => ['value' => false, 'group' => 'authentication', 'type' => 'boolean'],
         'theme' => ['value' => 'system', 'group' => 'appearance', 'type' => 'string'],
         'theme_color' => ['value' => 'neutral', 'group' => 'appearance', 'type' => 'string'],
         'theme_design' => ['value' => 'classic', 'group' => 'appearance', 'type' => 'string'],
