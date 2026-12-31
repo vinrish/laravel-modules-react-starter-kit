@@ -740,7 +740,7 @@ export default function Index({
                                     </p>
                                 </div>
 
-                                <div className="mt-6 grid gap-4 md:grid-cols-3">
+                                <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                     {[
                                         {
                                             id: 'centered',
@@ -759,6 +759,18 @@ export default function Index({
                                             label: 'Minimal',
                                             description:
                                                 'A quiet, borderless form with subtle decoration.',
+                                        },
+                                        {
+                                            id: 'split-editorial',
+                                            label: 'Editorial split',
+                                            description:
+                                                'A framed navy brand story beside a bright, spacious sign-in panel.',
+                                        },
+                                        {
+                                            id: 'split-midnight',
+                                            label: 'Midnight split',
+                                            description:
+                                                'A deep-indigo story panel with a focused dark sign-in card.',
                                         },
                                     ].map((layout) => (
                                         <button
@@ -783,20 +795,32 @@ export default function Index({
                                         >
                                             <div className="mb-4 flex h-28 items-center justify-center rounded-lg bg-muted p-3">
                                                 <div
-                                                    className={`flex h-full w-full items-center justify-center gap-2 rounded-md border border-border bg-background p-2 ${
-                                                        layout.id === 'split'
-                                                            ? 'justify-between'
-                                                            : ''
-                                                    }`}
+                                                    className={`flex h-full w-full items-center justify-center gap-2 rounded-md border p-2 ${layout.id === 'split-midnight' ? 'border-[#393a49] bg-[#090a17]' : 'border-border bg-background'}`}
                                                 >
-                                                    {layout.id === 'split' && (
-                                                        <div className="h-full w-1/2 rounded-sm bg-primary/15" />
+                                                    {[
+                                                        'split',
+                                                        'split-editorial',
+                                                        'split-midnight',
+                                                    ].includes(layout.id) && (
+                                                        <div
+                                                            className={`h-full w-[42%] rounded-sm ${layout.id === 'split-midnight' ? 'bg-[#101b48]' : layout.id === 'split-editorial' ? 'bg-[#06183d]' : 'bg-primary/15'}`}
+                                                        />
                                                     )}
-                                                    <div className="w-1/2 space-y-2">
-                                                        <div className="mx-auto h-2 w-1/2 rounded bg-primary/30" />
-                                                        <div className="h-2 w-full rounded bg-muted-foreground/15" />
-                                                        <div className="h-2 w-full rounded bg-muted-foreground/15" />
-                                                        <div className="h-3 w-full rounded bg-primary" />
+                                                    <div
+                                                        className={`w-[58%] space-y-2 rounded-sm p-2 ${layout.id === 'split-midnight' ? 'bg-[#191919]' : ''}`}
+                                                    >
+                                                        <div
+                                                            className={`mx-auto h-2 w-1/2 rounded ${layout.id === 'split-midnight' ? 'bg-[#c3bfff]' : 'bg-primary/30'}`}
+                                                        />
+                                                        <div
+                                                            className={`h-2 w-full rounded ${layout.id === 'split-midnight' ? 'bg-white/15' : 'bg-muted-foreground/15'}`}
+                                                        />
+                                                        <div
+                                                            className={`h-2 w-full rounded ${layout.id === 'split-midnight' ? 'bg-white/15' : 'bg-muted-foreground/15'}`}
+                                                        />
+                                                        <div
+                                                            className={`h-3 w-full rounded ${layout.id === 'split-midnight' ? 'bg-[#c3bfff]' : 'bg-primary'}`}
+                                                        />
                                                     </div>
                                                 </div>
                                             </div>

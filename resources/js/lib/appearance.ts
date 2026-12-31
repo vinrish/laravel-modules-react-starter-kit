@@ -19,6 +19,7 @@ export type ThemeDesign =
     | 'nord'
     | 'graphite'
     | 'teal'
+    | 'workplace'
     | 'emerald'
     | 'custom';
 
@@ -105,6 +106,33 @@ export const themeDesignPresets: Record<
             sidebar_foreground: '#E5EAF3',
             navbar: '#1A2841',
             navbar_foreground: '#E5EAF3',
+        },
+    },
+    workplace: {
+        label: 'Workplace',
+        description:
+            'A polished blue-gray light workspace with a deep navy and charcoal dark palette.',
+        light: {
+            background: '#EEF2F7',
+            foreground: '#17223A',
+            surface: '#FFFFFF',
+            surface_foreground: '#17223A',
+            border: '#D8E0EB',
+            sidebar: '#E8EDF5',
+            sidebar_foreground: '#1C2A45',
+            navbar: '#F5F7FA',
+            navbar_foreground: '#1C2A45',
+        },
+        dark: {
+            background: '#090A17',
+            foreground: '#F1F2FA',
+            surface: '#19191B',
+            surface_foreground: '#F1F2FA',
+            border: '#38383F',
+            sidebar: '#101B48',
+            sidebar_foreground: '#E8EBFF',
+            navbar: '#11172E',
+            navbar_foreground: '#E8EBFF',
         },
     },
     aura: {

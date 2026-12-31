@@ -159,8 +159,21 @@ test('authentication layout settings reject unknown variants', function (): void
     expect(SystemSetting::get('auth_layout'))->toBe('centered');
 });
 
+test('admin can select the screenshot-inspired authentication layouts', function (): void {
+    foreach (['split-editorial', 'split-midnight'] as $authLayout) {
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.update'), [
+                'auth_layout' => $authLayout,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        expect(SystemSetting::get('auth_layout'))->toBe($authLayout);
+    }
+});
+
 test('admin can save professional theme presets', function (): void {
-    foreach (['catppuccin-mocha', 'nord', 'graphite', 'rosewood', 'teal', 'emerald'] as $themeDesign) {
+    foreach (['catppuccin-mocha', 'nord', 'graphite', 'rosewood', 'teal', 'emerald', 'workplace'] as $themeDesign) {
         $this->actingAs($this->admin)
             ->post(route('admin.settings.update'), [
                 'theme_design' => $themeDesign,
