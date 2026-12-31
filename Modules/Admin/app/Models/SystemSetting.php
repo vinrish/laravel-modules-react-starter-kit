@@ -36,6 +36,7 @@ final class SystemSetting extends Model
      * @var array<string, array{value: mixed, group: string, type: string}>
      */
     public const array DEFAULTS = [
+        'auth_layout' => ['value' => 'centered', 'group' => 'authentication', 'type' => 'string'],
         'theme' => ['value' => 'system', 'group' => 'appearance', 'type' => 'string'],
         'theme_color' => ['value' => 'neutral', 'group' => 'appearance', 'type' => 'string'],
         'theme_design' => ['value' => 'classic', 'group' => 'appearance', 'type' => 'string'],

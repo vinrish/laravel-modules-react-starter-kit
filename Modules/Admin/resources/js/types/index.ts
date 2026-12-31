@@ -87,6 +87,7 @@ export interface WhitelistedIp {
 }
 
 export interface SystemSettings {
+    auth_layout: 'centered' | 'split' | 'minimal';
     theme: 'light' | 'dark' | 'system';
     theme_color: string;
     theme_design: ThemeDesign;

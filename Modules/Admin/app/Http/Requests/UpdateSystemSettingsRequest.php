@@ -32,6 +32,7 @@ final class UpdateSystemSettingsRequest extends FormRequest
         $sidebarItemIds = array_column(array_merge(...array_column($sidebarNavigation, 'items')), 'id');
 
         return [
+            'auth_layout' => ['nullable', 'string', Rule::in(['centered', 'split', 'minimal'])],
             'theme' => ['nullable', 'string', 'in:light,dark,system'],
             'theme_color' => ['nullable', 'string', 'max:50'],
             'theme_design' => ['nullable', 'string', Rule::in([

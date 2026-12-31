@@ -11,7 +11,13 @@ use Modules\Auth\Http\Controllers\NewPasswordController;
 use Modules\Auth\Http\Controllers\PasswordResetLinkController;
 use Modules\Auth\Http\Controllers\ProfileController;
 use Modules\Auth\Http\Controllers\RegisterController;
+use Modules\Auth\Http\Controllers\TwoFactorPreviewController;
 use Modules\Auth\Http\Controllers\VerifyEmailController;
+
+Route::get('two-factor-preview/challenge', [TwoFactorPreviewController::class, 'challenge'])
+    ->name('two-factor.preview.challenge');
+Route::get('two-factor-preview/recovery', [TwoFactorPreviewController::class, 'recovery'])
+    ->name('two-factor.preview.recovery');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('register', [RegisterController::class, 'create'])->name('register');
