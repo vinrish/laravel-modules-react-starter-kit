@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { update as updateSystemSettings } from '@/routes/admin/settings';
+import {
+    challenge as challengePreview,
+    recovery as recoveryPreview,
+} from '@/routes/two-factor/preview';
 import type { SidebarNavigationGroup } from '@/types';
 import {
     applyTheme,
@@ -39,6 +43,7 @@ import {
     Globe,
     Lock,
     Unlock,
+    KeyRound,
     ArrowDown,
     ArrowUp,
     Boxes,
@@ -123,7 +128,7 @@ export default function Index({
     filters,
 }: IndexProps) {
     const [activeTab, setActiveTab] = useState<
-        'ips' | 'theme' | 'language' | 'sidebar' | 'navbar'
+        'ips' | 'theme' | 'language' | 'sidebar' | 'navbar' | 'authentication'
     >('ips');
     const [search, setSearch] = useState(filters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
@@ -149,6 +154,10 @@ export default function Index({
         label: '',
         description: '',
         is_active: true,
+    });
+
+    const authForm = useForm({
+        auth_layout: settings.auth_layout || 'centered',
     });
 
     // Theme form
@@ -555,6 +564,13 @@ export default function Index({
         });
     };
 
+    const handleSaveAuthLayout = (e: React.FormEvent) => {
+        e.preventDefault();
+        authForm.post(updateSystemSettings.url(), {
+            preserveScroll: true,
+        });
+    };
+
     const themeColors: {
         id: ThemeColor;
         name: string;
@@ -690,8 +706,157 @@ export default function Index({
                             <PanelTop className="h-4 w-4" />
                             <span>Navigation Bar</span>
                         </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('authentication')}
+                            className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium transition-colors ${
+                                activeTab === 'authentication'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
+                            }`}
+                        >
+                            <KeyRound className="h-4 w-4" />
+                            <span>Authentication</span>
+                        </button>
                     </nav>
                 </div>
+
+                {activeTab === 'authentication' && (
+                    <div className="max-w-5xl space-y-6">
+                        <form
+                            onSubmit={handleSaveAuthLayout}
+                            className="space-y-6"
+                        >
+                            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                                <div>
+                                    <h3 className="text-base font-semibold text-foreground">
+                                        Authentication page layout
+                                    </h3>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Choose a shared layout for login,
+                                        registration, and account recovery
+                                        pages.
+                                    </p>
+                                </div>
+
+                                <div className="mt-6 grid gap-4 md:grid-cols-3">
+                                    {[
+                                        {
+                                            id: 'centered',
+                                            label: 'Centered',
+                                            description:
+                                                'A focused card with the brand above the form.',
+                                        },
+                                        {
+                                            id: 'split',
+                                            label: 'Split screen',
+                                            description:
+                                                'A spacious welcome panel beside the form.',
+                                        },
+                                        {
+                                            id: 'minimal',
+                                            label: 'Minimal',
+                                            description:
+                                                'A quiet, borderless form with subtle decoration.',
+                                        },
+                                    ].map((layout) => (
+                                        <button
+                                            key={layout.id}
+                                            type="button"
+                                            aria-pressed={
+                                                authForm.data.auth_layout ===
+                                                layout.id
+                                            }
+                                            onClick={() =>
+                                                authForm.setData(
+                                                    'auth_layout',
+                                                    layout.id as typeof authForm.data.auth_layout,
+                                                )
+                                            }
+                                            className={`rounded-xl border p-4 text-left transition-colors ${
+                                                authForm.data.auth_layout ===
+                                                layout.id
+                                                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                                    : 'border-border hover:border-primary/50'
+                                            }`}
+                                        >
+                                            <div className="mb-4 flex h-28 items-center justify-center rounded-lg bg-muted p-3">
+                                                <div
+                                                    className={`flex h-full w-full items-center justify-center gap-2 rounded-md border border-border bg-background p-2 ${
+                                                        layout.id === 'split'
+                                                            ? 'justify-between'
+                                                            : ''
+                                                    }`}
+                                                >
+                                                    {layout.id === 'split' && (
+                                                        <div className="h-full w-1/2 rounded-sm bg-primary/15" />
+                                                    )}
+                                                    <div className="w-1/2 space-y-2">
+                                                        <div className="mx-auto h-2 w-1/2 rounded bg-primary/30" />
+                                                        <div className="h-2 w-full rounded bg-muted-foreground/15" />
+                                                        <div className="h-2 w-full rounded bg-muted-foreground/15" />
+                                                        <div className="h-3 w-full rounded bg-primary" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span className="font-medium text-foreground">
+                                                {layout.label}
+                                            </span>
+                                            <p className="mt-1 text-sm text-muted-foreground">
+                                                {layout.description}
+                                            </p>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {authForm.errors.auth_layout && (
+                                    <p className="mt-3 text-sm text-destructive">
+                                        {authForm.errors.auth_layout}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="flex justify-end">
+                                <button
+                                    type="submit"
+                                    disabled={authForm.processing}
+                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
+                                >
+                                    <KeyRound className="h-4 w-4" />
+                                    {authForm.processing
+                                        ? 'Saving...'
+                                        : 'Save Authentication Layout'}
+                                </button>
+                            </div>
+                        </form>
+
+                        <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 p-5 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+                            <h3 className="font-semibold">
+                                Two-factor page designs
+                            </h3>
+                            <p className="mt-1 text-amber-900/80 dark:text-amber-100/80">
+                                The verification and recovery-code screens are
+                                visual previews only. Two-factor authentication
+                                is not enabled by this starter kit.
+                            </p>
+                            <div className="mt-4 flex flex-wrap gap-3">
+                                <Link
+                                    href={challengePreview.url()}
+                                    className="rounded-lg border border-amber-900/20 px-3 py-2 font-medium hover:bg-amber-100 dark:border-amber-100/20 dark:hover:bg-amber-900/40"
+                                >
+                                    Preview verification page
+                                </Link>
+                                <Link
+                                    href={recoveryPreview.url()}
+                                    className="rounded-lg border border-amber-900/20 px-3 py-2 font-medium hover:bg-amber-100 dark:border-amber-100/20 dark:hover:bg-amber-900/40"
+                                >
+                                    Preview recovery page
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* TAB 1: IP WHITELIST */}
                 {activeTab === 'ips' && (

@@ -132,6 +132,33 @@ test('admin can update theme and appearance settings', function (): void {
     );
 });
 
+test('admin can select a shared authentication page layout', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'auth_layout' => 'split',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect(SystemSetting::get('auth_layout'))->toBe('split');
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('settings.auth_layout', 'split')
+        );
+});
+
+test('authentication layout settings reject unknown variants', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('admin.settings.update'), [
+            'auth_layout' => '<script>alert(1)</script>',
+        ])
+        ->assertSessionHasErrors('auth_layout');
+
+    expect(SystemSetting::get('auth_layout'))->toBe('centered');
+});
+
 test('admin can save professional theme presets', function (): void {
     foreach (['catppuccin-mocha', 'nord', 'graphite', 'rosewood', 'teal', 'emerald'] as $themeDesign) {
         $this->actingAs($this->admin)

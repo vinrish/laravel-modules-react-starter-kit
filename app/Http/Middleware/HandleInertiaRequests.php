@@ -76,6 +76,7 @@ final class HandleInertiaRequests extends Middleware
                 ? $this->moduleManager->adminSidebarNavigation()
                 : [],
             'settings' => rescue(fn (): array => [
+                'auth_layout' => (string) SystemSetting::get('auth_layout', 'centered'),
                 'theme' => (string) SystemSetting::get('theme', 'system'),
                 'theme_color' => (string) SystemSetting::get('theme_color', 'neutral'),
                 'theme_design' => (string) SystemSetting::get('theme_design', 'classic'),
@@ -94,6 +95,7 @@ final class HandleInertiaRequests extends Middleware
                 'navbar_density' => (string) SystemSetting::get('navbar_density', 'comfortable'),
                 'navbar_item_order' => SystemSetting::get('navbar_item_order', []),
             ], fn (): array => [
+                'auth_layout' => 'centered',
                 'theme' => 'system',
                 'theme_color' => 'neutral',
                 'theme_design' => 'classic',

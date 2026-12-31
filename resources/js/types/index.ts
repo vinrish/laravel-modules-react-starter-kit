@@ -74,6 +74,7 @@ export interface FlashMessages {
 }
 
 export interface SystemSettingsShared {
+    auth_layout?: 'centered' | 'split' | 'minimal';
     theme?: 'light' | 'dark' | 'system';
     theme_color?: string;
     theme_design?: ThemeDesign;
