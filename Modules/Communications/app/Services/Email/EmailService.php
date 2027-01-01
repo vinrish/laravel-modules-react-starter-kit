@@ -11,10 +11,13 @@ use InvalidArgumentException;
 use Modules\Communications\Contracts\EmailSender;
 use Modules\Communications\Exceptions\EmailGatewayNotConfiguredException;
 use Modules\Communications\Jobs\SendEmailThroughGateway;
+use Modules\Communications\Mail\EmailTemplateMailable;
 use Modules\Communications\Models\EmailGateway;
 
 final class EmailService implements EmailSender
 {
+    public function __construct(private EmailTemplateService $templateService) {}
+
     /**
      * @param  string|list<string>  $recipients
      */
@@ -39,6 +42,21 @@ final class EmailService implements EmailSender
         }
 
         $this->deliver($gateway, $recipients, $mailable);
+    }
+
+    /**
+     * @param  string|list<string>  $recipients
+     * @param  array<string, string|int|float|bool>  $variables
+     */
+    public function sendTemplate(string|array $recipients, string $templateKey, array $variables = [], ?string $gatewayName = null): void
+    {
+        $content = $this->templateService->render($templateKey, $variables);
+
+        $this->sendEmail(
+            $recipients,
+            new EmailTemplateMailable($content['subject'], $content['body']),
+            $gatewayName,
+        );
     }
 
     /**

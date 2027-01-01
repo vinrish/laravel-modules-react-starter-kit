@@ -2,7 +2,7 @@
     "name": "Communications",
     "alias": "communications",
     "description": "Reusable application communication channels and provider integrations.",
-    "keywords": ["communications", "email", "sms"],
+    "keywords": ["communications", "email", "sms", "whatsapp"],
     "priority": 0,
     "providers": [
         "Modules\\Communications\\Providers\\CommunicationsServiceProvider"
@@ -17,6 +17,12 @@
                 "permission": "settings.view"
             },
             {
+                "title": "Email Templates",
+                "href": "/admin/communications/email-templates",
+                "icon": "FileText",
+                "permission": "settings.view"
+            },
+            {
                 "title": "SMS Gateways",
                 "href": "/admin/communications/sms-gateways",
                 "icon": "Settings",
@@ -26,6 +32,12 @@
                 "title": "SMS Templates",
                 "href": "/admin/communications/sms-templates",
                 "icon": "FileText",
+                "permission": "settings.view"
+            },
+            {
+                "title": "WhatsApp Gateways",
+                "href": "/admin/communications/whatsapp-gateways",
+                "icon": "Settings",
                 "permission": "settings.view"
             }
         ]

@@ -43,4 +43,8 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL', 'http://localhost').'/auth/google/callback'),
     ],
 
+    'whatsapp' => [
+        'graph_api_version' => env('WHATSAPP_GRAPH_API_VERSION', 'v25.0'),
+    ],
+
 ];

@@ -10,7 +10,7 @@ import {
 import { ArrowLeft, CheckCircle, Mail, Plus, Trash2 } from 'lucide-react';
 
 interface EmailGateway {
-    id: number | string;
+    id: number;
     name: string;
     host: string;
     port: number;
@@ -65,9 +65,9 @@ export default function Index({
     emailGateways,
     encryptionMethods,
 }: IndexProps) {
-    const [editingGatewayId, setEditingGatewayId] = useState<
-        number | string | null
-    >(null);
+    const [editingGatewayId, setEditingGatewayId] = useState<number | null>(
+        null,
+    );
     const form = useForm<GatewayFormData>(
         emptyGatewayForm(emailGateways.length === 0),
     );
