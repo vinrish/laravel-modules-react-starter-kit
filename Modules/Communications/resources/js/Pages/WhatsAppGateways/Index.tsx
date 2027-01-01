@@ -22,12 +22,16 @@ interface WhatsAppGateway {
     enabled: boolean;
     default: boolean;
     accessTokenConfigured: boolean;
+    appSecretConfigured: boolean;
+    webhookVerifyTokenConfigured: boolean;
 }
 
 interface GatewayFormData {
     name: string;
     phone_number_id: string;
     access_token: string;
+    app_secret: string;
+    webhook_verify_token: string;
     is_enabled: boolean;
     is_default: boolean;
 }
@@ -41,6 +45,8 @@ function emptyGatewayForm(isDefault = false): GatewayFormData {
         name: '',
         phone_number_id: '',
         access_token: '',
+        app_secret: '',
+        webhook_verify_token: '',
         is_enabled: true,
         is_default: isDefault,
     };
@@ -67,6 +73,8 @@ export default function Index({ whatsAppGateways }: IndexProps) {
             name: gateway.name,
             phone_number_id: gateway.phoneNumberId,
             access_token: '',
+            app_secret: '',
+            webhook_verify_token: '',
             is_enabled: gateway.enabled,
             is_default: gateway.default,
         });
@@ -140,6 +148,15 @@ export default function Index({ whatsAppGateways }: IndexProps) {
                                 messages can only be sent during Meta’s 24-hour
                                 customer-service window; outside it, use an
                                 approved WhatsApp message template.
+                            </p>
+                            <p className="mt-2 text-sm text-muted-foreground">
+                                Configure the Meta App Secret and a webhook
+                                verification token below to receive messages at
+                                <span className="mx-1 font-mono text-foreground">
+                                    /webhooks/whatsapp
+                                </span>
+                                . Both secrets are encrypted and are never shown
+                                after saving.
                             </p>
                         </div>
                     </div>
@@ -216,6 +233,62 @@ export default function Index({ whatsAppGateways }: IndexProps) {
                                 </span>
                             )}
                         </label>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                Meta App Secret
+                                <input
+                                    type="password"
+                                    value={form.data.app_secret}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'app_secret',
+                                            event.target.value,
+                                        )
+                                    }
+                                    maxLength={4096}
+                                    autoComplete="new-password"
+                                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                                    placeholder={
+                                        editingGatewayId === null
+                                            ? 'Required for signed webhooks'
+                                            : 'Leave blank to keep the saved secret'
+                                    }
+                                />
+                                {form.errors.app_secret && (
+                                    <span className="block text-xs text-destructive">
+                                        {form.errors.app_secret}
+                                    </span>
+                                )}
+                            </label>
+
+                            <label className="space-y-1.5 text-sm font-medium text-foreground">
+                                Webhook verification token
+                                <input
+                                    type="password"
+                                    value={form.data.webhook_verify_token}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'webhook_verify_token',
+                                            event.target.value,
+                                        )
+                                    }
+                                    maxLength={4096}
+                                    autoComplete="new-password"
+                                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                                    placeholder={
+                                        editingGatewayId === null
+                                            ? 'Set the same token in Meta'
+                                            : 'Leave blank to keep the saved token'
+                                    }
+                                />
+                                {form.errors.webhook_verify_token && (
+                                    <span className="block text-xs text-destructive">
+                                        {form.errors.webhook_verify_token}
+                                    </span>
+                                )}
+                            </label>
+                        </div>
 
                         {form.errors.is_default && (
                             <p className="text-sm text-destructive">
@@ -338,6 +411,16 @@ export default function Index({ whatsAppGateways }: IndexProps) {
                                                 {gateway.accessTokenConfigured
                                                     ? 'Access token configured'
                                                     : 'Access token missing'}
+                                            </p>
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Webhook signature:{' '}
+                                                {gateway.appSecretConfigured
+                                                    ? 'App secret configured'
+                                                    : 'App secret missing'}
+                                                {' · '}
+                                                {gateway.webhookVerifyTokenConfigured
+                                                    ? 'verification token configured'
+                                                    : 'verification token missing'}
                                             </p>
                                         </div>
 

@@ -11,7 +11,7 @@ use Modules\Communications\Models\WhatsAppGateway;
 final class WhatsAppGatewayConfigurationService
 {
     /**
-     * @param  array{name: string, phone_number_id: string, access_token: string, is_enabled: bool, is_default: bool}  $data
+     * @param  array{name: string, phone_number_id: string, access_token: string, app_secret?: ?string, webhook_verify_token?: ?string, is_enabled: bool, is_default: bool}  $data
      */
     public function create(array $data): WhatsAppGateway
     {
@@ -28,15 +28,18 @@ final class WhatsAppGatewayConfigurationService
     }
 
     /**
-     * @param  array{name: string, phone_number_id: string, access_token?: ?string, is_enabled: bool, is_default: bool}  $data
+     * @param  array{name: string, phone_number_id: string, access_token?: ?string, app_secret?: ?string, webhook_verify_token?: ?string, is_enabled: bool, is_default: bool}  $data
      */
     public function update(WhatsAppGateway $whatsAppGateway, array $data): WhatsAppGateway
     {
         return DB::transaction(function () use ($whatsAppGateway, $data): WhatsAppGateway {
             $attributes = $this->attributes($data);
-            $attributes['access_token'] = filled($data['access_token'] ?? null)
-                ? $data['access_token']
-                : $whatsAppGateway->access_token;
+
+            foreach (['access_token', 'app_secret', 'webhook_verify_token'] as $secret) {
+                $attributes[$secret] = filled($data[$secret] ?? null)
+                    ? $data[$secret]
+                    : $whatsAppGateway->{$secret};
+            }
 
             if ($attributes['is_default']) {
                 WhatsAppGateway::query()->lockForUpdate()->get(['id']);
@@ -67,11 +70,11 @@ final class WhatsAppGatewayConfigurationService
     }
 
     /**
-     * @param  array{name: string, phone_number_id: string, access_token: string, is_enabled: bool, is_default: bool}  $data
-     * @return array{name: string, phone_number_id: string, access_token: string, is_enabled: bool, is_default: bool}
+     * @param  array{name: string, phone_number_id: string, access_token: string, app_secret?: ?string, webhook_verify_token?: ?string, is_enabled: bool, is_default: bool}  $data
+     * @return array<string, mixed>
      */
     private function attributes(array $data): array
     {
-        return Arr::only($data, ['name', 'phone_number_id', 'access_token', 'is_enabled', 'is_default']);
+        return Arr::only($data, ['name', 'phone_number_id', 'access_token', 'app_secret', 'webhook_verify_token', 'is_enabled', 'is_default']);
     }
 }

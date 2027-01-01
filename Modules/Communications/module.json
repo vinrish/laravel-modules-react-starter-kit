@@ -39,6 +39,12 @@
                 "href": "/admin/communications/whatsapp-gateways",
                 "icon": "Settings",
                 "permission": "settings.view"
+            },
+            {
+                "title": "WhatsApp Templates",
+                "href": "/admin/communications/whatsapp-templates",
+                "icon": "FileText",
+                "permission": "settings.view"
             }
         ]
     },

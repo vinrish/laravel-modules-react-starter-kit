@@ -30,6 +30,8 @@ final readonly class WhatsAppGatewayController
                     'enabled' => $whatsAppGateway->is_enabled,
                     'default' => $whatsAppGateway->is_default,
                     'accessTokenConfigured' => $whatsAppGateway->access_token !== '',
+                    'appSecretConfigured' => filled($whatsAppGateway->app_secret),
+                    'webhookVerifyTokenConfigured' => filled($whatsAppGateway->webhook_verify_token),
                 ])
                 ->all(),
         ]);

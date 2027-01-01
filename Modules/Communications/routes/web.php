@@ -8,11 +8,19 @@ use Modules\Communications\Http\Controllers\Email\EmailTemplateController;
 use Modules\Communications\Http\Controllers\Sms\SmsGatewayController;
 use Modules\Communications\Http\Controllers\Sms\SmsTemplateController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppGatewayController;
+use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppTemplateController;
+use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppWebhookController;
 use Modules\Communications\Models\EmailGateway;
 use Modules\Communications\Models\EmailTemplate;
 use Modules\Communications\Models\SmsGateway;
 use Modules\Communications\Models\SmsTemplate;
 use Modules\Communications\Models\WhatsAppGateway;
+use Modules\Communications\Models\WhatsAppTemplate;
+
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])
+    ->name('webhooks.whatsapp.verify');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])
+    ->name('webhooks.whatsapp.receive');
 
 Route::middleware(['auth', 'verified'])
     ->prefix('admin/communications/email-templates')
@@ -101,5 +109,23 @@ Route::middleware(['auth', 'verified'])
             ->name('update');
         Route::delete('/{whatsAppGateway}', [WhatsAppGatewayController::class, 'destroy'])
             ->middleware('can:delete,whatsAppGateway')
+            ->name('destroy');
+    });
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin/communications/whatsapp-templates')
+    ->name('admin.communications.whatsapp-templates.')
+    ->group(function (): void {
+        Route::get('/', [WhatsAppTemplateController::class, 'index'])
+            ->middleware('can:viewAny,'.WhatsAppTemplate::class)
+            ->name('index');
+        Route::post('/', [WhatsAppTemplateController::class, 'store'])
+            ->middleware('can:create,'.WhatsAppTemplate::class)
+            ->name('store');
+        Route::put('/{whatsAppTemplate}', [WhatsAppTemplateController::class, 'update'])
+            ->middleware('can:update,whatsAppTemplate')
+            ->name('update');
+        Route::delete('/{whatsAppTemplate}', [WhatsAppTemplateController::class, 'destroy'])
+            ->middleware('can:delete,whatsAppTemplate')
             ->name('destroy');
     });

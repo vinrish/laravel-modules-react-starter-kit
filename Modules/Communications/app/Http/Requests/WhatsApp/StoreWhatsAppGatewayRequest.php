@@ -25,6 +25,8 @@ final class StoreWhatsAppGatewayRequest extends FormRequest
             'name' => ['required', 'string', 'max:100', Rule::unique('whatsapp_gateways', 'name')],
             'phone_number_id' => ['required', 'string', 'max:100', 'regex:/\A[0-9]+\z/', Rule::unique('whatsapp_gateways', 'phone_number_id')],
             'access_token' => ['required', 'string', 'max:4096'],
+            'app_secret' => ['nullable', 'string', 'max:4096'],
+            'webhook_verify_token' => ['nullable', 'string', 'max:4096'],
             'is_enabled' => ['required', 'boolean'],
             'is_default' => ['required', 'boolean'],
         ];

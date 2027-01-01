@@ -34,6 +34,8 @@ final class UpdateWhatsAppGatewayRequest extends FormRequest
                 Rule::unique('whatsapp_gateways', 'phone_number_id')->ignore($gatewayId),
             ],
             'access_token' => ['nullable', 'string', 'max:4096'],
+            'app_secret' => ['nullable', 'string', 'max:4096'],
+            'webhook_verify_token' => ['nullable', 'string', 'max:4096'],
             'is_enabled' => ['required', 'boolean'],
             'is_default' => ['required', 'boolean'],
         ];

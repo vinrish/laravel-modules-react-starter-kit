@@ -13,11 +13,13 @@ use Modules\Communications\Models\EmailTemplate;
 use Modules\Communications\Models\SmsGateway;
 use Modules\Communications\Models\SmsTemplate;
 use Modules\Communications\Models\WhatsAppGateway;
+use Modules\Communications\Models\WhatsAppTemplate;
 use Modules\Communications\Policies\EmailGatewayPolicy;
 use Modules\Communications\Policies\EmailTemplatePolicy;
 use Modules\Communications\Policies\SmsGatewayPolicy;
 use Modules\Communications\Policies\SmsTemplatePolicy;
 use Modules\Communications\Policies\WhatsAppGatewayPolicy;
+use Modules\Communications\Policies\WhatsAppTemplatePolicy;
 use Modules\Communications\Services\Email\EmailService;
 use Modules\Communications\Services\Sms\SmsService;
 use Modules\Communications\Services\WhatsApp\WhatsAppService;
@@ -51,5 +53,6 @@ final class CommunicationsServiceProvider extends ModuleServiceProvider
         Gate::policy(SmsGateway::class, SmsGatewayPolicy::class);
         Gate::policy(SmsTemplate::class, SmsTemplatePolicy::class);
         Gate::policy(WhatsAppGateway::class, WhatsAppGatewayPolicy::class);
+        Gate::policy(WhatsAppTemplate::class, WhatsAppTemplatePolicy::class);
     }
 }
