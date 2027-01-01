@@ -35,6 +35,7 @@ export interface ModuleNavigationItem {
     title: string;
     href: string;
     icon: string;
+    permission?: string;
 }
 
 export interface ModuleNavigationGroup {

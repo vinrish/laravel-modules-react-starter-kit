@@ -49,7 +49,7 @@ final readonly class ModuleManager
      *     description: string,
      *     enabled: bool,
      *     protected: bool,
-     *     navigation: array{heading: string, items: list<array{title: string, href: string, icon: string}>}|null
+     *     navigation: array{heading: string, items: list<array{title: string, href: string, icon: string, permission?: string}>}|null
      * }>
      */
     public function installedModules(): array
@@ -101,7 +101,7 @@ final readonly class ModuleManager
     }
 
     /**
-     * @return list<array{module: string, heading: string, items: list<array{title: string, href: string, icon: string}>}>
+     * @return list<array{module: string, heading: string, items: list<array{title: string, href: string, icon: string, permission?: string}>}>
      */
     public function adminNavigation(): array
     {
@@ -235,11 +235,11 @@ final readonly class ModuleManager
 
         $configuredSectionOrder = SystemSetting::get('sidebar_section_order', []);
         $sectionPositions = is_array($configuredSectionOrder)
-            ? array_flip(array_values(array_filter($configuredSectionOrder, 'is_string')))
+            ? array_flip(array_values(array_filter($configuredSectionOrder, is_string(...))))
             : [];
         $configuredItemOrder = SystemSetting::get('sidebar_item_order', []);
         $itemPositions = is_array($configuredItemOrder)
-            ? array_flip(array_values(array_filter($configuredItemOrder, 'is_string')))
+            ? array_flip(array_values(array_filter($configuredItemOrder, is_string(...))))
             : [];
 
         foreach ($navigation as $sectionIndex => &$section) {
@@ -445,7 +445,7 @@ final readonly class ModuleManager
 
         $configuredOrder = SystemSetting::get('module_sidebar_order', []);
         $modulePositions = is_array($configuredOrder)
-            ? array_flip(array_values(array_filter($configuredOrder, 'is_string')))
+            ? array_flip(array_values(array_filter($configuredOrder, is_string(...))))
             : [];
 
         usort($modules, static function (array $first, array $second) use ($modulePositions): int {
@@ -683,7 +683,7 @@ final readonly class ModuleManager
     }
 
     /**
-     * @return array{heading: string, items: list<array{title: string, href: string, icon: string}>}|null
+     * @return array{heading: string, items: list<array{title: string, href: string, icon: string, permission?: string}>}|null
      */
     private function validatedAdminNavigation(mixed $value): ?array
     {
@@ -699,7 +699,9 @@ final readonly class ModuleManager
             if (! is_array($item) || ! is_string($item['title'] ?? null)
                 || mb_trim($item['title']) === '' || mb_strlen($item['title']) > 60
                 || ! is_string($item['href'] ?? null)
-                || preg_match('/\A\/admin(?:\/[A-Za-z0-9_-]+)*\z/', $item['href']) !== 1) {
+                || preg_match('/\A\/admin(?:\/[A-Za-z0-9_-]+)*\z/', $item['href']) !== 1
+                || (array_key_exists('permission', $item)
+                    && (! is_string($item['permission']) || mb_trim($item['permission']) === '' || mb_strlen($item['permission']) > 100))) {
                 continue;
             }
 
@@ -707,11 +709,17 @@ final readonly class ModuleManager
                 ? $item['icon']
                 : 'Package';
 
-            $items[] = [
+            $navigationItem = [
                 'title' => $item['title'],
                 'href' => $item['href'],
                 'icon' => $icon,
             ];
+
+            if (is_string($item['permission'] ?? null)) {
+                $navigationItem['permission'] = mb_trim($item['permission']);
+            }
+
+            $items[] = $navigationItem;
         }
 
         return $items === [] ? null : [

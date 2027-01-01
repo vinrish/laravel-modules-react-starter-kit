@@ -24,10 +24,10 @@ final class UpdateSystemSettingsRequest extends FormRequest
     public function rules(): array
     {
         $navigationModuleNames = array_column(
-            app(ModuleManager::class)->adminNavigationModules(),
+            resolve(ModuleManager::class)->adminNavigationModules(),
             'name',
         );
-        $sidebarNavigation = app(ModuleManager::class)->adminSidebarNavigation();
+        $sidebarNavigation = resolve(ModuleManager::class)->adminSidebarNavigation();
         $sidebarSectionIds = array_column($sidebarNavigation, 'id');
         $sidebarItemIds = array_column(array_merge(...array_column($sidebarNavigation, 'items')), 'id');
 

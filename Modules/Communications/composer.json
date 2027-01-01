@@ -1,0 +1,12 @@
+{
+    "name": "nwidart/communications",
+    "description": "Reusable application communication channels and provider integrations.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Communications\\": "app/",
+            "Modules\\Communications\\Enums\\": "Enums/",
+            "Modules\\Communications\\Database\\Factories\\": "database/factories/",
+            "Modules\\Communications\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

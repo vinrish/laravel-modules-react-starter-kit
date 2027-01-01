@@ -1,0 +1,28 @@
+{
+    "name": "Communications",
+    "alias": "communications",
+    "description": "Reusable application communication channels and provider integrations.",
+    "keywords": ["communications", "sms"],
+    "priority": 0,
+    "providers": [
+        "Modules\\Communications\\Providers\\CommunicationsServiceProvider"
+    ],
+    "admin_navigation": {
+        "heading": "Communications",
+        "items": [
+            {
+                "title": "SMS Gateways",
+                "href": "/admin/communications/sms-gateways",
+                "icon": "Settings",
+                "permission": "settings.view"
+            },
+            {
+                "title": "SMS Templates",
+                "href": "/admin/communications/sms-templates",
+                "icon": "FileText",
+                "permission": "settings.view"
+            }
+        ]
+    },
+    "files": []
+}

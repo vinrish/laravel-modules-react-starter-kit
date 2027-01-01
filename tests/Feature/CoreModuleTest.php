@@ -10,7 +10,7 @@ use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 it('registers shared permission middleware aliases', function (): void {
     $middlewareAliases = $this->app->make(Router::class)->getMiddleware();
 
-    expect($middlewareAliases['role'] ?? null)->toBe(RoleMiddleware::class);
-    expect($middlewareAliases['permission'] ?? null)->toBe(PermissionMiddleware::class);
-    expect($middlewareAliases['role_or_permission'] ?? null)->toBe(RoleOrPermissionMiddleware::class);
+    expect($middlewareAliases['role'] ?? null)->toBe(RoleMiddleware::class)
+        ->and($middlewareAliases['permission'] ?? null)->toBe(PermissionMiddleware::class)
+        ->and($middlewareAliases['role_or_permission'] ?? null)->toBe(RoleOrPermissionMiddleware::class);
 });

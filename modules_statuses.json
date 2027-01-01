@@ -1,5 +1,6 @@
 {
     "Core": true,
+    "Communications": true,
     "UserManagement": true,
     "Admin": true,
     "AuditTrails": true,
