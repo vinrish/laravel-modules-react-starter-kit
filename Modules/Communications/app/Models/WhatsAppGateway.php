@@ -53,6 +53,11 @@ final class WhatsAppGateway extends Model
 
     public function incomingMessages(): HasMany
     {
-        return $this->hasMany(WhatsAppIncomingMessage::class);
+        return $this->hasMany(WhatsAppIncomingMessage::class, 'whatsapp_gateway_id');
+    }
+
+    public function outgoingMessages(): HasMany
+    {
+        return $this->hasMany(WhatsAppOutgoingMessage::class, 'whatsapp_gateway_id');
     }
 }

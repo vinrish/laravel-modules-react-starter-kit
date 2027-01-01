@@ -41,6 +41,12 @@
                 "permission": "settings.view"
             },
             {
+                "title": "WhatsApp Inbox",
+                "href": "/admin/communications/whatsapp-inbox",
+                "icon": "FileText",
+                "permission": "settings.view"
+            },
+            {
                 "title": "WhatsApp Templates",
                 "href": "/admin/communications/whatsapp-templates",
                 "icon": "FileText",

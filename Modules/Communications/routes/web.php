@@ -8,6 +8,7 @@ use Modules\Communications\Http\Controllers\Email\EmailTemplateController;
 use Modules\Communications\Http\Controllers\Sms\SmsGatewayController;
 use Modules\Communications\Http\Controllers\Sms\SmsTemplateController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppGatewayController;
+use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppInboxController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppTemplateController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppWebhookController;
 use Modules\Communications\Models\EmailGateway;
@@ -110,6 +111,18 @@ Route::middleware(['auth', 'verified'])
         Route::delete('/{whatsAppGateway}', [WhatsAppGatewayController::class, 'destroy'])
             ->middleware('can:delete,whatsAppGateway')
             ->name('destroy');
+    });
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin/communications/whatsapp-inbox')
+    ->name('admin.communications.whatsapp-inbox.')
+    ->group(function (): void {
+        Route::get('/', [WhatsAppInboxController::class, 'index'])
+            ->middleware('can:viewAny,'.WhatsAppGateway::class)
+            ->name('index');
+        Route::post('/reply', [WhatsAppInboxController::class, 'reply'])
+            ->middleware('can:reply,'.WhatsAppGateway::class)
+            ->name('reply');
     });
 
 Route::middleware(['auth', 'verified'])

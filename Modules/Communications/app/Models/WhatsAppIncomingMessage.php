@@ -50,6 +50,6 @@ final class WhatsAppIncomingMessage extends Model
 
     public function whatsAppGateway(): BelongsTo
     {
-        return $this->belongsTo(WhatsAppGateway::class);
+        return $this->belongsTo(WhatsAppGateway::class, 'whatsapp_gateway_id');
     }
 }
