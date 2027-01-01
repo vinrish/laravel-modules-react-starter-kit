@@ -1,4 +1,5 @@
 {
+    "Core": true,
     "UserManagement": true,
     "Admin": true,
     "AuditTrails": true,

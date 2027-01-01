@@ -25,7 +25,7 @@ final readonly class ModuleManager
 
     private const int MAX_MANIFEST_BYTES = 1048576;
 
-    private const array PROTECTED_MODULES = ['Admin', 'UserManagement'];
+    private const array PROTECTED_MODULES = ['Core', 'Admin', 'UserManagement'];
 
     private const array ADMIN_NAVIGATION_ICONS = [
         'BookOpen',

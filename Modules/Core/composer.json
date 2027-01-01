@@ -1,0 +1,11 @@
+{
+    "name": "nwidart/core",
+    "description": "Shared application infrastructure.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Core\\": "app/",
+            "Modules\\Core\\Database\\Factories\\": "database/factories/",
+            "Modules\\Core\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

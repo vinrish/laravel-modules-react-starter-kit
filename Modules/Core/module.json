@@ -1,0 +1,11 @@
+{
+    "name": "Core",
+    "alias": "core",
+    "description": "Shared application infrastructure and framework defaults.",
+    "keywords": ["foundation", "infrastructure"],
+    "priority": -100,
+    "providers": [
+        "Modules\\Core\\Providers\\CoreServiceProvider"
+    ],
+    "files": []
+}

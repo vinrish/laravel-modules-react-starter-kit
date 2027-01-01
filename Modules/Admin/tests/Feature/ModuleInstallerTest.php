@@ -19,6 +19,7 @@ beforeEach(function (): void {
     $this->statusesPath = $this->moduleRoot.DIRECTORY_SEPARATOR.'modules_statuses.json';
     File::makeDirectory($this->moduleRoot, 0755, true, true);
     File::put($this->statusesPath, json_encode([
+        'Core' => true,
         'Admin' => true,
         'UserManagement' => true,
     ], JSON_THROW_ON_ERROR));
@@ -385,7 +386,7 @@ test('non-admin users cannot uninstall modules', function (): void {
 });
 
 test('core modules cannot be uninstalled', function (): void {
-    foreach (['Admin', 'UserManagement'] as $moduleName) {
+    foreach (['Core', 'Admin', 'UserManagement'] as $moduleName) {
         $modulePath = $this->moduleRoot.DIRECTORY_SEPARATOR.$moduleName;
         File::makeDirectory($modulePath, 0755, true, true);
         File::put($modulePath.DIRECTORY_SEPARATOR.'module.json', json_encode([
@@ -435,17 +436,20 @@ test('the audit trails sidebar link follows its module status', function (): voi
 });
 
 test('core modules cannot be disabled', function (): void {
-    File::makeDirectory($this->moduleRoot.DIRECTORY_SEPARATOR.'Admin', 0755, true, true);
-    File::put($this->moduleRoot.DIRECTORY_SEPARATOR.'Admin'.DIRECTORY_SEPARATOR.'module.json', json_encode([
-        'name' => 'Admin',
-        'providers' => [],
-    ], JSON_THROW_ON_ERROR));
+    foreach (['Core', 'Admin', 'UserManagement'] as $moduleName) {
+        $modulePath = $this->moduleRoot.DIRECTORY_SEPARATOR.$moduleName;
+        File::makeDirectory($modulePath, 0755, true, true);
+        File::put($modulePath.DIRECTORY_SEPARATOR.'module.json', json_encode([
+            'name' => $moduleName,
+            'providers' => [],
+        ], JSON_THROW_ON_ERROR));
 
-    $this->actingAs(createModuleInstallerAdmin())
-        ->patch(route('admin.modules.status', ['module' => 'Admin']), ['enabled' => false])
-        ->assertForbidden();
+        $this->actingAs(createModuleInstallerAdmin())
+            ->patch(route('admin.modules.status', ['module' => $moduleName]), ['enabled' => false])
+            ->assertForbidden();
 
-    expect(json_decode(File::get($this->statusesPath), true, 512, JSON_THROW_ON_ERROR)['Admin'])->toBeTrue();
+        expect(json_decode(File::get($this->statusesPath), true, 512, JSON_THROW_ON_ERROR)[$moduleName])->toBeTrue();
+    }
 });
 
 test('unknown module status routes return not found', function (): void {
