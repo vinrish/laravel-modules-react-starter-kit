@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Communications\Services\Sms;
 
 use DateTimeInterface;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Modules\Communications\Contracts\SmsSender;
 use Modules\Communications\DataTransferObjects\Sms\SmsMessageData;
@@ -12,6 +13,7 @@ use Modules\Communications\DataTransferObjects\Sms\SmsSendResult;
 use Modules\Communications\Enums\SmsGatewayProvider;
 use Modules\Communications\Exceptions\SmsGatewayNotConfiguredException;
 use Modules\Communications\Models\SmsGateway;
+use Modules\Communications\Models\SmsInboxMessage;
 use Modules\Communications\Services\Sms\Gateways\NexmoSmsGatewayDriver;
 use Modules\Communications\Services\Sms\Gateways\TalksasaSmsGatewayDriver;
 use Modules\Communications\Services\Sms\Gateways\TwilioSmsGatewayDriver;
@@ -62,6 +64,21 @@ final readonly class SmsService implements SmsSender
             $gateway,
             new SmsMessageData($recipients, $message, $scheduledAt, $dltTemplateId),
         );
+
+        $sender = $gateway->credentials['from'] ?? $gateway->credentials['sender_id'] ?? '';
+
+        foreach ($recipients as $recipient) {
+            SmsInboxMessage::query()->create([
+                'sms_gateway_id' => $gateway->getKey(),
+                'message_id' => Str::uuid()->toString(),
+                'contact_number' => $recipient,
+                'sender_number' => $sender,
+                'recipient_number' => $recipient,
+                'body' => $message,
+                'direction' => 'outbound',
+                'message_at' => now(),
+            ]);
+        }
 
         return new SmsSendResult($gateway->name, $gateway->provider, $responses);
     }

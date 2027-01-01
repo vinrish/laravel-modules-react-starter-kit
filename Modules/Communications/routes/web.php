@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Communications\Http\Controllers\Email\EmailGatewayController;
+use Modules\Communications\Http\Controllers\Email\EmailInboxController;
 use Modules\Communications\Http\Controllers\Email\EmailTemplateController;
+use Modules\Communications\Http\Controllers\Email\EmailWebhookController;
 use Modules\Communications\Http\Controllers\Sms\SmsGatewayController;
+use Modules\Communications\Http\Controllers\Sms\SmsInboxController;
 use Modules\Communications\Http\Controllers\Sms\SmsTemplateController;
+use Modules\Communications\Http\Controllers\Sms\SmsWebhookController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppGatewayController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppInboxController;
 use Modules\Communications\Http\Controllers\WhatsApp\WhatsAppTemplateController;
@@ -22,6 +26,16 @@ Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])
     ->name('webhooks.whatsapp.verify');
 Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])
     ->name('webhooks.whatsapp.receive');
+Route::post('/webhooks/communications/email/{emailGateway}/{token}', [EmailWebhookController::class, 'receive'])
+    ->whereNumber('emailGateway')
+    ->where('token', '[a-f0-9]{64}')
+    ->middleware('throttle:60,1')
+    ->name('webhooks.email.receive');
+Route::post('/webhooks/communications/sms/{smsGateway}/{token}', [SmsWebhookController::class, 'receive'])
+    ->whereNumber('smsGateway')
+    ->where('token', '[a-f0-9]{64}')
+    ->middleware('throttle:60,1')
+    ->name('webhooks.sms.receive');
 
 Route::middleware(['auth', 'verified'])
     ->prefix('admin/communications/email-templates')
@@ -60,6 +74,18 @@ Route::middleware(['auth', 'verified'])
     });
 
 Route::middleware(['auth', 'verified'])
+    ->prefix('admin/communications/email-inbox')
+    ->name('admin.communications.email-inbox.')
+    ->group(function (): void {
+        Route::get('/', [EmailInboxController::class, 'index'])
+            ->middleware('can:viewAny,'.EmailGateway::class)
+            ->name('index');
+        Route::post('/reply', [EmailInboxController::class, 'reply'])
+            ->middleware('can:reply,'.EmailGateway::class)
+            ->name('reply');
+    });
+
+Route::middleware(['auth', 'verified'])
     ->prefix('admin/communications/sms-gateways')
     ->name('admin.communications.sms-gateways.')
     ->group(function (): void {
@@ -93,6 +119,18 @@ Route::middleware(['auth', 'verified'])
         Route::delete('/{smsTemplate}', [SmsTemplateController::class, 'destroy'])
             ->middleware('can:delete,smsTemplate')
             ->name('destroy');
+    });
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin/communications/sms-inbox')
+    ->name('admin.communications.sms-inbox.')
+    ->group(function (): void {
+        Route::get('/', [SmsInboxController::class, 'index'])
+            ->middleware('can:viewAny,'.SmsGateway::class)
+            ->name('index');
+        Route::post('/reply', [SmsInboxController::class, 'reply'])
+            ->middleware('can:reply,'.SmsGateway::class)
+            ->name('reply');
     });
 
 Route::middleware(['auth', 'verified'])

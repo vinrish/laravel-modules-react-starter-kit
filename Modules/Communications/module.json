@@ -23,6 +23,12 @@
                 "permission": "settings.view"
             },
             {
+                "title": "Email Inbox",
+                "href": "/admin/communications/email-inbox",
+                "icon": "Mail",
+                "permission": "settings.view"
+            },
+            {
                 "title": "SMS Gateways",
                 "href": "/admin/communications/sms-gateways",
                 "icon": "Settings",
@@ -32,6 +38,12 @@
                 "title": "SMS Templates",
                 "href": "/admin/communications/sms-templates",
                 "icon": "FileText",
+                "permission": "settings.view"
+            },
+            {
+                "title": "SMS Inbox",
+                "href": "/admin/communications/sms-inbox",
+                "icon": "MessageSquareText",
                 "permission": "settings.view"
             },
             {

@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->preventRequestForgery(except: [
             'webhooks/whatsapp',
+            'webhooks/communications/email/*',
+            'webhooks/communications/sms/*',
         ]);
 
         $middleware->alias([

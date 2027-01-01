@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Communications\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property int $id
+ * @property int|null $sms_gateway_id
+ * @property string $message_id
+ * @property string|null $provider_message_id
+ * @property string $contact_number
+ * @property string $sender_number
+ * @property string $recipient_number
+ * @property string $body
+ * @property string $direction
+ * @property \Illuminate\Support\Carbon|null $message_at
+ */
+#[Fillable([
+    'sms_gateway_id',
+    'message_id',
+    'provider_message_id',
+    'contact_number',
+    'sender_number',
+    'recipient_number',
+    'body',
+    'direction',
+    'message_at',
+])]
+final class SmsInboxMessage extends Model
+{
+    /**
+     * @return array<string, string>
+     */
+    public function casts(): array
+    {
+        return [
+            'message_at' => 'datetime',
+        ];
+    }
+
+    public function smsGateway(): BelongsTo
+    {
+        return $this->belongsTo(SmsGateway::class);
+    }
+}

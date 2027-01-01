@@ -14,6 +14,11 @@ final class SmsGatewayPolicy
         return $user->hasPermissionTo(PermissionName::ViewSystemSettings->value);
     }
 
+    public function reply(User $user): bool
+    {
+        return $user->hasPermissionTo(PermissionName::UpdateSystemSettings->value);
+    }
+
     public function create(User $user): bool
     {
         return $user->hasPermissionTo(PermissionName::UpdateSystemSettings->value);

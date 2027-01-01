@@ -7,12 +7,14 @@ namespace Modules\Communications\Services\Email;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Modules\Communications\Contracts\EmailSender;
 use Modules\Communications\Exceptions\EmailGatewayNotConfiguredException;
 use Modules\Communications\Jobs\SendEmailThroughGateway;
 use Modules\Communications\Mail\EmailTemplateMailable;
 use Modules\Communications\Models\EmailGateway;
+use Modules\Communications\Models\EmailInboxMessage;
 
 final class EmailService implements EmailSender
 {
@@ -115,7 +117,25 @@ final class EmailService implements EmailSender
             ],
         ]);
 
+        $subject = $mailable->envelope()->subject ?? '';
+        $body = html_entity_decode(strip_tags($mailable->render()), ENT_QUOTES | ENT_HTML5);
+
         Mail::purge($mailerName);
         Mail::mailer($mailerName)->to($recipients)->sendNow($mailable);
+
+        foreach ($recipients as $recipient) {
+            EmailInboxMessage::query()->create([
+                'email_gateway_id' => $gateway->getKey(),
+                'message_id' => Str::uuid()->toString(),
+                'contact_email' => mb_strtolower($recipient),
+                'sender_email' => $gateway->from_address,
+                'recipient_email' => $recipient,
+                'sender_name' => $gateway->from_name,
+                'subject' => $subject,
+                'body' => $body,
+                'direction' => 'outbound',
+                'message_at' => now(),
+            ]);
+        }
     }
 }
