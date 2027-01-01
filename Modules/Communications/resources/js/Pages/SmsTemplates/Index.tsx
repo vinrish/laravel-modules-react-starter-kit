@@ -10,7 +10,7 @@ import {
 import { ArrowLeft, FileText, Plus, Trash2 } from 'lucide-react';
 
 interface SmsTemplate {
-    id: number | string;
+    id: number;
     name: string;
     key: string;
     body: string;
@@ -39,9 +39,9 @@ function templateVariables(body: string): string[] {
 }
 
 export default function Index({ templates }: IndexProps) {
-    const [editingTemplateId, setEditingTemplateId] = useState<
-        number | string | null
-    >(null);
+    const [editingTemplateId, setEditingTemplateId] = useState<number | null>(
+        null,
+    );
     const form = useForm<SmsTemplateFormData>({ name: '', key: '', body: '' });
     const variables = templateVariables(form.data.body);
 

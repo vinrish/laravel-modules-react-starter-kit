@@ -3,10 +3,30 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Communications\Http\Controllers\Email\EmailGatewayController;
 use Modules\Communications\Http\Controllers\Sms\SmsGatewayController;
 use Modules\Communications\Http\Controllers\Sms\SmsTemplateController;
+use Modules\Communications\Models\EmailGateway;
 use Modules\Communications\Models\SmsGateway;
 use Modules\Communications\Models\SmsTemplate;
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin/communications/email-gateways')
+    ->name('admin.communications.email-gateways.')
+    ->group(function (): void {
+        Route::get('/', [EmailGatewayController::class, 'index'])
+            ->middleware('can:viewAny,'.EmailGateway::class)
+            ->name('index');
+        Route::post('/', [EmailGatewayController::class, 'store'])
+            ->middleware('can:create,'.EmailGateway::class)
+            ->name('store');
+        Route::put('/{emailGateway}', [EmailGatewayController::class, 'update'])
+            ->middleware('can:update,emailGateway')
+            ->name('update');
+        Route::delete('/{emailGateway}', [EmailGatewayController::class, 'destroy'])
+            ->middleware('can:delete,emailGateway')
+            ->name('destroy');
+    });
 
 Route::middleware(['auth', 'verified'])
     ->prefix('admin/communications/sms-gateways')

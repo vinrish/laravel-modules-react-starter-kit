@@ -28,7 +28,7 @@ interface GatewayProvider {
 }
 
 interface SmsGateway {
-    id: number | string;
+    id: number;
     name: string;
     provider: string;
     enabled: boolean;
@@ -56,9 +56,9 @@ function emptyCredentials(provider?: GatewayProvider): Record<string, string> {
 }
 
 export default function Index({ smsGateways, providers }: IndexProps) {
-    const [editingGatewayId, setEditingGatewayId] = useState<
-        number | string | null
-    >(null);
+    const [editingGatewayId, setEditingGatewayId] = useState<number | null>(
+        null,
+    );
     const form = useForm<GatewayFormData>({
         name: '',
         provider: providers[0]?.value ?? '',

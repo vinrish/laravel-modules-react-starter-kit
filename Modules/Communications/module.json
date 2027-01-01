@@ -2,7 +2,7 @@
     "name": "Communications",
     "alias": "communications",
     "description": "Reusable application communication channels and provider integrations.",
-    "keywords": ["communications", "sms"],
+    "keywords": ["communications", "email", "sms"],
     "priority": 0,
     "providers": [
         "Modules\\Communications\\Providers\\CommunicationsServiceProvider"
@@ -10,6 +10,12 @@
     "admin_navigation": {
         "heading": "Communications",
         "items": [
+            {
+                "title": "Email Gateways",
+                "href": "/admin/communications/email-gateways",
+                "icon": "Settings",
+                "permission": "settings.view"
+            },
             {
                 "title": "SMS Gateways",
                 "href": "/admin/communications/sms-gateways",
